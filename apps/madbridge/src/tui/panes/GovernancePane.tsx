@@ -21,7 +21,7 @@
 
 import { useTerminalDimensions } from "@opentui/react";
 import type { BrokerSnapshot } from "../types";
-import { truncateToWidth } from "../components/agent-identity";
+import { livenessWord, truncateToWidth } from "../components/agent-identity";
 import { POSEIDON } from "../theme";
 
 export interface GovernancePaneProps {
@@ -52,6 +52,7 @@ export function GovernancePane({ active, state }: GovernancePaneProps) {
     return (
       <box flexGrow={1} flexDirection="column" borderStyle="single" borderColor={active ? POSEIDON.accent : POSEIDON.uiBorder} overflow="hidden">
         <text>{fit(state?.connected === null ? "GOVERNANCE | UNKNOWN" : "GOVERNANCE | NOT CONNECTED")}</text>
+        {state?.connected === false && <text>{fit("Writer / Token / Ownership: " + livenessWord(state))}</text>}
         <text>{fit("No current permissions, verification, or review.")}</text>
       </box>
     );
