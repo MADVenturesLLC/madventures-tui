@@ -24,6 +24,7 @@ import { invalidateToken, issueInitialToken } from "../../broker/src/fencing";
 import { HOST_DEADLINES_MS, terminateChildGroup } from "../../pty-host/src/signals";
 import {
   createInProcessBrokerClient,
+  createLiveFounderClient,
   type InProcessBrokerClient,
   type StampedBrokerSnapshot,
 } from "../../broker/src/in-process-client";
@@ -105,6 +106,7 @@ export interface LiveReattestationInput {
   readonly sessionId: string;
   readonly signal: AbortSignal;
   readonly reportFailure: (reason: string) => void;
+  readonly onOutput?: (bytes: Uint8Array) => Promise<void>;
   readonly executionId: string;
   readonly model: string;
   readonly provider: string;
@@ -617,6 +619,7 @@ async function executeBuild(
   let currentBroker: RuntimeBroker | null = null;
   let brokerHandle: RuntimeBroker | null = null;
   let client: InProcessBrokerClient | null = null;
+  let deliver: ReturnType<typeof createLiveFounderClient>["deliver"] | undefined;
   const preparedDescriptors: HostLaunchDescriptor[] = [];
   const lifelines: BuildLifelineResource[] = [];
   const hosts: BuildHostResource[] = [];
@@ -867,7 +870,13 @@ async function executeBuild(
           if (brokerHandle === null) {
             return failAt(step, "client_failed");
           }
-          client = createInProcessBrokerClient(brokerHandle, { kind: "founder_tui" });
+          if (live) {
+            const founder = createLiveFounderClient(brokerHandle);
+            client = founder.client;
+            deliver = founder.deliver;
+          } else {
+            client = createInProcessBrokerClient(brokerHandle, { kind: "founder_tui" });
+          }
           resources.push(Object.freeze({ step: "client", client }));
           break;
         }
@@ -1015,12 +1024,18 @@ async function executeBuild(
               return refuse(execution.surface === "madv-surface" ? "identity_unavailable" : "attestation_missing");
             }
             const notifyFailure = (reason: string) => reportFailure(host.executionId, execution.surface, reason);
+            const deliverFrame = deliver;
+            let nextOutputSeq = 1;
+            const output = deliverFrame && ((bytes: Uint8Array) => deliverFrame({
+              sessionId, executionId: host.executionId, outputSeq: nextOutputSeq++, bytes,
+            }));
             let verdict: LiveReattestationResult;
             try {
               if (signal.aborted) return refuse("attestation_cancelled");
               attesting = true;
               verdict = await attester({
                 sessionId, signal, reportFailure: notifyFailure,
+                ...(output && { onOutput: output }),
                 executionId: envelopeExecution.execution_id,
                 model: envelopeExecution.model,
                 provider: envelopeExecution.provider,

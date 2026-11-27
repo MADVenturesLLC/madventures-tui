@@ -200,6 +200,15 @@ export function createInProcessBrokerClient(
   broker: RuntimeBroker,
   principal: ClientPrincipal,
 ): InProcessBrokerClient {
+  return bindClient(broker, principal).client;
+}
+
+/** The live build keeps the delivery function separate from the client it presents. */
+export function createLiveFounderClient(broker: RuntimeBroker) {
+  return bindClient(broker, { kind: "founder_tui" });
+}
+
+function bindClient(broker: RuntimeBroker, principal: ClientPrincipal) {
   // The principal request() evaluates under never leaves this closure; the
   // one callers can read is a separate frozen copy.
   const evaluatedPrincipal = bindPrincipal(principal);
@@ -408,6 +417,11 @@ export function createInProcessBrokerClient(
     close,
   });
 
+  async function deliver(frame: OutputFrame): Promise<void> {
+    const violation = ingestOutputFrame(frame);
+    if (violation !== null) await raise(violation);
+  }
+
   testSeams.set(client, {
     ingestStamped(executionId, bytes) {
       if (closed) {
@@ -441,10 +455,7 @@ export function createInProcessBrokerClient(
       }
       // B5: the check and the delivery are synchronous; a refused frame
       // interrupts the session, awaited, and only then rejects.
-      const violation = ingestOutputFrame(frame);
-      if (violation !== null) {
-        return raise(violation);
-      }
+      await deliver(frame);
     },
     async offerSnapshotSeq(candidate) {
       const violation = admitSnapshotSeq(candidate);
@@ -454,7 +465,7 @@ export function createInProcessBrokerClient(
     },
   });
 
-  return client;
+  return { client, deliver: (frame: OutputFrame) => closed ? Promise.resolve() : deliver(frame) };
 }
 
 function seamsOf(client: InProcessBrokerClient): TestSeams {

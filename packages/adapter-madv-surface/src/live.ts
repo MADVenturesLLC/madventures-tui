@@ -11,6 +11,7 @@ interface Input {
   model: string;
   signal: AbortSignal;
   reportFailure(cause: string): void;
+  onOutput?(bytes: Uint8Array): Promise<void>;
   registration: { auth_failure_detection: readonly string[]; supported_versions: readonly string[]; provider: string; independence_domain: string };
   host: { handle: {
     facts(): AsyncIterable<{ kind: string; bytes?: Uint8Array; code?: number | null; signal?: string | null }>;
@@ -70,7 +71,11 @@ export function attestMadvSession(input: Input, reserveWrite: () => boolean = ()
       for await (const fact of input.host.handle.facts()) {
         if (failure) break;
         if (!ready && performance.now() >= deadline) { stop("attestation_deadline"); break; }
-        if (fact.kind === "output" && fact.bytes) inspect(parser.push(fact.bytes));
+        if (fact.kind === "output" && fact.bytes) {
+          const monitored = ready;
+          inspect(parser.push(fact.bytes));
+          if (monitored && input.onOutput) await input.onOutput(fact.bytes);
+        }
         if (fact.kind === "exited") {
           const handedOver = ready;
           const exitCode = fact.code ?? 1;
