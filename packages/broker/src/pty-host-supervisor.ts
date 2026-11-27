@@ -79,6 +79,22 @@ export interface PtyHostHandle {
   killPgid(): void;
 }
 
+// A single complete, undecodable fact can be placed at the next clean read
+// boundary. Restrict this test facility to the two recorded Phase 3A faults.
+interface FaultRead { pending: Uint8Array<ArrayBuffer> | null; ended: boolean }
+const faultReads = new WeakMap<PtyHostHandle, FaultRead>();
+
+export function unsafeTestOnlyInjectHostOutput(handle: PtyHostHandle, bytes: Uint8Array): void {
+  const read = faultReads.get(handle);
+  if (!read || read.ended || read.pending) throw new Error("host read unavailable");
+  const copy = new Uint8Array(bytes);
+  const fixtures = [Uint8Array.of(0, 0, 0, 2, 1, 1), Uint8Array.of(0, 0, 0, 1, 255)];
+  if (!fixtures.some(f => f.length === copy.length && f.every((value, i) => value === copy[i]))) {
+    throw new Error("unrecognized malformed fact fixture");
+  }
+  read.pending = copy;
+}
+
 /**
  * Test-only observability: the number of live `facts()` subscriber queues
  * for a handle. Kept OFF the public `PtyHostHandle` contract (the ratified
@@ -361,7 +377,7 @@ function concatBytes(a: Uint8Array<ArrayBuffer>, b: Uint8Array<ArrayBuffer>): Ui
   return out;
 }
 
-async function* factStream(proc: Bun.Subprocess): AsyncGenerator<HostFactFrame> {
+async function* factStream(proc: Bun.Subprocess, read: FaultRead): AsyncGenerator<HostFactFrame> {
   const stdout = proc.stdout;
   if (stdout === undefined || typeof stdout === "number") {
     // stdout was not piped — the host cannot produce facts. This is a
@@ -374,6 +390,10 @@ async function* factStream(proc: Bun.Subprocess): AsyncGenerator<HostFactFrame> 
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
+      if (read.pending && buffer.length === 0) {
+        buffer = read.pending;
+        read.pending = null;
+      }
       buffer = concatBytes(buffer, new Uint8Array(value));
       for (;;) {
         const decoded = decodeFact(buffer);
@@ -604,14 +624,17 @@ export function spawnPtyHost(
     }
   };
 
+  const faultRead: FaultRead = { pending: null, ended: false };
   const pump = (async () => {
     try {
-      for await (const frame of factStream(proc)) {
+      for await (const frame of factStream(proc, faultRead)) {
         enqueue(frame);
       }
     } catch (err) {
       pumpError = err instanceof Error ? err : new Error(String(err));
     } finally {
+      faultRead.ended = true;
+      faultRead.pending = null;
       pumpSettled = true;
       settleSubscribers();
     }
@@ -773,6 +796,7 @@ export function spawnPtyHost(
       }
     },
   };
+  faultReads.set(handle, faultRead);
   subscriberCounts.set(handle, () => subscribers.size);
   waiterCounts.set(handle, () => {
     let total = 0;

@@ -17,7 +17,7 @@ export async function observed(predicate: () => boolean | Promise<boolean>): Pro
   }
 }
 
-export async function openTransport(surface: Surface) {
+export async function openTransport(surface: Surface, onFailure?: (surface: string, cause: string) => void) {
   const f = prepareM2(surface, false, "Founder close");
   try {
     writeFileSync(join(f.root, "m3-transport"), "");
@@ -42,6 +42,7 @@ export async function openTransport(surface: Surface) {
         if (!attest) return undefined;
         return async input => {
           const verdict = await attest({ ...input, reportFailure(cause) {
+            onFailure?.(name, cause);
             failures.push(name + " " + cause);
             input.reportFailure(cause);
           } });
@@ -62,8 +63,8 @@ export async function openTransport(surface: Surface) {
       const file = join(f.root, target + "-inputs");
       return existsSync(file) ? readFileSync(file, "utf8").trim().split("\n").map(line => JSON.parse(line)) : [];
     }
-    async function close() {
-      try { await closeOfflineBuild(build); } finally { f.dispose(); }
+    async function close(finish = closeOfflineBuild) {
+      try { await finish(build); } finally { f.dispose(); }
     }
     return { root: f.root, build, client, envelope, sessionId, failures, writer, release, inputs, close, madvSender };
   } catch (error) { f.dispose(); throw error; }
