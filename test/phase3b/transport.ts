@@ -29,20 +29,25 @@ export async function openTransport(surface: Surface) {
     const { envelope_hash: _hash, ...body } = f.envelope;
     const unsigned = { ...body, initial_writer: writer.execution_id };
     const envelope = parseTaskEnvelope({ ...unsigned, envelope_hash: sha256CanonicalSync(unsigned) });
-    const preflight = await runPurePreflight({ ...f.input, envelope });
+    const preflight = await runPurePreflight({ ...f.input, envelope: { ...envelope } });
     if (!preflight.ok) throw new Error("offline transport preflight " + preflight.failure);
     const sessionId = "offline-transport";
     const failures: string[] = [];
     const installed = createStartAttesters();
+    let madvSender: ((bytes: Uint8Array) => boolean) | undefined;
     const build = await runLiveTransactionalBuild({
       sessionId, envelope, plan: preflight.plan, signal: f.input.signal,
       attesterFor: name => {
         const attest = installed(name);
         if (!attest) return undefined;
-        return input => attest({ ...input, reportFailure(cause) {
-          failures.push(name + " " + cause);
-          input.reportFailure(cause);
-        } });
+        return async input => {
+          const verdict = await attest({ ...input, reportFailure(cause) {
+            failures.push(name + " " + cause);
+            input.reportFailure(cause);
+          } });
+          if (name === "madv-surface" && verdict.ok) madvSender = verdict.sendEncodedInput;
+          return verdict;
+        };
       },
     });
     if (!build.ok) {
@@ -60,7 +65,7 @@ export async function openTransport(surface: Surface) {
     async function close() {
       try { await closeOfflineBuild(build); } finally { f.dispose(); }
     }
-    return { root: f.root, build, client, envelope, sessionId, failures, writer, release, inputs, close };
+    return { root: f.root, build, client, envelope, sessionId, failures, writer, release, inputs, close, madvSender };
   } catch (error) { f.dispose(); throw error; }
 }
 

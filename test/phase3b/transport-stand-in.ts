@@ -41,9 +41,15 @@ async function run(): Promise<void> {
           emit(events, " ");
           attested = true;
         } else {
+          // Bun caches terminal dimensions until a resize notification is serviced.
+          const terminal = process.stdout as typeof process.stdout & { _refreshSize(): void };
+          terminal._refreshSize();
           const observation = { bytes: [...wire], cols: process.stdout.columns, rows: process.stdout.rows };
           appendFileSync(join(root, surface + "-inputs"), JSON.stringify(observation) + "\n");
-          emit(events.slice(1).map(event => ({ ...event, offlineReply: message.message.content })));
+          const reply = message.message.content;
+          emit(events.slice(1).map(event => ({ ...event, offlineReply: reply,
+            ...(reply === "offline mismatched evidence" && event.type === "model_response" && { response_model: "MiniMax-offline-other" }),
+          })));
         }
       }
     }

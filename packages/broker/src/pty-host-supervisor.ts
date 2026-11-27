@@ -298,6 +298,7 @@ const HOST_DEADLINES_MS: {
  * and `escalateWedgedHost` never races to attach a watcher mid-escalation.
  */
 interface HostLifecycle {
+  acceptsCommands(): boolean;
   /** True once `proc.exited` has resolved — authoritative host death. */
   exitedResolved: boolean;
   /** Resolves when the OS reports host exit. Attached at spawn time. */
@@ -305,6 +306,53 @@ interface HostLifecycle {
 }
 
 const lifecycles = new WeakMap<PtyHostHandle, HostLifecycle>();
+
+/** Register a real host acknowledgement before the bridge writes the corresponding frame. */
+export async function sendAcknowledgedCommand(
+  handle: PtyHostHandle, pgid: number, kind: "input" | "resize", write: () => boolean, interrupt: () => void,
+): Promise<boolean> {
+  const lifecycle = lifecycles.get(handle);
+  if (!lifecycle?.acceptsCommands() || pendingAcks.has(handle) || escalationRecordFor(handle).phase !== "none") return false;
+  const started = performance.now();
+  const deadline = started + HOST_DEADLINES_MS.ack;
+  const { promise, resolve } = Promise.withResolvers<boolean>();
+  const pending: PendingAck = {
+    ofKind: kind, promise, settled: false,
+    settle(acked) {
+      if (pending.settled) return;
+      pending.settled = true;
+      resolve(acked && performance.now() < deadline);
+    },
+  };
+  pendingAcks.set(handle, pending);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const check = () => {
+    const remaining = deadline - performance.now();
+    if (remaining > 0) timer = setTimeout(check, remaining);
+    else pending.settle(false);
+  };
+  try {
+    try {
+      if (!write()) return false;
+    } catch {
+      // A write error cannot prove what the host read. Its ack or the original deadline decides.
+    }
+    check();
+    if (await promise) return true;
+    // Closure or preemption by termination already has its own containment path.
+    if (pendingAcks.get(handle) !== pending) return false;
+    const containing = startEscalation(handle, pgid, handle.hostPid, started);
+    interrupt();
+    await containing;
+    return false;
+  } catch {
+    return false;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+    pending.settle(false);
+    if (pendingAcks.get(handle) === pending) pendingAcks.delete(handle);
+  }
+}
 
 function concatBytes(a: Uint8Array<ArrayBuffer>, b: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(a.byteLength + b.byteLength);
@@ -433,8 +481,10 @@ export function spawnPtyHost(
   // stdin; the host's EOF handler terminates the child's process group in
   // response. Same EPIPE guard as `send` — a broken pipe after host death
   // means the lifeline is already closed.
+  let inputClosed = false;
   let closeStdinCalls = 0;
   const closeStdin = (): void => {
+    inputClosed = true;
     closeStdinCalls += 1;
     try {
       stdinSink.end();
@@ -574,6 +624,7 @@ export function spawnPtyHost(
   // escalation starts, and no escalation path ever races to attach a
   // watcher mid-ladder.
   const lifecycle: HostLifecycle = {
+    acceptsCommands: () => !inputClosed && !pumpSettled && !lifecycle.exitedResolved,
     exitedResolved: false,
     exited: Promise.resolve(),
   };
@@ -890,6 +941,10 @@ export async function escalateWedgedHost(
   pgid: number,
   hostPid: number,
 ): Promise<EscalationOutcome> {
+  return startEscalation(handle, pgid, hostPid);
+}
+
+async function startEscalation(handle: PtyHostHandle, pgid: number, hostPid: number, commandStart?: number): Promise<EscalationOutcome> {
   const rec = escalationRecordFor(handle);
 
   // ---- Phase dispatch (requirements 2, 5, 4) ----
@@ -905,7 +960,7 @@ export async function escalateWedgedHost(
   }
 
   // Requirement 4: delegated re-entry runs the host-bypassing ladder.
-  const bypass = rec.phase === "delegated";
+  const bypass = commandStart !== undefined || rec.phase === "delegated";
 
   // Safeguard: install the in-flight phase AND the shared promise BEFORE any
   // asynchronous suspension, so a concurrent caller arriving in the same
@@ -913,7 +968,7 @@ export async function escalateWedgedHost(
   // execution. `runOwnedEscalation` is invoked (not awaited) here; the first
   // await inside it happens strictly after this synchronous block completes.
   rec.phase = bypass ? "in_flight_bypass" : "in_flight_initial";
-  const execution = runOwnedEscalation(handle, pgid, hostPid, bypass, rec);
+  const execution = runOwnedEscalation(handle, pgid, hostPid, bypass, rec, commandStart);
   rec.inFlight = execution;
   return execution;
 }
@@ -935,6 +990,7 @@ async function runOwnedEscalation(
   hostPid: number,
   bypass: boolean,
   rec: EscalationRecord,
+  commandStart?: number,
 ): Promise<EscalationOutcome> {
   const lifecycle = lifecycles.get(handle);
   const observedMs: Record<string, number> = {};
@@ -963,7 +1019,10 @@ async function runOwnedEscalation(
   // This is the stale-ack-poisoning fix: with no record registered, a
   // trailing ack produced by the FIRST call's terminate has nothing to
   // settle and cannot fabricate an S1 for this attempt.
-  if (!bypass) pendingAcks.set(handle, pending);
+  if (!bypass) {
+    pendingAcks.get(handle)?.settle(false);
+    pendingAcks.set(handle, pending);
+  }
 
   // Requirement 3: clear on EVERY terminal path this call owns. Idempotent.
   const clearPendingAck = (): void => {
@@ -1012,12 +1071,12 @@ async function runOwnedEscalation(
   // false claim. It is the attempt/bypass START time: the instant the
   // delegated re-entry began. It anchors this attempt's observed durations
   // only; the original command's budget was consumed by the initial call.
-  const tAttempt = performance.now();
+  const tAttempt = commandStart ?? performance.now();
   if (!bypass) {
     handle.send({ kind: "terminate" });
     observedMs.terminateSentMs = performance.now() - tAttempt;
   } else {
-    observedMs.bypassStartedMs = 0;
+    observedMs.bypassStartedMs = commandStart === undefined ? 0 : performance.now() - tAttempt;
   }
 
   // ---- Acknowledgement window (C7.3 step 2) ----

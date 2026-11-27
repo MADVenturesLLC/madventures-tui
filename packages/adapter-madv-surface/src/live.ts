@@ -20,7 +20,7 @@ interface Input {
 }
 type Failure = { ok: false; surface: "madv-surface"; cause: Cause; reason: Cause; parserReason?: string };
 type Verdict = Failure | { ok: true; evidenceKind: "actual_session"; provider: string;
-  model: string; cliVersion: string; sendUserInput(text: string): boolean };
+  model: string; cliVersion: string; sendUserInput(text: string): boolean; sendEncodedInput(bytes: Uint8Array): boolean };
 
 export function attestMadvSession(input: Input, reserveWrite: () => boolean = () => true): Promise<Verdict> {
   const { promise, resolve } = Promise.withResolvers<Verdict>();
@@ -47,7 +47,7 @@ export function attestMadvSession(input: Input, reserveWrite: () => boolean = ()
       clearTimeout(timer);
       ready = true;
       resolve({ ok: true, evidenceKind: "actual_session", provider: input.registration.provider,
-        model: input.model, cliVersion: version, sendUserInput });
+        model: input.model, cliVersion: version, sendUserInput, sendEncodedInput });
     },
   });
   function inspect(result: MadvResult): void {
@@ -64,6 +64,15 @@ export function attestMadvSession(input: Input, reserveWrite: () => boolean = ()
     clearTimeout(timer);
     timer = setTimeout(() => inspect(parser.checkDeadline()), EVIDENCE_DEADLINE_MS);
     try { write(encodeUserInput(text)); } catch { stop("provider_error"); }
+    return !failure;
+  }
+  function sendEncodedInput(bytes: Uint8Array): boolean {
+    if (closed || !ready || failure) return false;
+    inspect(parser.beginRequest());
+    if (failure) return false;
+    clearTimeout(timer);
+    timer = setTimeout(() => inspect(parser.checkDeadline()), EVIDENCE_DEADLINE_MS);
+    try { input.host.handle.send({ kind: "input", bytes }); } catch { stop("provider_error"); }
     return !failure;
   }
   async function consume(): Promise<void> {

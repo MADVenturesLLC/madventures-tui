@@ -25,12 +25,14 @@ import { HOST_DEADLINES_MS, terminateChildGroup } from "../../pty-host/src/signa
 import {
   createInProcessBrokerClient,
   createLiveFounderClient,
+  type HostBridge,
   type InProcessBrokerClient,
   type StampedBrokerSnapshot,
 } from "../../broker/src/in-process-client";
 import {
   spawnPtyHost,
   escalateWedgedHost,
+  sendAcknowledgedCommand,
   type HostLaunchDescriptor,
   type PtyHostHandle,
 } from "../../broker/src/pty-host-supervisor";
@@ -123,6 +125,7 @@ export type LiveReattestationResult =
       readonly provider: string;
       readonly model: string;
       readonly cliVersion?: string;
+      readonly sendEncodedInput?: (bytes: Uint8Array) => boolean;
     }
   | {
       readonly ok: false;
@@ -619,6 +622,7 @@ async function executeBuild(
   let currentBroker: RuntimeBroker | null = null;
   let brokerHandle: RuntimeBroker | null = null;
   let client: InProcessBrokerClient | null = null;
+  const bridges = new Map<string, HostBridge>();
   let deliver: ReturnType<typeof createLiveFounderClient>["deliver"] | undefined;
   const preparedDescriptors: HostLaunchDescriptor[] = [];
   const lifelines: BuildLifelineResource[] = [];
@@ -871,7 +875,7 @@ async function executeBuild(
             return failAt(step, "client_failed");
           }
           if (live) {
-            const founder = createLiveFounderClient(brokerHandle);
+            const founder = createLiveFounderClient(brokerHandle, bridges);
             client = founder.client;
             deliver = founder.deliver;
           } else {
@@ -1051,6 +1055,20 @@ async function executeBuild(
             if (verdict.evidenceKind !== "actual_session" ||
               verdict.provider !== envelopeExecution.provider || verdict.provider !== reg.provider ||
               verdict.model !== envelopeExecution.model) return refuse("identity_mismatch");
+            if (live) {
+              const pgid = child.pgid;
+              const sendEncoded = verdict.sendEncodedInput;
+              bridges.set(host.executionId, command => {
+                const kind = command.kind === "pty_input" ? "input" : "resize";
+                return sendAcknowledgedCommand(host.handle, pgid, kind, () => {
+                  if (signal.aborted) return false;
+                  if (command.kind === "pty_resize") host.handle.send({ kind: "resize", cols: command.cols, rows: command.rows });
+                  else if (execution.surface === "madv-surface") return sendEncoded?.(command.bytes) ?? false;
+                  else host.handle.send({ kind: "input", bytes: command.bytes });
+                  return true;
+                }, () => notifyFailure("host_exited"));
+              });
+            }
             const record: LiveReattestationRecord = Object.freeze({
               executionId: envelopeExecution.execution_id,
               surface: execution.surface,
