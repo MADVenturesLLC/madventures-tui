@@ -26,9 +26,11 @@ export interface ClaudePaneProps {
   active: boolean;
   state: BrokerSnapshot | null;
   ptyOutput: string;
+  commandWord?: string;
+  onPaneSize?: (cols: number, rows: number) => void;
 }
 
-export function ClaudePane({ active, state, ptyOutput }: ClaudePaneProps) {
+export function ClaudePane({ active, state, ptyOutput, commandWord, onPaneSize }: ClaudePaneProps) {
   const surface = "claude-code" as const;
   const role = resolveRole(state, surface);
   const model = resolveModel(state, surface);
@@ -49,6 +51,7 @@ export function ClaudePane({ active, state, ptyOutput }: ClaudePaneProps) {
   }
   headerParts.push(role);
   headerParts.push(model);
+  if (commandWord) headerParts.push(commandWord);
   const header = headerParts.join(" | ");
 
   return (
@@ -56,7 +59,9 @@ export function ClaudePane({ active, state, ptyOutput }: ClaudePaneProps) {
       <box>
         <text><strong>{header}</strong></text>
       </box>
-      <box flexGrow={1} overflow="hidden">
+      <box id="claude-output" flexGrow={1} overflow="hidden" onSizeChange={function () {
+        onPaneSize?.(this.width, this.height);
+      }}>
         <text>{ptyOutput || "Waiting for launch..."}</text>
       </box>
     </box>

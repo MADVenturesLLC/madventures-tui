@@ -21,7 +21,7 @@
 // Resolution flows through a single guarded path:
 //   routeKeyEvent() → validateApprovalResolution() → onApprovalResolve
 
-import { useReducer, useCallback, useMemo, useEffect, useRef } from "react";
+import { useReducer, useCallback, useMemo, useEffect, useRef, useSyncExternalStore } from "react";
 import { useKeyboard as useOpenTuiKeyboard, useTerminalDimensions } from "@opentui/react";
 import type { KeyEvent } from "@opentui/core";
 import { ClaudePane } from "./panes/ClaudePane";
@@ -38,6 +38,7 @@ import { SeatBar } from "./components/SeatBar";
 import { ModelBar, SeatModelRow } from "./components/ModelBar";
 import { ModelPicker } from "./components/ModelPicker";
 import type { BrokerClient } from "@madventures/broker";
+import { PaneLine } from "./live/line-buffer";
 import { usePaneOutput } from "./live/retention";
 import { useBrokerState } from "./hooks/useBrokerState";
 import { useSeatState } from "./hooks/useSeatState";
@@ -58,6 +59,8 @@ import { POSEIDON } from "./theme";
 // Wide mode threshold: terminal width >= 80 shows stage + dock composition.
 // Narrow mode (< 80) shows a tab row + a single selected surface.
 const WIDE_MODE_MIN_WIDTH = 80;
+const emptyStatus = () => "";
+const noListener = () => () => {};
 
 interface UIState {
   focus: FocusTarget;
@@ -172,9 +175,23 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit, 
     dispatch(action);
   }, []);
 
+  const claudeLine = useMemo(() => client && new PaneLine("claude-code", client), [client]);
+  const secondLine = useMemo(() => client && new PaneLine("madv-surface", client), [client]);
+  const claudeStatus = useSyncExternalStore(claudeLine?.subscribe ?? noListener, claudeLine?.status ?? emptyStatus);
+  const secondStatus = useSyncExternalStore(secondLine?.subscribe ?? noListener, secondLine?.status ?? emptyStatus);
   const handlePtyWrite = useCallback((data: string) => {
-    onPtyWrite?.(data);
-  }, [onPtyWrite]);
+    if (!client) { onPtyWrite?.(data); return; }
+    const focus = uiRef.current.focus;
+    if (focus === "claude") claudeLine?.edit(data);
+    if (focus === "antigravity") secondLine?.edit(data);
+  }, [client, onPtyWrite, claudeLine, secondLine]);
+
+  const claudeSize = useCallback((cols: number, rows: number) => {
+    claudeLine?.resize(cols, rows, () => uiRef.current.focus === "claude");
+  }, [claudeLine]);
+  const secondSize = useCallback((cols: number, rows: number) => {
+    secondLine?.resize(cols, rows, () => uiRef.current.focus === "antigravity");
+  }, [secondLine]);
 
   const handleFocusChange = useCallback((target: FocusTarget) => {
     dispatchSync({ type: "focus", target });
@@ -418,10 +435,10 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit, 
           <>
             {/* Wide mode: focused surface is the full-width stage. */}
             {claudeFocused && (
-              <ClaudePane active={true} state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
+              <ClaudePane commandWord={claudeStatus} onPaneSize={claudeSize} active={true} state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
             )}
             {antigravityFocused && (
-              <AntigravityPane active={true} state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
+              <AntigravityPane commandWord={secondStatus} onPaneSize={secondSize} active={true} state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
             )}
             {governanceFocused && (
               <GovernancePane active={true} state={state} />
@@ -433,24 +450,24 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit, 
             {/* Dock strips: the non-focused agent(s) appear as compact strips. */}
             {!claudeFocused && !governanceFocused && !eventsFocused && (
               // Antigravity is focused → Claude is docked.
-              <DockStrip showContent={Boolean(client)} surface="claude-code" state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
+              <DockStrip showContent={Boolean(client)} commandWord={claudeStatus} surface="claude-code" state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
             )}
             {!antigravityFocused && !governanceFocused && !eventsFocused && (
               // Claude is focused → Antigravity is docked.
-              <DockStrip showContent={Boolean(client)} surface="antigravity" state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
+              <DockStrip showContent={Boolean(client)} commandWord={secondStatus} surface="antigravity" state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
             )}
             {governanceFocused && (
               // Governance is the stage → both agents are docked and reachable.
               <>
-                <DockStrip showContent={Boolean(client)} surface="claude-code" state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
-                <DockStrip showContent={Boolean(client)} surface="antigravity" state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
+                <DockStrip showContent={Boolean(client)} commandWord={claudeStatus} surface="claude-code" state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
+                <DockStrip showContent={Boolean(client)} commandWord={secondStatus} surface="antigravity" state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
               </>
             )}
             {eventsFocused && (
               // Events is the stage → both agents are docked and reachable.
               <>
-                <DockStrip showContent={Boolean(client)} surface="claude-code" state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
-                <DockStrip showContent={Boolean(client)} surface="antigravity" state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
+                <DockStrip showContent={Boolean(client)} commandWord={claudeStatus} surface="claude-code" state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
+                <DockStrip showContent={Boolean(client)} commandWord={secondStatus} surface="antigravity" state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
               </>
             )}
           </>
@@ -459,10 +476,10 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit, 
             {/* Narrow mode: tab row + exactly one selected surface. */}
             <PaneTabs focus={ui.focus} />
             {claudeFocused && (
-              <ClaudePane active={true} state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
+              <ClaudePane commandWord={claudeStatus} onPaneSize={claudeSize} active={true} state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
             )}
             {antigravityFocused && (
-              <AntigravityPane active={true} state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
+              <AntigravityPane commandWord={secondStatus} onPaneSize={secondSize} active={true} state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
             )}
             {governanceFocused && (
               <GovernancePane active={true} state={state} />

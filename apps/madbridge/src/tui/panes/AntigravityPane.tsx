@@ -28,9 +28,11 @@ export interface AntigravityPaneProps {
   active: boolean;
   state: BrokerSnapshot | null;
   ptyOutput: string;
+  commandWord?: string;
+  onPaneSize?: (cols: number, rows: number) => void;
 }
 
-export function AntigravityPane({ active, state, ptyOutput }: AntigravityPaneProps) {
+export function AntigravityPane({ active, state, ptyOutput, commandWord, onPaneSize }: AntigravityPaneProps) {
   const surface = "antigravity" as const;
   const role = resolveRole(state, surface);
   const model = resolveModel(state, surface);
@@ -49,6 +51,7 @@ export function AntigravityPane({ active, state, ptyOutput }: AntigravityPanePro
   }
   headerParts.push(role);
   headerParts.push(model);
+  if (commandWord) headerParts.push(commandWord);
   const header = headerParts.join(" | ");
 
   return (
@@ -56,7 +59,9 @@ export function AntigravityPane({ active, state, ptyOutput }: AntigravityPanePro
       <box>
         <text><strong>{header}</strong></text>
       </box>
-      <box flexGrow={1} overflow="hidden">
+      <box id="second-output" flexGrow={1} overflow="hidden" onSizeChange={function () {
+        onPaneSize?.(this.width, this.height);
+      }}>
         <text>{ptyOutput || "Waiting for launch..."}</text>
       </box>
     </box>

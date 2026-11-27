@@ -41,6 +41,7 @@ export interface DockStripProps {
   /** Raw PTY output for the docked agent — used to derive buffered lines. */
   ptyOutput: string;
   showContent?: boolean;
+  commandWord?: string;
 }
 
 // Field priorities (high → low). When truncating to fit a width, drop from
@@ -112,9 +113,10 @@ export function buildDockLine(
   return truncateToWidth(label + TRUNC_MARKER, width);
 }
 
-export function DockStrip({ surface, state, ptyOutput, showContent }: DockStripProps) {
+export function DockStrip({ surface, state, ptyOutput, showContent, commandWord }: DockStripProps) {
   const { width } = useTerminalDimensions();
-  const line = buildDockLine(surface, state, ptyOutput, width);
+  const dock = buildDockLine(surface, state, ptyOutput, width);
+  const line = commandWord ? truncateToWidth(commandWord + SEP + dock, width) : dock;
 
   const space = width - displayWidth(line) - displayWidth(SEP);
   const preview = showContent && space > 0
