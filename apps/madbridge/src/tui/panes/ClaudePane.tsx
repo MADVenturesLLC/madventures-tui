@@ -9,7 +9,7 @@
 // If an identity, role, model, writer, or token is unavailable, an explicit
 // honest word is rendered. Never invented.
 //
-// Border: borderStyle="single" consistently (matches AntigravityPane).
+// Border: borderStyle="single" consistently (matches MadvSurfacePane).
 // Presentation only — no authority decisions.
 
 import type { BrokerSnapshot } from "../types";

@@ -7,7 +7,7 @@ import { DockStrip } from "../../apps/madbridge/src/tui/components/DockStrip";
 import { EventLog } from "../../apps/madbridge/src/tui/components/EventLog";
 import { IncidentBand } from "../../apps/madbridge/src/tui/components/IncidentBand";
 import { StatusBar } from "../../apps/madbridge/src/tui/components/StatusBar";
-import { AntigravityPane } from "../../apps/madbridge/src/tui/panes/AntigravityPane";
+import { MadvSurfacePane } from "../../apps/madbridge/src/tui/panes/AntigravityPane";
 import { ClaudePane } from "../../apps/madbridge/src/tui/panes/ClaudePane";
 import { GovernancePane } from "../../apps/madbridge/src/tui/panes/GovernancePane";
 import type { BrokerSnapshot } from "../../apps/madbridge/src/tui/types";
@@ -52,8 +52,8 @@ test("a null connection is unknown in bars, panes and docks", async () => {
     expect(screen).not.toMatch(/\b(CONNECTED|CONN|NOCONN)\b/);
   }
   expect(await frame(<GovernancePane active state={state} />)).toContain("GOVERNANCE | UNKNOWN");
-  for (const surface of ["claude-code", "antigravity"] as const) {
-    const Pane = surface === "claude-code" ? ClaudePane : AntigravityPane;
+  for (const surface of ["claude-code", "madv-surface"] as const) {
+    const Pane = surface === "claude-code" ? ClaudePane : MadvSurfacePane;
     const pane = await frame(<Pane active state={state} ptyOutput="" />);
     const dock = await frame(<DockStrip surface={surface} state={state} ptyOutput="" />);
     expect(pane).toContain("FOCUSED | UNKNOWN");
@@ -65,26 +65,26 @@ test("a null connection is unknown in bars, panes and docks", async () => {
 test("absent execution and ownership facts stay absent and queue depth stays hidden", async () => {
   const governance = await frame(<GovernancePane active state={absent} />);
   expect(governance).toContain("Claude: —");
-  expect(governance).toContain("Antigravity: —");
+  expect(governance).toContain("madv-surface: —");
   expect(governance).toContain("Ownership: UNKNOWN");
   const status = await frame(<StatusBar state={absent} connected focus="claude" />);
   expect(status).toContain("writer UNKNOWN");
   const app = (state: BrokerSnapshot) => <App subscribe={listen => { listen(state); return () => {}; }}
     catalogLoader={async () => ({ status: "ok", models: [] })} />;
   expect(await frame(app(absent))).toBe(await frame(app({ ...absent, queueDepth: 81937 })));
-  for (const surface of ["claude-code", "antigravity"] as const) {
-    const Pane = surface === "claude-code" ? ClaudePane : AntigravityPane;
+  for (const surface of ["claude-code", "madv-surface"] as const) {
+    const Pane = surface === "claude-code" ? ClaudePane : MadvSurfacePane;
     expect(await frame(<Pane active state={absent} ptyOutput="" />)).toContain("UNKNOWN | UNKNOWN");
     expect(await frame(<DockStrip surface={surface} state={absent} ptyOutput="" />)).toContain("UNKNOWN | UNKNOWN");
   }
 });
 
 test("a null token stays absent in writer, incident and session_open frames", async () => {
-  for (const surface of ["claude-code", "antigravity"] as const) {
+  for (const surface of ["claude-code", "madv-surface"] as const) {
     const state: BrokerSnapshot = { ...absent, ownershipState: "owned", activeWriter: "writer",
       executions: [{ execution_id: "writer", surface: parseSurfaceId(surface), role: "builder",
         model: "synthetic", provider: "synthetic", independence_domain: "synthetic", effort: "low" }] };
-    const Pane = surface === "claude-code" ? ClaudePane : AntigravityPane;
+    const Pane = surface === "claude-code" ? ClaudePane : MadvSurfacePane;
     expect(await frame(<Pane active state={state} ptyOutput="" />)).toContain("WRITER token —");
     expect(await frame(<DockStrip surface={surface} state={state} ptyOutput="" />)).toContain("WRITER token —");
     expect(await frame(<StatusBar state={state} connected focus="claude" />)).toContain("writer (token —)");

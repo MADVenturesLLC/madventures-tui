@@ -16,7 +16,7 @@
 //   - the stored approval still exists in the snapshot
 //   - approval.colorState.kind === "pending"
 //   - the approval ID is not already in resolvedApprovalIds
-// Claude, Antigravity, and Events focus are ALL inert.
+// Claude, madv-surface, and Events focus are ALL inert.
 //
 // Resolution flows through a single guarded path:
 //   routeKeyEvent() → validateApprovalResolution() → onApprovalResolve
@@ -25,7 +25,7 @@ import { useReducer, useCallback, useMemo, useEffect, useRef, useSyncExternalSto
 import { useKeyboard as useOpenTuiKeyboard, useTerminalDimensions } from "@opentui/react";
 import type { KeyEvent } from "@opentui/core";
 import { ClaudePane } from "./panes/ClaudePane";
-import { AntigravityPane } from "./panes/AntigravityPane";
+import { MadvSurfacePane } from "./panes/AntigravityPane";
 import { GovernancePane } from "./panes/GovernancePane";
 import { DecisionStrip } from "./components/DecisionStrip";
 import { IncidentBand, incidentActive } from "./components/IncidentBand";
@@ -78,7 +78,7 @@ interface UIState {
    * while the broker snapshot still contains it. */
   resolvedApprovalIds: ReadonlySet<string>;
   claudeOutput: string;
-  antigravityOutput: string;
+  madvOutput: string;
 }
 
 type UIAction =
@@ -88,7 +88,7 @@ type UIAction =
   | { type: "show-approval"; show: boolean; approvalId: string | null }
   | { type: "add-resolved"; id: string }
   | { type: "prune-resolved"; ids: ReadonlySet<string> }
-  | { type: "pty-output"; pane: "claude" | "antigravity"; data: string };
+  | { type: "pty-output"; pane: "claude" | "madv-surface"; data: string };
 
 function uiReducer(state: UIState, action: UIAction): UIState {
   switch (action.type) {
@@ -111,7 +111,7 @@ function uiReducer(state: UIState, action: UIAction): UIState {
       if (action.pane === "claude") {
         return { ...state, claudeOutput: state.claudeOutput + action.data };
       }
-      return { ...state, antigravityOutput: state.antigravityOutput + action.data };
+      return { ...state, madvOutput: state.madvOutput + action.data };
     }
   }
 }
@@ -157,7 +157,7 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit, 
     displayedApprovalId: null,
     resolvedApprovalIds: new Set<string>(),
     claudeOutput: "",
-    antigravityOutput: "",
+    madvOutput: "",
   });
 
   // Keep refs for the keyboard handler so it always sees the latest state.
@@ -183,14 +183,14 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit, 
     if (!client) { onPtyWrite?.(data); return; }
     const focus = uiRef.current.focus;
     if (focus === "claude") claudeLine?.edit(data);
-    if (focus === "antigravity") secondLine?.edit(data);
+    if (focus === "madv-surface") secondLine?.edit(data);
   }, [client, onPtyWrite, claudeLine, secondLine]);
 
   const claudeSize = useCallback((cols: number, rows: number) => {
     claudeLine?.resize(cols, rows, () => uiRef.current.focus === "claude");
   }, [claudeLine]);
   const secondSize = useCallback((cols: number, rows: number) => {
-    secondLine?.resize(cols, rows, () => uiRef.current.focus === "antigravity");
+    secondLine?.resize(cols, rows, () => uiRef.current.focus === "madv-surface");
   }, [secondLine]);
 
   const handleFocusChange = useCallback((target: FocusTarget) => {
@@ -367,11 +367,11 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit, 
   const { width: termWidth } = useTerminalDimensions();
   const wideMode = termWidth >= WIDE_MODE_MIN_WIDTH;
 
-  // The docked agent is whichever of Claude/Antigravity is NOT focused.
+  // The docked agent is whichever of Claude/madv-surface is NOT focused.
   // When a non-agent surface (Governance/Events) is focused in wide mode,
   // both agents remain reachable via their dock strips.
   const claudeFocused = ui.focus === "claude";
-  const antigravityFocused = ui.focus === "antigravity";
+  const madvFocused = ui.focus === "madv-surface";
   const governanceFocused = ui.focus === "governance";
   const eventsFocused = ui.focus === "events";
 
@@ -437,8 +437,8 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit, 
             {claudeFocused && (
               <ClaudePane commandWord={claudeStatus} onPaneSize={claudeSize} active={true} state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
             )}
-            {antigravityFocused && (
-              <AntigravityPane commandWord={secondStatus} onPaneSize={secondSize} active={true} state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
+            {madvFocused && (
+              <MadvSurfacePane commandWord={secondStatus} onPaneSize={secondSize} active={true} state={state} ptyOutput={client ? secondRetained : ui.madvOutput} />
             )}
             {governanceFocused && (
               <GovernancePane active={true} state={state} />
@@ -449,25 +449,25 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit, 
 
             {/* Dock strips: the non-focused agent(s) appear as compact strips. */}
             {!claudeFocused && !governanceFocused && !eventsFocused && (
-              // Antigravity is focused → Claude is docked.
+              // madv-surface is focused → Claude is docked.
               <DockStrip showContent={Boolean(client)} commandWord={claudeStatus} surface="claude-code" state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
             )}
-            {!antigravityFocused && !governanceFocused && !eventsFocused && (
-              // Claude is focused → Antigravity is docked.
-              <DockStrip showContent={Boolean(client)} commandWord={secondStatus} surface="antigravity" state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
+            {!madvFocused && !governanceFocused && !eventsFocused && (
+              // Claude is focused → madv-surface is docked.
+              <DockStrip showContent={Boolean(client)} commandWord={secondStatus} surface="madv-surface" state={state} ptyOutput={client ? secondRetained : ui.madvOutput} />
             )}
             {governanceFocused && (
               // Governance is the stage → both agents are docked and reachable.
               <>
                 <DockStrip showContent={Boolean(client)} commandWord={claudeStatus} surface="claude-code" state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
-                <DockStrip showContent={Boolean(client)} commandWord={secondStatus} surface="antigravity" state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
+                <DockStrip showContent={Boolean(client)} commandWord={secondStatus} surface="madv-surface" state={state} ptyOutput={client ? secondRetained : ui.madvOutput} />
               </>
             )}
             {eventsFocused && (
               // Events is the stage → both agents are docked and reachable.
               <>
                 <DockStrip showContent={Boolean(client)} commandWord={claudeStatus} surface="claude-code" state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
-                <DockStrip showContent={Boolean(client)} commandWord={secondStatus} surface="antigravity" state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
+                <DockStrip showContent={Boolean(client)} commandWord={secondStatus} surface="madv-surface" state={state} ptyOutput={client ? secondRetained : ui.madvOutput} />
               </>
             )}
           </>
@@ -478,8 +478,8 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit, 
             {claudeFocused && (
               <ClaudePane commandWord={claudeStatus} onPaneSize={claudeSize} active={true} state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
             )}
-            {antigravityFocused && (
-              <AntigravityPane commandWord={secondStatus} onPaneSize={secondSize} active={true} state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
+            {madvFocused && (
+              <MadvSurfacePane commandWord={secondStatus} onPaneSize={secondSize} active={true} state={state} ptyOutput={client ? secondRetained : ui.madvOutput} />
             )}
             {governanceFocused && (
               <GovernancePane active={true} state={state} />

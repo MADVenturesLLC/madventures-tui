@@ -81,7 +81,7 @@ export interface RouteKeyInput {
  * ALL of these conditions must hold:
  * 1. showApprovalDialog === true
  * 2. displayedApprovalId !== null
- * 3. focus === "governance" (Claude, Antigravity, Events are ALL inert)
+ * 3. focus === "governance" (Claude, madv-surface, Events are ALL inert)
  * 4. No incident/interruption has precedence (fail closed when
  *    snapshot.sessionState === "interrupted" or snapshot.incident !== null)
  * 5. The stored approval ID still exists in the snapshot's pendingApprovals
@@ -98,7 +98,7 @@ export function validateApprovalResolution(
   // 2. Must be bound to a stored approval ID
   if (state.displayedApprovalId === null) return null;
 
-  // 3. Only governance focus authorizes — Claude, Antigravity, Events
+  // 3. Only governance focus authorizes — Claude, madv-surface, Events
   // are ALL inert even if the dialog is somehow visible.
   if (state.focus !== "governance") return null;
 
@@ -163,8 +163,8 @@ export function routeKeyEvent(input: RouteKeyInput): KeyboardRouterState {
         return { ...state, focus: "claude" };
 
       case "focus-antigravity":
-        callbacks.onFocusChange("antigravity");
-        return { ...state, focus: "antigravity" };
+        callbacks.onFocusChange("madv-surface");
+        return { ...state, focus: "madv-surface" };
 
       case "focus-governance":
         callbacks.onFocusChange("governance");

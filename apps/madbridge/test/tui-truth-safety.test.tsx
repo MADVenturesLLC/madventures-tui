@@ -537,7 +537,7 @@ describe("Finding 3: routeKeyEvent forwards sequence to PTY, consumes global act
     const cbs = makeRecordingCallbacks();
     routeKeyEvent({
       keyStr: "alt+1", action: "focus-claude", sequence: "\x1b1", name: "1",
-      state: makeRouterState("antigravity"), snapshot: null, callbacks: cbs, bindings,
+      state: makeRouterState("madv-surface"), snapshot: null, callbacks: cbs, bindings,
     });
     expect(cbs.ptyWrites).toEqual([]);
     expect(cbs.focusChanges).toEqual(["claude"]);
@@ -589,7 +589,7 @@ describe("Defect 1: approval keys are inert without governance focus + visible d
     const cbs = makeRecordingCallbacks();
     routeKeyEvent({
       keyStr: "alt+y", action: "accept-approval", sequence: "\x1by", name: "y",
-      state: makeRouterState("antigravity"), snapshot: makeConnectedSnapshot(), callbacks: cbs, bindings,
+      state: makeRouterState("madv-surface"), snapshot: makeConnectedSnapshot(), callbacks: cbs, bindings,
     });
     expect(cbs.resolutions).toEqual([]);
   });
@@ -637,7 +637,7 @@ describe("Defect 1: approval keys are inert without governance focus + visible d
     const cbs = makeRecordingCallbacks();
     routeKeyEvent({
       keyStr: "alt+y", action: "accept-approval", sequence: "\x1by", name: "y",
-      state: makeRouterState("antigravity", true, "approval-001"),
+      state: makeRouterState("madv-surface", true, "approval-001"),
       snapshot: makeConnectedSnapshot(), callbacks: cbs, bindings,
     });
     expect(cbs.resolutions).toEqual([]);
@@ -790,7 +790,7 @@ describe("Defect 2: validateApprovalResolution is the single guard for all paths
   });
 
   test("validateApprovalResolution returns null for Antigravity focus", () => {
-    const state = makeRouterState("antigravity", true, "approval-001");
+    const state = makeRouterState("madv-surface", true, "approval-001");
     const result = validateApprovalResolution(state, makeConnectedSnapshot());
     expect(result).toBeNull();
   });
@@ -1137,10 +1137,11 @@ describe("Matrix: all six facts at 60 and 80 for every valid session+focus combi
     for (const sess of sessions) {
       for (const focus of focuses) {
         test("w=" + width + " sess=" + sess + " focus=" + focus, () => {
+          const focusWord = focus === "ANTIGRAVITY" ? "MADV-SURFACE" : focus;
           const line = buildStatusLine({
             ...matrixInput,
             sessionWord: sess,
-            focusWord: focus,
+            focusWord,
             width,
           });
           // Line length must equal width exactly (one physical row)
@@ -1153,7 +1154,7 @@ describe("Matrix: all six facts at 60 and 80 for every valid session+focus combi
           expect(line).toContain("#42");               // 3. fencing token
           expect(line).toContain("P:");                // 4. pending marker
           expect(line).toContain("F:");                // 5. focus marker
-          expect(line).toContain(focus);               // 5. focus value
+          expect(line).toContain(focusWord);            // 5. focus value
           expect(line).toContain("L:");                // 6. ledger marker
           expect(line).toContain("#41");               // 6. ledger sequence
         });

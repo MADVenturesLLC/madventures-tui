@@ -10,7 +10,7 @@
 // GLM-20260918-FOUNDER-TUI-SEATS: a seat is a named posture that focuses the
 // seat's pane (builder/architect → Claude, operator → Governance) and sets
 // the mode label on the bars. The previous Alt+1..4 pane-focus map moved to
-// Alt+4 (antigravity) and Alt+5 (events); "focus-claude" and
+// Alt+4 (madv-surface) and Alt+5 (events); "focus-claude" and
 // "focus-governance" remain valid actions reachable via the FOUNDER_TUI_KEYS
 // override. Ctrl+P opens the model picker — a modal whose keys are captured
 // while open, which intentionally withholds Ctrl+P from the PTYs.

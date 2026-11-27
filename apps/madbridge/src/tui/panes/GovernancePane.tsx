@@ -59,7 +59,7 @@ export function GovernancePane({ active, state }: GovernancePaneProps) {
 
   // Safe accessors — resolve identities by surface.
   const cl = state.executions?.find((e) => e.surface === "claude-code");
-  const agy = state.executions?.find((e) => e.surface === "antigravity");
+  const madv = state.executions?.find((e) => e.surface === "madv-surface");
   const perms = state.permissionSummary;
   const verification = state.verificationStatus;
   const review = state.reviewStatus;
@@ -78,7 +78,7 @@ export function GovernancePane({ active, state }: GovernancePaneProps) {
   rows.push("Task ID: " + (state.task?.task_id ?? "—") + " | Repo: " + (state.task?.repository ?? "—"));
   rows.push("Fingerprint: " + (state.repositoryFingerprint ? state.repositoryFingerprint.git_sha.slice(0, 12) : "—"));
   rows.push("Claude: " + (cl?.execution_id ?? "—"));
-  rows.push("Antigravity: " + (agy?.execution_id ?? "—"));
+  rows.push("madv-surface: " + (madv?.execution_id ?? "—"));
   rows.push("Writer: " + (state.activeWriter ?? "—") + " | Token: " + (state.fencingToken ?? "—") + " | Ownership: " + (state.ownershipState ?? "UNKNOWN"));
   rows.push("Read: " + readPaths + " | Write: " + writePaths);
   rows.push("Commands: " + cmdCats + " | Egress: " + egress + " | Data class: " + dataClass);

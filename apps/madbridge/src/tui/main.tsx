@@ -38,12 +38,12 @@ export function makeFixtureSnapshot(): BrokerSnapshot {
     effort: "medium",
   };
 
-  const antigravity: ExecutionIdentity = {
-    execution_id: "exec-antigravity",
+  const madv: ExecutionIdentity = {
+    execution_id: "exec-madv-surface",
     role: "independent-reviewer",
-    surface: parseSurfaceId("antigravity"),
-    model: "gemini-2.5-pro",
-    provider: "google",
+    surface: parseSurfaceId("madv-surface"),
+    model: "MiniMax-M3.1-Flash",
+    provider: "minimax",
     independence_domain: "fixture-review-control",
     effort: "medium",
   };
@@ -56,7 +56,7 @@ export function makeFixtureSnapshot(): BrokerSnapshot {
     branch: "main",
     worktree: "/tmp/fixture-worktree",
     repository_fingerprint: fp,
-    executions: [claude, antigravity],
+    executions: [claude, madv],
     initial_writer: "exec-claude-code",
     scope: {
       allowedReadPaths: ["./src"],
@@ -85,7 +85,7 @@ export function makeFixtureSnapshot(): BrokerSnapshot {
     activeWriter: "exec-claude-code",
     fencingToken: 3,
     task,
-    executions: [claude, antigravity],
+    executions: [claude, madv],
     repositoryFingerprint: fp,
     pendingApprovals: [],
     pendingTransfers: [],

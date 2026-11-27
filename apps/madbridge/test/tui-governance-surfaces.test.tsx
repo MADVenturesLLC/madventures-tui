@@ -39,12 +39,12 @@ function makeFingerprint(): RepositoryFingerprint {
 }
 
 function makeExecution(
-  surface: "claude-code" | "antigravity",
+  surface: "claude-code" | "madv-surface",
   overrides?: Partial<ExecutionIdentity>,
 ): ExecutionIdentity {
   const isBuilder = surface === "claude-code";
   const base: ExecutionIdentity = {
-    execution_id: `exec-${surface}`,
+    execution_id: isBuilder ? "exec-claude-code" : "exec-antigravity",
     role: isBuilder ? "builder" : "independent-reviewer",
     surface: parseSurfaceId(surface),
     model: isBuilder ? "claude-sonnet-4" : "gemini-2.5-pro",
@@ -64,7 +64,7 @@ function makeTask(): TaskEnvelopeV1 {
     branch: "feature-branch",
     worktree: "/tmp/worktree",
     repository_fingerprint: makeFingerprint(),
-    executions: [makeExecution("claude-code"), makeExecution("antigravity")],
+    executions: [makeExecution("claude-code"), makeExecution("madv-surface")],
     initial_writer: "exec-claude-code",
     scope: {
       allowedReadPaths: ["./src"],
@@ -111,7 +111,7 @@ function makeSnapshot(overrides?: Partial<BrokerSnapshot>): BrokerSnapshot {
     activeWriter: "exec-claude-code",
     fencingToken: 3,
     task: makeTask(),
-    executions: [makeExecution("claude-code"), makeExecution("antigravity")],
+    executions: [makeExecution("claude-code"), makeExecution("madv-surface")],
     repositoryFingerprint: makeFingerprint(),
     pendingApprovals: [],
     pendingTransfers: [],
@@ -170,7 +170,7 @@ async function renderApp(
     // antigravity is Alt+4 and events is Alt+5.
     const keyMap: Record<FocusTarget, string> = {
       claude: "1",
-      antigravity: "4",
+      "madv-surface": "4",
       governance: "3",
       events: "5",
     };
@@ -434,7 +434,7 @@ describe("Focus and authority", () => {
   test("12. Visible strip + Antigravity focus → inert", async () => {
     const resolutions: ApprovalRequestEvent[] = [];
     const snapshot = makeSnapshot({ pendingApprovals: [makeApproval("approval-A")] });
-    const setup = await renderApp(snapshot, 120, 34, "antigravity", {
+    const setup = await renderApp(snapshot, 120, 34, "madv-surface", {
       onApprovalResolve: (e) => resolutions.push(e),
     });
     try {
@@ -874,7 +874,7 @@ describe("Layout regression", () => {
       await setup.flush();
       const frame = setup.captureCharFrame();
       expect(frame).toContain("CLAUDE CODE");
-      expect(frame).toContain("ANTIGRAVITY");
+      expect(frame).toContain("MADV-SURFACE");
       expect(frame).toContain("docked");
     } finally {
       setup.renderer.destroy();
@@ -886,7 +886,7 @@ describe("Layout regression", () => {
     try {
       await setup.flush();
       const frame = setup.captureCharFrame();
-      const tabRow = frame.split("\n").find((l) => l.includes("CLAUDE") && l.includes("AGY"));
+      const tabRow = frame.split("\n").find((l) => l.includes("CLAUDE") && l.includes("MADV"));
       expect(tabRow).toBeDefined();
       expect(tabRow!).toContain("GOV*");
     } finally {
@@ -895,7 +895,7 @@ describe("Layout regression", () => {
   });
 
   test("38. Dock remains exactly one physical row at 80 columns", async () => {
-    const setup = await renderApp(makeSnapshot({ activeWriter: "exec-claude-code", fencingToken: 3 }), 80, 24, "antigravity");
+    const setup = await renderApp(makeSnapshot({ activeWriter: "exec-claude-code", fencingToken: 3 }), 80, 24, "madv-surface");
     try {
       await setup.flush();
       const frame = setup.captureCharFrame();
@@ -1046,7 +1046,7 @@ describe("Correction 1: interrupted/incident suppresses WRITER badge", () => {
       activeWriter: "exec-claude-code",
       fencingToken: 3,
     });
-    const setup = await renderApp(snapshot, 120, 34, "antigravity");
+    const setup = await renderApp(snapshot, 120, 34, "madv-surface");
     try {
       await setup.flush();
       const frame = setup.captureCharFrame();
@@ -1083,7 +1083,7 @@ describe("Correction 1: interrupted/incident suppresses WRITER badge", () => {
       fencingToken: 3,
     });
     // Try each focus target — none should show WRITER
-    for (const focus of ["claude", "antigravity", "governance", "events"] as FocusTarget[]) {
+    for (const focus of ["claude", "madv-surface", "governance", "events"] as FocusTarget[]) {
       const setup = await renderApp(snapshot, 120, 34, focus);
       try {
         await setup.flush();
@@ -1228,7 +1228,7 @@ describe("Correction 2: no interleaving at 60 columns with long values", () => {
     const snapshot = makeSnapshot({
       executions: [
         { execution_id: "exec-claude-code-sonnet-4-20250811-long-id", role: "builder", surface: parseSurfaceId("claude-code"), model: "claude-sonnet-4", provider: "anthropic", independence_domain: "fixture-builder-control", effort: "medium" },
-        { execution_id: "exec-antigravity-gemini-pro-20250811-long-id", role: "independent-reviewer", surface: parseSurfaceId("antigravity"), model: "gemini-2.5-pro", provider: "google", independence_domain: "fixture-review-control", effort: "medium" },
+        { execution_id: "exec-antigravity-gemini-pro-20250811-long-id", role: "independent-reviewer", surface: parseSurfaceId("madv-surface"), model: "gemini-2.5-pro", provider: "google", independence_domain: "fixture-review-control", effort: "medium" },
       ],
     });
     const setup = await renderApp(snapshot, 60, 24, "governance");
@@ -1236,7 +1236,7 @@ describe("Correction 2: no interleaving at 60 columns with long values", () => {
       await setup.flush();
       const frame = setup.captureCharFrame();
       expect(frame).toContain("Claude:");
-      expect(frame).toContain("Antigravity:");
+      expect(frame).toContain("madv-surface:");
       expect(hasInterleavingArtifacts(frame)).toBe(false);
     } finally {
       setup.renderer.destroy();

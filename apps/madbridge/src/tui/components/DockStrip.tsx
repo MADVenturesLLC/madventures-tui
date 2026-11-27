@@ -47,7 +47,7 @@ export interface DockStripProps {
 // Field priorities (high → low). When truncating to fit a width, drop from
 // the bottom of this list upward.
 //
-//   1. agent identity            (ANTIGRAVITY / CLAUDE CODE)
+//   1. agent identity            (MADV-SURFACE / CLAUDE CODE)
 //   2. docked                    (the role-in-layout word)
 //   3. WRITER tok#N              (only when the docked agent is the writer)
 //   4. role                      (builder / reviewer / UNKNOWN)

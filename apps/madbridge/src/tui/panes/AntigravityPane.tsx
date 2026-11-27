@@ -1,17 +1,17 @@
 // apps/madbridge/src/tui/panes/AntigravityPane.tsx
-// Antigravity stage pane — projects the Antigravity execution surface.
+// madv-surface stage pane — projects the madv-surface execution surface.
 //
 // The header truthfully derives from the snapshot:
-//   - "ANTIGRAVITY" label
+//   - "MADV-SURFACE" label
 //   - "FOCUSED" only when this pane is focused (active prop)
-//   - "WRITER tok#N" only when Antigravity's execution_id === state.activeWriter
+//   - "WRITER tok#N" only when madv-surface's execution_id === state.activeWriter
 //   - exact role and model from the matching execution identity
 // If an identity, role, model, writer, or token is unavailable, an explicit
 // honest word is rendered. Never invented.
 //
 // Border: borderStyle="single" consistently (matches ClaudePane — removes
 // the prior inconsistency where Claude used borderStyle="single" and
-// Antigravity used border={true}).
+// madv-surface used border={true}).
 // Presentation only — no authority decisions.
 
 import type { BrokerSnapshot } from "../types";
@@ -24,7 +24,7 @@ import {
 } from "../components/agent-identity";
 import { POSEIDON } from "../theme";
 
-export interface AntigravityPaneProps {
+export interface MadvSurfacePaneProps {
   active: boolean;
   state: BrokerSnapshot | null;
   ptyOutput: string;
@@ -32,15 +32,15 @@ export interface AntigravityPaneProps {
   onPaneSize?: (cols: number, rows: number) => void;
 }
 
-export function AntigravityPane({ active, state, ptyOutput, commandWord, onPaneSize }: AntigravityPaneProps) {
-  const surface = "antigravity" as const;
+export function MadvSurfacePane({ active, state, ptyOutput, commandWord, onPaneSize }: MadvSurfacePaneProps) {
+  const surface = "madv-surface" as const;
   const role = resolveRole(state, surface);
   const model = resolveModel(state, surface);
   const writer = isActiveWriter(state, surface);
   const tok = writerToken(state, surface);
   const live = livenessWord(state);
 
-  const headerParts: string[] = ["ANTIGRAVITY"];
+  const headerParts: string[] = ["MADV-SURFACE"];
   if (active) headerParts.push("FOCUSED");
   if (writer) {
     headerParts.push(tok === null ? "WRITER token —" : "WRITER tok#" + String(tok));
