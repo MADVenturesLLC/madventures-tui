@@ -37,6 +37,8 @@ import { PaneTabs } from "./components/PaneTabs";
 import { SeatBar } from "./components/SeatBar";
 import { ModelBar, SeatModelRow } from "./components/ModelBar";
 import { ModelPicker } from "./components/ModelPicker";
+import type { BrokerClient } from "@madventures/broker";
+import { usePaneOutput } from "./live/retention";
 import { useBrokerState } from "./hooks/useBrokerState";
 import { useSeatState } from "./hooks/useSeatState";
 import { loadKeybindings, resolveKey, translateKeyEvent } from "./keybindings";
@@ -111,7 +113,13 @@ function uiReducer(state: UIState, action: UIAction): UIState {
   }
 }
 
+export type PaneClient = Pick<BrokerClient, "output" | "getSnapshot" | "request"> & {
+  subscribe(listener: (snapshot: BrokerSnapshot) => void): () => void;
+};
+
 interface AppProps {
+  /** Client and its externally bound projection subscription. */
+  client?: PaneClient;
   /** External subscribe function to receive immutable broker snapshots. */
   subscribe?: (listener: (snapshot: BrokerSnapshot) => void) => () => void;
   /** PTY write callback — bytes go to the focused PTY. */
@@ -128,8 +136,12 @@ interface AppProps {
   catalogLoader?: typeof loadOmpCatalog;
 }
 
-export function App({ subscribe, onPtyWrite, onApprovalResolve, onQuit, fixture = false, catalogLoader }: AppProps) {
-  const { state, connected } = useBrokerState(subscribe);
+export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit, fixture = false, catalogLoader }: AppProps) {
+  const { state, connected } = useBrokerState(client?.subscribe ?? subscribe);
+  const claudeExecution = state?.executions?.find(e => e.surface === "claude-code");
+  const secondExecution = state?.executions?.find(e => e.surface === "madv-surface");
+  const claudeRetained = usePaneOutput(client, claudeExecution?.execution_id);
+  const secondRetained = usePaneOutput(client, secondExecution?.execution_id);
   const keybindings = useMemo(() => loadKeybindings(), []);
   // Seat model-profile state — LOCAL UI only (pinned OMP profiles + catalog).
   const seatState = useSeatState(catalogLoader ? { loadCatalog: catalogLoader } : undefined);
@@ -406,10 +418,10 @@ export function App({ subscribe, onPtyWrite, onApprovalResolve, onQuit, fixture 
           <>
             {/* Wide mode: focused surface is the full-width stage. */}
             {claudeFocused && (
-              <ClaudePane active={true} state={state} ptyOutput={ui.claudeOutput} />
+              <ClaudePane active={true} state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
             )}
             {antigravityFocused && (
-              <AntigravityPane active={true} state={state} ptyOutput={ui.antigravityOutput} />
+              <AntigravityPane active={true} state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
             )}
             {governanceFocused && (
               <GovernancePane active={true} state={state} />
@@ -421,24 +433,24 @@ export function App({ subscribe, onPtyWrite, onApprovalResolve, onQuit, fixture 
             {/* Dock strips: the non-focused agent(s) appear as compact strips. */}
             {!claudeFocused && !governanceFocused && !eventsFocused && (
               // Antigravity is focused → Claude is docked.
-              <DockStrip surface="claude-code" state={state} ptyOutput={ui.claudeOutput} />
+              <DockStrip showContent={Boolean(client)} surface="claude-code" state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
             )}
             {!antigravityFocused && !governanceFocused && !eventsFocused && (
               // Claude is focused → Antigravity is docked.
-              <DockStrip surface="antigravity" state={state} ptyOutput={ui.antigravityOutput} />
+              <DockStrip showContent={Boolean(client)} surface="antigravity" state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
             )}
             {governanceFocused && (
               // Governance is the stage → both agents are docked and reachable.
               <>
-                <DockStrip surface="claude-code" state={state} ptyOutput={ui.claudeOutput} />
-                <DockStrip surface="antigravity" state={state} ptyOutput={ui.antigravityOutput} />
+                <DockStrip showContent={Boolean(client)} surface="claude-code" state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
+                <DockStrip showContent={Boolean(client)} surface="antigravity" state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
               </>
             )}
             {eventsFocused && (
               // Events is the stage → both agents are docked and reachable.
               <>
-                <DockStrip surface="claude-code" state={state} ptyOutput={ui.claudeOutput} />
-                <DockStrip surface="antigravity" state={state} ptyOutput={ui.antigravityOutput} />
+                <DockStrip showContent={Boolean(client)} surface="claude-code" state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
+                <DockStrip showContent={Boolean(client)} surface="antigravity" state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
               </>
             )}
           </>
@@ -447,10 +459,10 @@ export function App({ subscribe, onPtyWrite, onApprovalResolve, onQuit, fixture 
             {/* Narrow mode: tab row + exactly one selected surface. */}
             <PaneTabs focus={ui.focus} />
             {claudeFocused && (
-              <ClaudePane active={true} state={state} ptyOutput={ui.claudeOutput} />
+              <ClaudePane active={true} state={state} ptyOutput={client ? claudeRetained : ui.claudeOutput} />
             )}
             {antigravityFocused && (
-              <AntigravityPane active={true} state={state} ptyOutput={ui.antigravityOutput} />
+              <AntigravityPane active={true} state={state} ptyOutput={client ? secondRetained : ui.antigravityOutput} />
             )}
             {governanceFocused && (
               <GovernancePane active={true} state={state} />
