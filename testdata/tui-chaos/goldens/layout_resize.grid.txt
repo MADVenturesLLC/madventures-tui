@@ -1,4 +1,4 @@
-# golden grid for tui-chaos — sha256:69a4cb0547ba4f12844248093a69fd09afbe3170e4253922d44d7576f8fbf713
+# golden grid for tui-chaos — sha256:c73fc7a32fa1def74b70b353c148423a38cedc3c52070359a6ed3357d27fc1b6
 [ BUILDER* ][ ARCHITECT ][ OPERATOR ]
 MODEL unpinned | PROFILE BUILDER | MODE APPLY | catalog unavailable (catalog disabled (MAD_TUI_CATALOG=off))
 ┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
@@ -28,7 +28,7 @@ MODEL unpinned | PROFILE BUILDER | MODE APPLY | catalog unavailable (catalog dis
 │                                                                                                                      │
 └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 CLAUDE CODE | docked | WRITER tok#3 | builder | claude-sonnet-4 | 0 buffered
-ANTIGRAVITY | docked | independent-reviewer | gemini-2.5-pro | 0 buffered
+MADV-SURFACE | docked | independent-reviewer | MiniMax-M3.1-Flash | 0 buffered
 ╔══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
 ║ FOUNDER DECISION (1 of 2) — PENDING — awaiting Founder decision                                                      ║
 ║ Type: command_approval | Task: task-fixture-001                                                                      ║
