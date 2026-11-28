@@ -1,8 +1,8 @@
 // Private Phase 3A fixture child and probes. Never record a process environment.
 import { basename } from "node:path";
 if (import.meta.main) {
+  process.on("SIGTERM", () => process.exit(0));
   if (process.argv.includes("--fixture-run")) {
-    process.on("SIGTERM", () => process.exit(0));
     process.stdin.setRawMode(true);
     process.stdin.on("data", data => process.stdout.write(data));
     process.stdin.on("end", () => process.exit(0));
