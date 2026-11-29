@@ -1,0 +1,39 @@
+Founder check of M3 before the push, after resume message 6, under DEC-20261127-01 B22: the session record under DEC-20261108-03 Addendum 2 B4, as its Addenda 6 B1 and 10 B6 and DEC-20261112-02 B2 and B5 read it, with the count of code from a string of DEC-20261115-02 Addendum 3 B4.
+
+Check: h2-record-check.mjs, SHA-256 c1834dcc689e94cf57fb123a09a0600225d8e97b428c648f14276136e3dd383f, from transfer commit 730df3014bf31d2dc0770cb4d30a4a4a79e30afe, over /Users/michaeldaley/builds/m3-r1. Evidence on the MacBook: /Users/michaeldaley/builds/m3-record-check/check-20261129T025519Z, MANIFEST.sha256 50baddbd7248bab06b8bf8da296d6004ba1b6ebd849dab62db2b8665c8397b90.
+
+Self-test:
+    self-test cases: 66; not as expected: 0
+    SELFTEST_OK
+
+Check:
+    records whose starting folder is /Users/michaeldaley/builds/m3-r1: 1
+    rollout-2026-11-27T13-29-07-01a21e44-af81-7971-81ca-19c10b94e4ff.jsonl: started 2026-11-27T18:29:07.598Z, cli_version 0.167.0, folder /Users/michaeldaley/builds/m3-r1
+      user messages: 0
+      event types: 1197 item_completed; 12 thread_settings_applied; 589 token_count; 9 task_complete; 9 task_started
+      turn 2026-11-27T18:30:00.022Z | model gpt-6.2-astra | effort ultra | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m3-r1
+      turn 2026-11-27T19:04:33.621Z | model gpt-6.2-astra | effort ultra | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m3-r1
+      turn 2026-11-27T21:05:22.070Z | model gpt-6.2-astra | effort ultra | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m3-r1
+      turn 2026-11-27T22:09:07.491Z | model gpt-6.2-astra | effort ultra | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m3-r1
+      turn 2026-11-27T22:57:50.999Z | model gpt-6.2-astra | effort ultra | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m3-r1
+      turn 2026-11-27T23:18:20.020Z | model gpt-6.2-astra | effort ultra | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m3-r1
+      turn 2026-11-28T00:35:03.907Z | model gpt-6.2-astra | effort ultra | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m3-r1
+      turn 2026-11-28T01:07:15.571Z | model gpt-6.2-astra | effort ultra | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m3-r1
+      turn 2026-11-28T01:16:29.550Z | model gpt-6.2-astra | effort ultra | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m3-r1
+      turn 2026-11-28T03:14:10.127Z | model gpt-6.2-astra | effort ultra | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m3-r1
+      turn 2026-11-28T11:47:09.840Z | model gpt-6.2-astra | effort ultra | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m3-r1
+      turn 2026-11-29T00:41:01.053Z | model gpt-6.2-astra | effort ultra | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m3-r1
+      top-level calls: 1 function_call request_user_input_async; 2 function_call clock.sleep; 229 function_call wait; 344 custom_tool_call exec
+      exec calls: 344; names of Addendum 2 B4 placed as text inside exec: 0
+      calls inside exec, by called name: 1 Number; 1 at; 1 from; 1 match; 1 notify; 1 push; 1 trimEnd; 12 id; 17 exit; 18 startsWith; 19 filter; 2 String; 2 padStart; 2 trim; 20 includes; 20 join; 20 test; 24 q; 25 split; 3 entries; 3 replaceAll; 336 exec_command; 34 slice; 391 text; 4 wrapped; 5 replace; 6 map; 63 write_stdin; 8 endsWith
+    CHECK_OK
+
+Count, b4-count.mjs, SHA-256 2dcff5987b35e4a1e7c60e1b9229f32f7ebca58376ea0af0d39ba2b6ef647689:
+    records: 1
+    record: rollout-2026-11-27T13-29-07-01a21e44-af81-7971-81ca-19c10b94e4ff.jsonl
+    exec inputs: 344; not parsed: 0; occurrences of the six names, as any substring, in all of them: 0; calls of eval 0, Function 0, load 0, store 0; calls through a computed callee 0
+    B4_OK
+
+Head 47c1ffb6b71292dc86284781964af190bfc795fc, branch build/3b-m3-r1, base a7ceccbe96950b63646edc1dc6cc8590c957bf28; 15 commits, the nine of halt 4 to ed8685a7f1a7cc4e5e0ea22020eb8c1907c62f1e, then a78e2d589a7d1740da86177af277472b98e9be1e, 67dce10bb771092743664dbdafa873e38748b5d4, e4dc4042a8b6f58c167ba5311eef6c41bb1225c9, 42852df9bb10b0fe59e42c46c7432f8f7356d4cb, 5cd9c7277c3e73fe53da4d7a5618b325e7a562db and 47c1ffb6b71292dc86284781964af190bfc795fc.
+Build log 5ec6ecb6ce20312da032c5ce7a1f7f565bacb30643ee3ebf8f1668501050e5cb; packet 6bdc7fa2a766a2f6788cccbc092cfdfcd8fda359c7a114fc4af4c5799020e91b; pr-title.txt 4f755fa41df3e98229b7a8c14e1b8039d92387ee7492a4d57b060f5152784596; pr-body.md af429a6a2743a69e23e601be9755536191d1475759a8e6446bedf3500c6049e8; report of the sixth round 328ae34d4081b72b75bc9fafa89eef88ffae10e1ebfaf01dcf5b1054e3c0f712; delivery reports bf702bb1f6386ca9cbe43f783742a969550634b51c7ce29d1eeca18023013efb and b462016a6fe6d3f35b9923b6d61fc3d18892575f4f754b3377c71d6d49a8ed5a; logs/631-final-delivery-receipt.log a87d02da0d8879fd25b4330f525e350a54a9f327c7556f3ea121ab378094d1a6.
+Notes: none
