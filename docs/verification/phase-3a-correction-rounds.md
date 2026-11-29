@@ -2205,3 +2205,107 @@ Round 2's resolution, recorded above as pending, is now closed:
   `DEC-20261127-01` is M3's act: M3's binding base is the merge commit of the pull request that files
   it; its builder is `session:codex/3b-m3-r1` and its reviewer `antigravity`; and its verdicts count
   under rubric milestones 5 and 7, in a count that starts at zero.
+
+## M3 review verdict PASS and M3 merged (rubric milestones 5 and 7, no round, count 0)
+
+- **Recorded:** 2026-11-29, under `DEC-20261129-01` B1 to B10, B15 to B17 and C1.
+- **Plan milestone:** Phase 3B slice M3, ordered output frames, input ownership and encoding, their
+  production routing and the madv-surface pane, offline (`DEC-20261127-01` B10 to B23). **Rubric
+  milestones:** 5 and 7 (`DEC-20261108-01` B9 item 2), in M3's own count (`DEC-20261127-01` B12 item 3).
+- **Head reviewed:** `47c1ffb6b71292dc86284781964af190bfc795fc` on PR #258 (`build/3b-m3-r1`), fifteen
+  commits built by `session:codex/3b-m3-r1` from binding base `a7ceccbe96950b63646edc1dc6cc8590c957bf28`
+  under `DEC-20261127-01`, the builder prompt with SHA-256
+  `ed699228da7e9924d7d175c89b0ca3d3accd1f1385b36e6cc41de9b0d8fbb1ca` and six resume messages, SHA-256
+  `e7d8676a52790218b18997d9808f9c93731a2b2d2851762e73f58c3e7cc47d92`,
+  `5774d3f07e3c3475d539f027cdaef9ce76154403cd76b5a47d40f3ae33b6c6eb`,
+  `bddce6b1e9ea86017dbcace9cec2d76388468204cf60e78fd2b682332b3d29da`,
+  `ba7d3036565ad4beaab34b551c6ce453a3913374d057fb8c209a0ca6ca8ecda3`,
+  `b00d12c38d17bbed2d8c26c171637235f0014130344f00fc12b255b25d2a796e` and
+  `6634ea039914c62817d82242c403168d3c5e4a472ec22ea68171c93d00cdf58f`.
+- **Halts:** four, each upheld by the resume message that answered it (`DEC-20261129-01` A3 items 1 to 4
+  and B1): at R3, when the first attempt at the break of a bridge installed on the clients of the
+  execution principals stopped every live build at its adapters step before the target assertion; when
+  the session declined to make that break, which fell to the Founder; when run 292, whose first load
+  reading was 2.16, failed four new tests of the session's own uncommitted R4 code, which the third
+  resume message ruled the builder's to correct at any load; and when its full run failed two tests of
+  the binding base that compare the fixture TUI's screen with two golden files, whose stamp line and
+  dock line the fourth resume message let the builder change. The fourth resume message replaced a
+  signed earlier text, SHA-256 `999f8ad1eb43319136f6ee60411da911393aa3f553c304d62c677f3e410f4160`, that
+  never reached the session.
+- **Corrections:** two intermittent failures of the builder's committed work, each ruled by a resume
+  message and corrected under `DEC-20261023-01` B4 (`DEC-20261129-01` A3 items 6 and 7 and B1): the
+  stand-in handled SIGTERM only in its fixture mode, corrected by the twelfth commit,
+  `e4dc4042a8b6f58c167ba5311eef6c41bb1225c9`, in `test/phase3b/unbridged-stand-in.ts` alone; and the R7
+  helper sampled the outcome after a fixed wait while the injected fact could still be pending,
+  corrected by the fourteenth commit, `5cd9c7277c3e73fe53da4d7a5618b325e7a562db`, in
+  `test/phase3b/malformed-observation.ts` alone, after which fifty runs of the file and two bare suites
+  passed.
+- **The Founder's break of the declined item (`DEC-20261129-01` A5):** the live build's host bridges
+  passed to `createInProcessBrokerClient` at the adapters step of `packages/supervisor/src/build.ts`,
+  patch SHA-256 `b2c9f33449eb39d09deb55c01927cef1730b9a66240195e88e01767c386f392c`, made in a disposable
+  clone at each of the three deliveries and caught each time at line 84 of
+  `test/phase3b/dispatch.test.ts`. At the first delivery the restored file then failed once, the defect
+  the twelfth commit corrected; at the second delivery and at the head it passed 4 of 4.
+- **Reviewer:** `antigravity`, a fresh Gemini session in Antigravity on the Founder's MacBook; the
+  report records the model as Gemini 4 Neon (XHigh), as the harness showed it. Review prompt SHA-256
+  `5c42e499db2ca74b3687e1fcb43af51d8b67f26d31d43fc2603b57680e299813`.
+- **Verdict text SHA-256:** `b7f27906ab3a69fc3cbb02fbbb26e786922f6cc729b59b8f6cca22cfbb8e809f`, 103,486
+  bytes, 1,138 lines, saved at `/Users/michaeldaley/builds/review-m3-r1.md`, posted on PR #258 as
+  comments 7251526069 and 7251526364 by `decivantiq`.
+- **Result:** PASS, items 1 to 18, no SUBSTANTIVE finding, and nine findings the reviewer classifies
+  ADVISORY, each from a mutation or an attempt that broke what an item checks while the tests it ran
+  still passed: no test gives `App` both a client and `onPtyWrite` (Finding 1); no test fails when
+  `apps/madbridge/src/cli.ts` imports a file M3 adds under `apps/madbridge/src/tui/live/` (2); the
+  `madv-surface` sender's refusal after its monitor closes is tested only on a monitor that had already
+  failed (3); no test shows that the parsers read output before the adapters pass it on (4); no test
+  counts a line ended by a lone carriage return (5); no test submits a line or a resize with `connected`
+  false and a retained token (6); no test sends two commands of one execution at once (7); the
+  ended-stream test shows `connected` false only under the ownership kind `owned` (8); and the
+  `madv-surface` reason `malformed_stream` is checked from the source of its catch site rather than at
+  run time (9). The Founder rules all nine limits of the tests, not defects of the code: M4 answers
+  Findings 1, 2 and 4 to 8 with tests, and Findings 3 and 9 are recorded and require nothing
+  (`DEC-20261129-01` B4). **Counted:** no round. The halts, the resume messages, the two corrections,
+  the Founder's answers on the load and Copilot's review add no round. M3's count under rubric
+  milestones 5 and 7 closes at **0** (`DEC-20261129-01` B6).
+- **Checks at the head:** in run 46218531429, Verify passed with 2159 pass, 0 fail, across 178 files,
+  and Verify (macOS) passed both suites, the second with 2159 pass, 0 fail, across 178 files; tui-chaos
+  on both hosts, both attribution-shape runs, validate-code-review, code-review, CodeQL and every
+  Analyze job succeeded. At `42852df9bb10b0fe59e42c46c7432f8f7356d4cb`, Verify (macOS) had failed its
+  second suite once, with 2158 pass and 1 fail, the failure the fourteenth commit corrected. The
+  Founder's runs of `DEC-20261127-01` B21 passed at the head on the MacBook under Bun 1.4.2 and on the
+  Ubuntu PC under the custodied Bun 1.4.1: 2159 pass, 0 fail, across 178 files on each, log manifests
+  SHA-256 `e5370e5f9958c54e710734055f2f1dedf098732b8bdd389472c838a9e2df2663` and
+  `319698d0ce9cfd21567a175aa8ef2fc27bd4bdf54550b31bf0dc47df83cd6f9b`. The Founder's runs at
+  `42852df9bb10b0fe59e42c46c7432f8f7356d4cb` had also passed on both hosts, log manifests SHA-256
+  `b69ccee1476d84026cdef42e84eeac811776f3e963d0e49b39c7a20afefc9af2` and
+  `b574e0ca88e8d713af7c60681573d332c220cd6d1f21e1cc552c99930934e195`, and stand as recorded
+  (`DEC-20261129-01` A7 item 1 and B3).
+- **Merged:** PR #258 was marked ready at the head on 2026-11-29, after the PASS was posted, and
+  Copilot's review was then requested. Copilot's review 6101673991 opened three threads: on the live
+  client the TUI is not yet given, on a retained chunk it said goes stale, and on the fixture's
+  execution id. The Founder's note on that review, comment 7257309335, SHA-256
+  `ae8b619d912af4ace6619e3e7f911cd8dcf48183b6af7708bf7fa5a9cd9eb0bf`, stands as signed
+  (`DEC-20261129-01` A2 item 9 and B5). As signed, it found the first right as to the code and as
+  `DEC-20261127-01` requires until M6, the second not to reproduce, and the third right and a breach of
+  no ruling, and it carried the point of the third to `DEC-20261129-01` (A1 and A12); the Founder's
+  command resolved the three threads and re-ran the four held code-review runs to success. Under the
+  Founder's merge authorization in comment 7257563398, SHA-256
+  `cd749064be1456c2544a159194b1880c1761506adba39cab22c6edab01f8b44f`, it merged at
+  `afa547eba09f7bef7186a4c1b50eb31051520504`, with parents `a7ceccbe96950b63646edc1dc6cc8590c957bf28`
+  and `47c1ffb6b71292dc86284781964af190bfc795fc`, changing exactly 50 paths, 25 added and 25 modified.
+  Every run on the merge commit succeeded.
+- **Harness:** one builder session under Codex 0.167.0, the governed build of `DEC-20261108-03` Addendum
+  11, in one session record across the Founder's two resumptions. All twelve turns of that record name
+  the model `gpt-6.2-astra` and the effort `ultra` (`DEC-20261129-01` B2).
+- **The fixture's execution id (`DEC-20261129-01` A12, B7 and B21 item 3):** M3 named the fixture
+  snapshot's `madv-surface` execution `exec-madv-surface`, while every other event the fixture streams
+  names `exec-antigravity`. The Founder ruled that the snapshot gives that execution the id
+  `exec-antigravity`, as the base did, so that the snapshot and the events name the same execution, with
+  `apps/madbridge/src/fixture/` unchanged. M4 builds it.
+- **M4 and M5 joined (`DEC-20261129-01` B10):** M4 and M5 are one slice, M4, built on one branch, in one
+  pull request, under one review, one merge authorization and one merge. Its verdicts count under rubric
+  milestones 7 and 10, in one count that starts at zero. M6's binding base becomes a branch from the
+  merge of M4, and the act that records M4's merge is M6's act of record.
+- **M4 (`DEC-20261129-01` B8 and B15 to B17):** `DEC-20261108-04` B4 item 4 is confirmed for M4's base.
+  `DEC-20261129-01` is M4's act: M4's binding base is the merge commit of the pull request that files
+  it, and its builder is `session:codex/3b-m4-r1` and its reviewer `antigravity`.
