@@ -1,0 +1,13 @@
+start 03:02:00 22:02  up 7 days, 13:29, 1 user, load averages: 1.99 2.39 2.45
+bun test v1.4.2 (744846f84)
+
+test/phase3b/dispatch.test.ts:
+(pass) both host commands reach the child and wait for the matching ack [834.88ms]
+(pass) a missed acknowledgement contains the stopped host and interrupts the session [2634.48ms]
+(pass) execution clients and the original build have no host bridge [1332.20ms]
+(pass) the madv byte sender begins a checked request and refuses a closed monitor [368.53ms]
+
+ 4 pass
+ 0 fail
+ 68 expect() calls
+Ran 4 tests across 1 file. [5.19s]
