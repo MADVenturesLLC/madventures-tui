@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import type { BuildResult } from "../../packages/supervisor/src/index";
 import { MalformedFrameError } from "../../packages/broker/src/pty-host-protocol";
 import { unsafeTestOnlyInjectHostOutput } from "../../packages/broker/src/pty-host-supervisor";
@@ -33,6 +34,30 @@ export async function malformedObservation(surface: Surface, fault: keyof typeof
     for await (const frame of t.client.output(t.writer.execution_id)) frames.push([...frame.bytes]);
   })();
 
+  let observing = true;
+  async function observeHostFault() {
+    // This fresh transport has issued no resize. Its first acknowledgement
+    // marks a complete fact after the positive control; the second command
+    // wakes the next read without generating any client output.
+    const resize = { kind: "resize", cols: 80, rows: 24 } as const;
+    let armed = false;
+    host.handle.send(resize);
+    try {
+      for await (const fact of host.handle.facts()) {
+        if (!observing) return;
+        if (fact.kind !== "ack" || fact.ofKind !== "resize") continue;
+        if (armed) return; // Both acks decoded: the fixture did not reject.
+        unsafeTestOnlyInjectHostOutput(host.handle, malformedFacts[fault]);
+        armed = true;
+        host.handle.send(resize);
+      }
+    } catch (error) {
+      if (!armed || !(error instanceof MalformedFrameError)) throw error;
+      failure.decodeError = error.name + ": " + error.message;
+      await observed(async () => !observing || (await t.client.getSnapshot()).phase === "closed");
+    }
+  }
+
   async function closeAndDrain(build: BuildResult) {
     if (!build.ok) throw new Error("expected active fixture");
     const state = build.state;
@@ -43,7 +68,6 @@ export async function malformedObservation(surface: Surface, fault: keyof typeof
           for await (const _ of entry.handle.facts()) {}
         } catch (error) {
           if (entry !== host || !(error instanceof MalformedFrameError)) throw error;
-          failure.decodeError = error.name + ": " + error.message;
         }
       }
       await observed(() => {
@@ -60,22 +84,26 @@ export async function malformedObservation(surface: Surface, fault: keyof typeof
 
   let active = "", endPhase = "", cause: string | null = null;
   let interruptions: string[] = [];
+  let watchdog: ReturnType<typeof setTimeout> | undefined;
   try {
     active = (await t.client.getSnapshot()).phase;
-    t.release(surface, 1, " \t");
-    await observed(() => frames.length > 0);
-    unsafeTestOnlyInjectHostOutput(host.handle, malformedFacts[fault]);
-    // A genuine stand-in output wakes the supervisor's pending stdout read.
-    t.release(surface, 2, "  \t");
-    const deadline = performance.now() + 1700;
-    do {
-      endPhase = (await t.client.getSnapshot()).phase;
-      if (endPhase === "closed") break;
-      await Bun.sleep(5);
-    } while (performance.now() < deadline);
+    // Publish the complete marker before the stand-in can open its file.
+    const marker = join(t.root, surface + "-output-1");
+    writeFileSync(marker + ".tmp", " \t");
+    renameSync(marker + ".tmp", marker);
+    await observed(() => frames.some(bytes => bytes.length === 2 && bytes[0] === 32 && bytes[1] === 9));
+    const deadline = new Promise<never>((_, reject) => {
+      watchdog = setTimeout(() => reject(new Error("malformed host observation deadline")), 1700);
+    });
+    await Promise.race([observeHostFault(), deadline]);
+    endPhase = (await t.client.getSnapshot()).phase;
     cause = t.failures.find(item => item.startsWith(surface + " ")) ?? null;
     interruptions = t.build.state.ledger!.readAfter(0).map(row => JSON.parse(row.event_json))
       .filter(row => row.event_type === "session_interrupted").map(row => String(row.reason_code));
-  } finally { await t.close(closeAndDrain); }
+  } finally {
+    observing = false;
+    clearTimeout(watchdog);
+    await t.close(closeAndDrain);
+  }
   return { surface, fault, active, endPhase, ...failure, cause, interruptions, frames };
 }
