@@ -38,6 +38,7 @@ import { SeatBar } from "./components/SeatBar";
 import { ModelBar, SeatModelRow } from "./components/ModelBar";
 import { ModelPicker } from "./components/ModelPicker";
 import type { BrokerClient } from "@madventures/broker";
+import { SessionControl } from "./live/session-control";
 import { PaneLine } from "./live/line-buffer";
 import { usePaneOutput } from "./live/retention";
 import { useBrokerState } from "./hooks/useBrokerState";
@@ -179,12 +180,15 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit, 
   const secondLine = useMemo(() => client && new PaneLine("madv-surface", client), [client]);
   const claudeStatus = useSyncExternalStore(claudeLine?.subscribe ?? noListener, claudeLine?.status ?? emptyStatus);
   const secondStatus = useSyncExternalStore(secondLine?.subscribe ?? noListener, secondLine?.status ?? emptyStatus);
+  const control = useMemo(() => client && new SessionControl(client), [client]);
+  const controlWord = useSyncExternalStore(control?.subscribe ?? noListener, control?.status ?? emptyStatus);
   const handlePtyWrite = useCallback((data: string) => {
     if (!client) { onPtyWrite?.(data); return; }
     const focus = uiRef.current.focus;
+    if (focus === "governance") control?.key(data);
     if (focus === "claude") claudeLine?.edit(data);
     if (focus === "madv-surface") secondLine?.edit(data);
-  }, [client, onPtyWrite, claudeLine, secondLine]);
+  }, [client, control, onPtyWrite, claudeLine, secondLine]);
 
   const claudeSize = useCallback((cols: number, rows: number) => {
     claudeLine?.resize(cols, rows, () => uiRef.current.focus === "claude");
@@ -194,8 +198,9 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit, 
   }, [secondLine]);
 
   const handleFocusChange = useCallback((target: FocusTarget) => {
+    if (target !== "governance") control?.cancel();
     dispatchSync({ type: "focus", target });
-  }, [dispatchSync]);
+  }, [control, dispatchSync]);
 
   const handleSeatSelect = useCallback((seat: SeatId) => {
     dispatchSync({ type: "seat", seat });
@@ -441,7 +446,7 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit, 
               <MadvSurfacePane commandWord={secondStatus} onPaneSize={secondSize} active={true} state={state} ptyOutput={client ? secondRetained : ui.madvOutput} />
             )}
             {governanceFocused && (
-              <GovernancePane active={true} state={state} />
+              <GovernancePane active={true} state={state} controlWord={controlWord} />
             )}
             {eventsFocused && (
               <EventLog entries={state?.eventLog ?? []} />
@@ -482,7 +487,7 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit, 
               <MadvSurfacePane commandWord={secondStatus} onPaneSize={secondSize} active={true} state={state} ptyOutput={client ? secondRetained : ui.madvOutput} />
             )}
             {governanceFocused && (
-              <GovernancePane active={true} state={state} />
+              <GovernancePane active={true} state={state} controlWord={controlWord} />
             )}
             {eventsFocused && (
               <EventLog entries={state?.eventLog ?? []} />

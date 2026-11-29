@@ -26,6 +26,7 @@ import { POSEIDON } from "../theme";
 
 export interface GovernancePaneProps {
   active: boolean;
+  controlWord?: string;
   state: BrokerSnapshot | null;
 }
 
@@ -40,7 +41,7 @@ function stamp(value: string | null | undefined): string {
   return value && value.length > 0 ? value : "—";
 }
 
-export function GovernancePane({ active, state }: GovernancePaneProps) {
+export function GovernancePane({ active, state, controlWord }: GovernancePaneProps) {
   const { width: termWidth } = useTerminalDimensions();
   // Inner content width available for text inside the bordered box.
   const innerWidth = Math.max(0, termWidth - BORDER_OVERHEAD);
@@ -52,6 +53,7 @@ export function GovernancePane({ active, state }: GovernancePaneProps) {
     return (
       <box flexGrow={1} flexDirection="column" borderStyle="single" borderColor={active ? POSEIDON.accent : POSEIDON.uiBorder} overflow="hidden">
         <text>{fit(state?.connected === null ? "GOVERNANCE | UNKNOWN" : "GOVERNANCE | NOT CONNECTED")}</text>
+        {controlWord && <text>{fit(controlWord)}</text>}
         {state?.connected === false && <text>{fit("Writer / Token / Ownership: " + livenessWord(state))}</text>}
         <text>{fit("No current permissions, verification, or review.")}</text>
       </box>
@@ -76,6 +78,7 @@ export function GovernancePane({ active, state }: GovernancePaneProps) {
   // Build all rows as plain strings — each will be truncated to fit.
   const rows: string[] = [];
   rows.push("GOVERNANCE");
+  if (controlWord) rows.push(controlWord);
   rows.push("Task ID: " + (state.task?.task_id ?? "—") + " | Repo: " + (state.task?.repository ?? "—"));
   rows.push("Fingerprint: " + (state.repositoryFingerprint ? state.repositoryFingerprint.git_sha.slice(0, 12) : "—"));
   rows.push("Claude: " + (cl?.execution_id ?? "—"));
