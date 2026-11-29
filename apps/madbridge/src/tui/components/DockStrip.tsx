@@ -40,12 +40,14 @@ export interface DockStripProps {
   state: BrokerSnapshot | null;
   /** Raw PTY output for the docked agent — used to derive buffered lines. */
   ptyOutput: string;
+  showContent?: boolean;
+  commandWord?: string;
 }
 
 // Field priorities (high → low). When truncating to fit a width, drop from
 // the bottom of this list upward.
 //
-//   1. agent identity            (ANTIGRAVITY / CLAUDE CODE)
+//   1. agent identity            (MADV-SURFACE / CLAUDE CODE)
 //   2. docked                    (the role-in-layout word)
 //   3. WRITER tok#N              (only when the docked agent is the writer)
 //   4. role                      (builder / reviewer / UNKNOWN)
@@ -111,13 +113,19 @@ export function buildDockLine(
   return truncateToWidth(label + TRUNC_MARKER, width);
 }
 
-export function DockStrip({ surface, state, ptyOutput }: DockStripProps) {
+export function DockStrip({ surface, state, ptyOutput, showContent, commandWord }: DockStripProps) {
   const { width } = useTerminalDimensions();
-  const line = buildDockLine(surface, state, ptyOutput, width);
+  const dock = buildDockLine(surface, state, ptyOutput, width);
+  const line = commandWord ? truncateToWidth(commandWord + SEP + dock, width) : dock;
+
+  const space = width - displayWidth(line) - displayWidth(SEP);
+  const preview = showContent && space > 0
+    ? truncateToWidth(ptyOutput.replace(/[\r\n]+/g, " ").trimEnd(), space)
+    : "";
 
   return (
     <box paddingLeft={0} paddingRight={0}>
-      <text>{line}</text>
+      <text>{preview ? line + SEP + preview : line}</text>
     </box>
   );
 }

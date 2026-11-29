@@ -32,12 +32,12 @@ function makeFingerprint(): RepositoryFingerprint {
 }
 
 function makeExecution(
-  surface: "claude-code" | "antigravity",
+  surface: "claude-code" | "madv-surface",
   overrides?: Partial<ExecutionIdentity>,
 ): ExecutionIdentity {
   const isBuilder = surface === "claude-code";
   const base: ExecutionIdentity = {
-    execution_id: `exec-${surface}`,
+    execution_id: isBuilder ? "exec-claude-code" : "exec-antigravity",
     role: isBuilder ? "builder" : "independent-reviewer",
     surface: parseSurfaceId(surface),
     model: isBuilder ? "claude-sonnet-4" : "gemini-2.5-pro",
@@ -57,7 +57,7 @@ function makeTask(): TaskEnvelopeV1 {
     branch: "feature-branch",
     worktree: "/tmp/worktree",
     repository_fingerprint: makeFingerprint(),
-    executions: [makeExecution("claude-code"), makeExecution("antigravity")],
+    executions: [makeExecution("claude-code"), makeExecution("madv-surface")],
     initial_writer: "exec-claude-code",
     scope: {
       allowedReadPaths: ["./src"],
@@ -88,7 +88,7 @@ function makeSnapshot(overrides?: Partial<BrokerSnapshot>): BrokerSnapshot {
     activeWriter: "exec-claude-code",
     fencingToken: 3,
     task: makeTask(),
-    executions: [makeExecution("claude-code"), makeExecution("antigravity")],
+    executions: [makeExecution("claude-code"), makeExecution("madv-surface")],
     repositoryFingerprint: makeFingerprint(),
     pendingApprovals: [],
     pendingTransfers: [],
@@ -157,7 +157,7 @@ async function renderApp(
     // antigravity is Alt+4 and events is Alt+5.
     const keyMap: Record<FocusTarget, string> = {
       claude: "1",
-      antigravity: "4",
+      "madv-surface": "4",
       governance: "3",
       events: "5",
     };
@@ -181,7 +181,7 @@ describe("1. Wide mode (120×34) Claude focus: one stage + one dock, not three c
       // Claude stage is visible
       expect(frame).toContain("CLAUDE CODE");
       // Antigravity appears as a dock strip
-      expect(frame).toContain("ANTIGRAVITY");
+      expect(frame).toContain("MADV-SURFACE");
       expect(frame).toContain("docked");
       // Governance pane content is NOT visible (not three columns)
       expect(frame).not.toContain("Permissions:");
@@ -194,12 +194,12 @@ describe("1. Wide mode (120×34) Claude focus: one stage + one dock, not three c
 
 describe("2. Wide mode (120×34) Antigravity focus: reversed stage and dock", () => {
   test("Antigravity focused produces a full-width Antigravity stage and a Claude dock", async () => {
-    const setup = await renderApp(makeSnapshot(), 120, 34, "antigravity");
+    const setup = await renderApp(makeSnapshot(), 120, 34, "madv-surface");
     try {
       await setup.flush();
       const frame = setup.captureCharFrame();
       // Antigravity stage is visible
-      expect(frame).toContain("ANTIGRAVITY");
+      expect(frame).toContain("MADV-SURFACE");
       // Claude appears as a dock strip
       expect(frame).toContain("CLAUDE CODE");
       expect(frame).toContain("docked");
@@ -216,7 +216,7 @@ describe("2. Wide mode (120×34) Antigravity focus: reversed stage and dock", ()
 describe("3. Focus and writer remain distinct", () => {
   test("Antigravity focused while Claude remains WRITER tok#3", async () => {
     // activeWriter is exec-claude-code, focus is antigravity
-    const setup = await renderApp(makeSnapshot(), 120, 34, "antigravity");
+    const setup = await renderApp(makeSnapshot(), 120, 34, "madv-surface");
     try {
       await setup.flush();
       const frame = setup.captureCharFrame();
@@ -297,7 +297,7 @@ describe("4. Headers display the exact role and model from the matching executio
   });
 
   test("Antigravity header shows reviewer role and gemini-2.5-pro model", async () => {
-    const setup = await renderApp(makeSnapshot(), 120, 34, "antigravity");
+    const setup = await renderApp(makeSnapshot(), 120, 34, "madv-surface");
     try {
       await setup.flush();
       const frame = setup.captureCharFrame();
@@ -410,7 +410,7 @@ describe("6. Dock buffered-line count derived from real PTY output", () => {
   test("DockStrip renders the buffered-line count", async () => {
     const snapshot = makeSnapshot();
     const setup = await testRender(
-      <DockStrip surface="antigravity" state={snapshot} ptyOutput={"line1\nline2\nline3\n"} />,
+      <DockStrip surface="madv-surface" state={snapshot} ptyOutput={"line1\nline2\nline3\n"} />,
       { width: 120, height: 6 },
     );
     try {
@@ -426,7 +426,7 @@ describe("6. Dock buffered-line count derived from real PTY output", () => {
   test("DockStrip with empty PTY shows 0 buffered lines", async () => {
     const snapshot = makeSnapshot();
     const setup = await testRender(
-      <DockStrip surface="antigravity" state={snapshot} ptyOutput="" />,
+      <DockStrip surface="madv-surface" state={snapshot} ptyOutput="" />,
       { width: 120, height: 6 },
     );
     try {
@@ -442,13 +442,13 @@ describe("6. Dock buffered-line count derived from real PTY output", () => {
   test("DockStrip shows agent identity, docked, role, and model", async () => {
     const snapshot = makeSnapshot();
     const setup = await testRender(
-      <DockStrip surface="antigravity" state={snapshot} ptyOutput="" />,
+      <DockStrip surface="madv-surface" state={snapshot} ptyOutput="" />,
       { width: 120, height: 6 },
     );
     try {
       await setup.flush();
       const frame = setup.captureCharFrame();
-      expect(frame).toContain("ANTIGRAVITY");
+      expect(frame).toContain("MADV-SURFACE");
       expect(frame).toContain("docked");
       expect(frame).toContain("independent-reviewer");
       expect(frame).toContain("gemini-2.5-pro");
@@ -461,7 +461,7 @@ describe("6. Dock buffered-line count derived from real PTY output", () => {
     // Antigravity is docked AND is the active writer
     const snapshot = makeSnapshot({ activeWriter: "exec-antigravity", fencingToken: 7 });
     const setup = await testRender(
-      <DockStrip surface="antigravity" state={snapshot} ptyOutput="" />,
+      <DockStrip surface="madv-surface" state={snapshot} ptyOutput="" />,
       { width: 120, height: 6 },
     );
     try {
@@ -478,7 +478,7 @@ describe("6. Dock buffered-line count derived from real PTY output", () => {
     // Claude is the writer, Antigravity is docked
     const snapshot = makeSnapshot({ activeWriter: "exec-claude-code", fencingToken: 3 });
     const setup = await testRender(
-      <DockStrip surface="antigravity" state={snapshot} ptyOutput="" />,
+      <DockStrip surface="madv-surface" state={snapshot} ptyOutput="" />,
       { width: 120, height: 6 },
     );
     try {
@@ -506,7 +506,7 @@ describe("Finding 1: connected===false with retained data stays truthful", () =>
       fencingToken: 3,
       executions: [
         { execution_id: "exec-claude-code", role: "builder", surface: parseSurfaceId("claude-code"), model: "claude-sonnet-4", provider: "anthropic", independence_domain: "fixture-builder-control", effort: "medium" },
-        { execution_id: "exec-antigravity", role: "independent-reviewer", surface: parseSurfaceId("antigravity"), model: "gemini-2.5-pro", provider: "google", independence_domain: "fixture-review-control", effort: "medium" },
+        { execution_id: "exec-antigravity", role: "independent-reviewer", surface: parseSurfaceId("madv-surface"), model: "gemini-2.5-pro", provider: "google", independence_domain: "fixture-review-control", effort: "medium" },
       ],
       ...overrides,
     });
@@ -516,7 +516,7 @@ describe("Finding 1: connected===false with retained data stays truthful", () =>
     const snapshot = makeDisconnectedWithRetainedData();
     // Antigravity docked; Claude is still the retained activeWriter
     const setup = await testRender(
-      <DockStrip surface="antigravity" state={snapshot} ptyOutput={"alpha\nbeta\n"} />,
+      <DockStrip surface="madv-surface" state={snapshot} ptyOutput={"alpha\nbeta\n"} />,
       { width: 120, height: 6 },
     );
     try {
@@ -535,7 +535,7 @@ describe("Finding 1: connected===false with retained data stays truthful", () =>
   test("DockStrip: docked agent shows an explicit disconnected/stream-ended word", async () => {
     const snapshot = makeDisconnectedWithRetainedData();
     const setup = await testRender(
-      <DockStrip surface="antigravity" state={snapshot} ptyOutput={"alpha\nbeta\n"} />,
+      <DockStrip surface="madv-surface" state={snapshot} ptyOutput={"alpha\nbeta\n"} />,
       { width: 120, height: 6 },
     );
     try {
@@ -561,7 +561,7 @@ describe("Finding 1: connected===false with retained data stays truthful", () =>
       fencingToken: 7,
     });
     const setup = await testRender(
-      <DockStrip surface="antigravity" state={snapshot} ptyOutput={"one\ntwo\nthree\n"} />,
+      <DockStrip surface="madv-surface" state={snapshot} ptyOutput={"one\ntwo\nthree\n"} />,
       { width: 120, height: 6 },
     );
     try {
@@ -681,7 +681,7 @@ describe("Finding 2: DockStrip is one physical row at widths >= 80", () => {
       fencingToken: 7,
     });
     const setup = await testRender(
-      <DockStrip surface="antigravity" state={snapshot} ptyOutput={"one\ntwo\n"} />,
+      <DockStrip surface="madv-surface" state={snapshot} ptyOutput={"one\ntwo\n"} />,
       { width: 80, height: 6 },
     );
     try {
@@ -689,7 +689,7 @@ describe("Finding 2: DockStrip is one physical row at widths >= 80", () => {
       const frame = setup.captureCharFrame();
       const rows = nonEmptyRows(frame);
       expect(rows.length).toBe(1);
-      expect(rows[0]).toContain("ANTIGRAVITY");
+      expect(rows[0]).toContain("MADV-SURFACE");
       expect(rows[0]).toContain("WRITER");
       expect(rows[0]).toContain("tok#7");
     } finally {
@@ -699,7 +699,7 @@ describe("Finding 2: DockStrip is one physical row at widths >= 80", () => {
 
   test("buildDockLine never exceeds the provided width (display columns, not UTF-16 units)", () => {
     for (const w of [80, 81, 100, 120]) {
-      const line = buildDockLine("antigravity", makeSnapshot({ activeWriter: "exec-claude-code", fencingToken: 3 }), "alpha\nbeta\n", w);
+      const line = buildDockLine("madv-surface", makeSnapshot({ activeWriter: "exec-claude-code", fencingToken: 3 }), "alpha\nbeta\n", w);
       expect(displayWidth(line)).toBeLessThanOrEqual(w);
     }
   });
@@ -711,18 +711,18 @@ describe("Finding 2: DockStrip is one physical row at widths >= 80", () => {
     // must survive, and no grapheme cluster may be split.
     const cjkModel = "glm-4.6-中文深度思考模型-超长名称-实验版";
     const line = buildDockLine(
-      "antigravity",
+      "madv-surface",
       makeSnapshot({
         executions: [
           { ...makeExecution("claude-code"), model: "claude-sonnet-4" },
-          { ...makeExecution("antigravity"), model: cjkModel },
+          { ...makeExecution("madv-surface"), model: cjkModel },
         ],
       }),
       "x\n",
       80,
     );
     expect(displayWidth(line)).toBeLessThanOrEqual(80);
-    expect(line).toContain("ANTIGRAVITY");
+    expect(line).toContain("MADV-SURFACE");
     // Truncation must be grapheme-safe: the CJK model fragment is either
     // absent (dropped) or a clean prefix — never a split cluster.
     const modelIdx = line.indexOf(cjkModel);
@@ -740,7 +740,7 @@ describe("Finding 2: DockStrip is one physical row at widths >= 80", () => {
       makeSnapshot({
         executions: [
           { ...makeExecution("claude-code"), model: "claude-🤖-sonnet-4-5" },
-          { ...makeExecution("antigravity"), model: "gemini-2.5-pro" },
+          { ...makeExecution("madv-surface"), model: "gemini-2.5-pro" },
         ],
       }),
       "x\n",
@@ -752,8 +752,8 @@ describe("Finding 2: DockStrip is one physical row at widths >= 80", () => {
 
   test("buildDockLine preserves identity and never fabricates a model when truncating", () => {
     // Even at exactly 80 chars, the identity and a real model fragment survive.
-    const line = buildDockLine("antigravity", makeSnapshot(), "x\n", 80);
-    expect(line).toContain("ANTIGRAVITY");
+    const line = buildDockLine("madv-surface", makeSnapshot(), "x\n", 80);
+    expect(line).toContain("MADV-SURFACE");
     // Must NOT invent a model not present in the snapshot
     expect(line).not.toContain("claude-sonnet-4");
     expect(line.length).toBeLessThanOrEqual(80);
@@ -769,7 +769,7 @@ describe("7. Narrow mode (60×24) tab row contains all four surfaces with textua
       await setup.flush();
       const frame = setup.captureCharFrame();
       expect(frame).toContain("CLAUDE");
-      expect(frame).toContain("AGY");
+      expect(frame).toContain("MADV");
       expect(frame).toContain("GOV");
       expect(frame).toContain("LOG");
       // The selected tab carries a textual marker
@@ -780,12 +780,12 @@ describe("7. Narrow mode (60×24) tab row contains all four surfaces with textua
   });
 
   test("Antigravity focused: AGY carries the * marker", async () => {
-    const setup = await renderApp(makeSnapshot(), 60, 24, "antigravity");
+    const setup = await renderApp(makeSnapshot(), 60, 24, "madv-surface");
     try {
       await setup.flush();
       const frame = setup.captureCharFrame();
       expect(frame).toContain("CLAUDE");
-      expect(frame).toContain("AGY");
+      expect(frame).toContain("MADV");
       expect(frame).toContain("GOV");
       expect(frame).toContain("LOG");
       expect(frame).toContain("*");
@@ -795,7 +795,7 @@ describe("7. Narrow mode (60×24) tab row contains all four surfaces with textua
   });
 
   test("PaneTabs renders the textual marker on the selected tab", async () => {
-    for (const focus of ["claude", "antigravity", "governance", "events"] as FocusTarget[]) {
+    for (const focus of ["claude", "madv-surface", "governance", "events"] as FocusTarget[]) {
       const setup = await testRender(
         <PaneTabs focus={focus} />,
         { width: 60, height: 3 },
@@ -804,7 +804,7 @@ describe("7. Narrow mode (60×24) tab row contains all four surfaces with textua
         await setup.flush();
         const frame = setup.captureCharFrame();
         expect(frame).toContain("CLAUDE");
-        expect(frame).toContain("AGY");
+        expect(frame).toContain("MADV");
         expect(frame).toContain("GOV");
         expect(frame).toContain("LOG");
         expect(frame).toContain("*");
@@ -830,11 +830,11 @@ describe("8. Narrow mode (60×24): only the selected surface renders", () => {
   });
 
   test("Antigravity focused: Antigravity visible, Claude stage absent", async () => {
-    const setup = await renderApp(makeSnapshot(), 60, 24, "antigravity");
+    const setup = await renderApp(makeSnapshot(), 60, 24, "madv-surface");
     try {
       await setup.flush();
       const frame = setup.captureCharFrame();
-      expect(frame).toContain("ANTIGRAVITY");
+      expect(frame).toContain("MADV-SURFACE");
       // In narrow mode, only one surface renders — no dock strip
       expect(frame).not.toContain("Permissions:");
     } finally {
@@ -941,7 +941,7 @@ describe("11. Two identical renders from an unchanged snapshot produce identical
 
   test("narrow Antigravity focused: identical frames", async () => {
     const snapshot = makeSnapshot();
-    const setup1 = await renderApp(snapshot, 60, 24, "antigravity");
+    const setup1 = await renderApp(snapshot, 60, 24, "madv-surface");
     let frame1: string;
     try {
       await setup1.flush();
@@ -950,7 +950,7 @@ describe("11. Two identical renders from an unchanged snapshot produce identical
       setup1.renderer.destroy();
     }
 
-    const setup2 = await renderApp(snapshot, 60, 24, "antigravity");
+    const setup2 = await renderApp(snapshot, 60, 24, "madv-surface");
     let frame2: string;
     try {
       await setup2.flush();
@@ -1035,7 +1035,7 @@ describe("Finding 4a: stage border spans the terminal width at 120 and 80", () =
   });
 
   test("80 cols: top border row is exactly 80 chars wide", async () => {
-    const setup = await renderApp(makeSnapshot(), 80, 24, "antigravity");
+    const setup = await renderApp(makeSnapshot(), 80, 24, "madv-surface");
     try {
       await setup.flush();
       const frame = setup.captureCharFrame();
@@ -1053,7 +1053,7 @@ describe("Finding 4b: at 80 columns, the dock identity/status appears on exactly
   test("Antigravity focused, Claude docked (writer): dock on one row", async () => {
     const setup = await renderApp(
       makeSnapshot({ activeWriter: "exec-claude-code", fencingToken: 3 }),
-      80, 24, "antigravity",
+      80, 24, "madv-surface",
     );
     try {
       await setup.flush();
@@ -1076,7 +1076,7 @@ describe("Finding 4b: at 80 columns, the dock identity/status appears on exactly
       await setup.flush();
       const frame = setup.captureCharFrame();
       const rows = frame.split("\n").filter((l) => l.trim().length > 0);
-      const dockRows = rows.filter((r) => r.includes("ANTIGRAVITY") && r.includes("docked"));
+      const dockRows = rows.filter((r) => r.includes("MADV-SURFACE") && r.includes("docked"));
       expect(dockRows.length).toBe(1);
     } finally {
       setup.renderer.destroy();
@@ -1088,14 +1088,14 @@ describe("Finding 4c: attribute focus and writership by line", () => {
   test("Antigravity focused while Claude is writer: AGY line has FOCUSED, Claude line has WRITER tok#3", async () => {
     const setup = await renderApp(
       makeSnapshot({ activeWriter: "exec-claude-code", fencingToken: 3 }),
-      120, 34, "antigravity",
+      120, 34, "madv-surface",
     );
     try {
       await setup.flush();
       const frame = setup.captureCharFrame();
       const rows = frame.split("\n").filter((l) => l.trim().length > 0);
       // The Antigravity (stage) line contains FOCUSED
-      const agyLine = rows.find((r) => r.includes("ANTIGRAVITY"));
+      const agyLine = rows.find((r) => r.includes("MADV-SURFACE"));
       expect(agyLine).toBeDefined();
       expect(agyLine!).toContain("FOCUSED");
       expect(agyLine!).not.toContain("WRITER");
@@ -1125,7 +1125,7 @@ describe("Finding 4c: attribute focus and writership by line", () => {
       expect(claudeStage!).toContain("FOCUSED");
       expect(claudeStage!).not.toContain("WRITER");
       // Antigravity (dock) has WRITER tok#9 but is NOT focused
-      const agyDock = rows.find((r) => r.includes("ANTIGRAVITY") && r.includes("docked"));
+      const agyDock = rows.find((r) => r.includes("MADV-SURFACE") && r.includes("docked"));
       expect(agyDock).toBeDefined();
       expect(agyDock!).not.toContain("FOCUSED");
       expect(agyDock!).toContain("WRITER");
@@ -1142,10 +1142,10 @@ describe("Finding 4d: exact selected tab text for every focus target", () => {
     try {
       await setup.flush();
       const frame = setup.captureCharFrame();
-      const tabRow = frame.split("\n").find((l) => l.includes("CLAUDE") && l.includes("AGY"));
+      const tabRow = frame.split("\n").find((l) => l.includes("CLAUDE") && l.includes("MADV"));
       expect(tabRow).toBeDefined();
       expect(tabRow!).toContain("CLAUDE*");
-      expect(tabRow!).not.toContain("AGY*");
+      expect(tabRow!).not.toContain("MADV*");
       expect(tabRow!).not.toContain("GOV*");
       expect(tabRow!).not.toContain("LOG*");
     } finally {
@@ -1154,13 +1154,13 @@ describe("Finding 4d: exact selected tab text for every focus target", () => {
   });
 
   test("Antigravity focused → AGY* (exact)", async () => {
-    const setup = await renderApp(makeSnapshot(), 60, 24, "antigravity");
+    const setup = await renderApp(makeSnapshot(), 60, 24, "madv-surface");
     try {
       await setup.flush();
       const frame = setup.captureCharFrame();
-      const tabRow = frame.split("\n").find((l) => l.includes("CLAUDE") && l.includes("AGY"));
+      const tabRow = frame.split("\n").find((l) => l.includes("CLAUDE") && l.includes("MADV"));
       expect(tabRow).toBeDefined();
-      expect(tabRow!).toContain("AGY*");
+      expect(tabRow!).toContain("MADV*");
       expect(tabRow!).not.toContain("CLAUDE*");
       expect(tabRow!).not.toContain("GOV*");
       expect(tabRow!).not.toContain("LOG*");
@@ -1174,11 +1174,11 @@ describe("Finding 4d: exact selected tab text for every focus target", () => {
     try {
       await setup.flush();
       const frame = setup.captureCharFrame();
-      const tabRow = frame.split("\n").find((l) => l.includes("CLAUDE") && l.includes("AGY"));
+      const tabRow = frame.split("\n").find((l) => l.includes("CLAUDE") && l.includes("MADV"));
       expect(tabRow).toBeDefined();
       expect(tabRow!).toContain("GOV*");
       expect(tabRow!).not.toContain("CLAUDE*");
-      expect(tabRow!).not.toContain("AGY*");
+      expect(tabRow!).not.toContain("MADV*");
       expect(tabRow!).not.toContain("LOG*");
     } finally {
       setup.renderer.destroy();
@@ -1190,11 +1190,11 @@ describe("Finding 4d: exact selected tab text for every focus target", () => {
     try {
       await setup.flush();
       const frame = setup.captureCharFrame();
-      const tabRow = frame.split("\n").find((l) => l.includes("CLAUDE") && l.includes("AGY"));
+      const tabRow = frame.split("\n").find((l) => l.includes("CLAUDE") && l.includes("MADV"));
       expect(tabRow).toBeDefined();
       expect(tabRow!).toContain("LOG*");
       expect(tabRow!).not.toContain("CLAUDE*");
-      expect(tabRow!).not.toContain("AGY*");
+      expect(tabRow!).not.toContain("MADV*");
       expect(tabRow!).not.toContain("GOV*");
     } finally {
       setup.renderer.destroy();
@@ -1289,7 +1289,7 @@ describe("Finding 4f: connected===false with retained identity/writer/output dat
       fencingToken: 7,
     });
     const setup = await testRender(
-      <DockStrip surface="antigravity" state={snapshot} ptyOutput={"a\nb\nc\nd\n"} />,
+      <DockStrip surface="madv-surface" state={snapshot} ptyOutput={"a\nb\nc\nd\n"} />,
       { width: 120, height: 6 },
     );
     try {

@@ -11,6 +11,7 @@ interface Input {
   model: string;
   signal: AbortSignal;
   reportFailure(cause: string): void;
+  onOutput?(bytes: Uint8Array): Promise<void>;
   registration: { auth_failure_detection: readonly string[]; supported_versions: readonly string[]; provider: string; independence_domain: string };
   host: { handle: {
     facts(): AsyncIterable<{ kind: string; bytes?: Uint8Array; code?: number | null; signal?: string | null }>;
@@ -19,7 +20,7 @@ interface Input {
 }
 type Failure = { ok: false; surface: "madv-surface"; cause: Cause; reason: Cause; parserReason?: string };
 type Verdict = Failure | { ok: true; evidenceKind: "actual_session"; provider: string;
-  model: string; cliVersion: string; sendUserInput(text: string): boolean };
+  model: string; cliVersion: string; sendUserInput(text: string): boolean; sendEncodedInput(bytes: Uint8Array): boolean };
 
 export function attestMadvSession(input: Input, reserveWrite: () => boolean = () => true): Promise<Verdict> {
   const { promise, resolve } = Promise.withResolvers<Verdict>();
@@ -46,7 +47,7 @@ export function attestMadvSession(input: Input, reserveWrite: () => boolean = ()
       clearTimeout(timer);
       ready = true;
       resolve({ ok: true, evidenceKind: "actual_session", provider: input.registration.provider,
-        model: input.model, cliVersion: version, sendUserInput });
+        model: input.model, cliVersion: version, sendUserInput, sendEncodedInput });
     },
   });
   function inspect(result: MadvResult): void {
@@ -65,12 +66,25 @@ export function attestMadvSession(input: Input, reserveWrite: () => boolean = ()
     try { write(encodeUserInput(text)); } catch { stop("provider_error"); }
     return !failure;
   }
+  function sendEncodedInput(bytes: Uint8Array): boolean {
+    if (closed || !ready || failure) return false;
+    inspect(parser.beginRequest());
+    if (failure) return false;
+    clearTimeout(timer);
+    timer = setTimeout(() => inspect(parser.checkDeadline()), EVIDENCE_DEADLINE_MS);
+    try { input.host.handle.send({ kind: "input", bytes }); } catch { stop("provider_error"); }
+    return !failure;
+  }
   async function consume(): Promise<void> {
     try {
       for await (const fact of input.host.handle.facts()) {
         if (failure) break;
         if (!ready && performance.now() >= deadline) { stop("attestation_deadline"); break; }
-        if (fact.kind === "output" && fact.bytes) inspect(parser.push(fact.bytes));
+        if (fact.kind === "output" && fact.bytes) {
+          const monitored = ready;
+          inspect(parser.push(fact.bytes));
+          if (monitored && input.onOutput) await input.onOutput(fact.bytes);
+        }
         if (fact.kind === "exited") {
           const handedOver = ready;
           const exitCode = fact.code ?? 1;

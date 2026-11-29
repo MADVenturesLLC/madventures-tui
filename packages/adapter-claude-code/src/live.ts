@@ -19,6 +19,7 @@ interface Input {
   model: string;
   signal: AbortSignal;
   reportFailure(reason: string): void;
+  onOutput?(bytes: Uint8Array): Promise<void>;
   registration: { supported_versions: readonly string[]; auth_failure_detection: readonly string[] };
   host: { handle: {
     send(frame: { kind: "input"; bytes: Uint8Array }): void;
@@ -157,8 +158,10 @@ export function attestClaudeSession(input: Input, reserveWrite: () => boolean = 
         if (failed) break;
         if (!reader.complete && performance.now() >= deadline) { stop("attestation_deadline"); break; }
         if (fact.kind === "output" && fact.bytes) {
+          const monitored = reader.complete;
           const cause = reader.push(fact.bytes);
           if (cause) stop(cause);
+          if (monitored && input.onOutput) await input.onOutput(fact.bytes);
         } else if (reader.complete && fact.kind === "exited") {
           stop(reader.finish() ?? "child_exited");
         } else if (!reader.complete && (fact.kind === "exited" || fact.kind === "drained")) {

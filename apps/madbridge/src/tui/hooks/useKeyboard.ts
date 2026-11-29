@@ -36,7 +36,7 @@ export function useKeyboard(opts: UseKeyboardOptions): KeyboardHandler {
           opts.onFocusChange("claude");
           break;
         case "focus-antigravity":
-          opts.onFocusChange("antigravity");
+          opts.onFocusChange("madv-surface");
           break;
         case "focus-governance":
           opts.onFocusChange("governance");

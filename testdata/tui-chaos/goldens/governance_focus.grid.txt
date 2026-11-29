@@ -1,4 +1,4 @@
-# golden grid for tui-chaos — sha256:991bf9d04993ae105b37c7e356520f5f3c0498b58888ae29366c968fde1e6d14
+# golden grid for tui-chaos — sha256:abe2624ace26f240ccf4fc640525f2c938836b72cca363cab4a9d22a62c95efe
 [ BUILDER ][ ARCHITECT ][ OPERATOR* ]
 MODEL unpinned | PROFILE OPERATOR | MODE READ | catalog unavailable (catalog disabled (MAD_TUI_CATALOG=off))
 ┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
@@ -36,6 +36,6 @@ MODEL unpinned | PROFILE OPERATOR | MODE READ | catalog unavailable (catalog dis
 │                                                                                                                      │
 └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 CLAUDE CODE | docked | WRITER tok#3 | builder | claude-sonnet-4 | 0 buffered
-ANTIGRAVITY | docked | independent-reviewer | gemini-2.5-pro | 0 buffered
+MADV-SURFACE | docked | independent-reviewer | MiniMax-M3.1-Flash | 0 buffered
 FIXTURE DATA — NOT A LIVE SESSION
 CONNECTED | session active | writer exec-claude-code #3 | pending 2 | focus EVENTS | seat OPERATOR (READ) | ledger #3

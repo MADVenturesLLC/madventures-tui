@@ -200,6 +200,19 @@ export function createInProcessBrokerClient(
   broker: RuntimeBroker,
   principal: ClientPrincipal,
 ): InProcessBrokerClient {
+  return bindClient(broker, principal).client;
+}
+
+/** The live build keeps the delivery function separate from the client it presents. */
+export function createLiveFounderClient(broker: RuntimeBroker, bridges: ReadonlyMap<string, HostBridge>) {
+  return bindClient(broker, { kind: "founder_tui" }, bridges);
+}
+
+type PtyCommand = Extract<BrokerCommand, { kind: "pty_input" | "pty_resize" }>;
+export type HostBridge = (command: PtyCommand) => Promise<boolean>;
+
+function bindClient(broker: RuntimeBroker, principal: ClientPrincipal, bridges?: ReadonlyMap<string, HostBridge>) {
+  const inFlight = new Map<string, Promise<BrokerResult>>();
   // The principal request() evaluates under never leaves this closure; the
   // one callers can read is a separate frozen copy.
   const evaluatedPrincipal = bindPrincipal(principal);
@@ -349,6 +362,25 @@ export function createInProcessBrokerClient(
     if (!legality.ok) {
       return { ok: false, commandId, error: legality.error, detail: legality.detail };
     }
+    if (bridges && (captured.kind === "pty_input" || captured.kind === "pty_resize")) {
+      const executionId = captured.executionId;
+      const wire = captured.kind === "pty_input" ? { ...captured, bytes: new Uint8Array(captured.bytes) } : captured;
+      const dispatch = async (): Promise<BrokerResult> => {
+        // A command can wait behind one for the same host. Check authority at the write.
+        const current = evaluateCommandLegality(wire, projectSnapshot(broker.snapshotProjectionInput()), evaluatedPrincipal);
+        if (!current.ok) return { ok: false, commandId, error: current.error, detail: current.detail };
+        const send = bridges.get(executionId);
+        if (closed || !send || !await send(wire)) {
+          return { ok: false, commandId, error: "host_unavailable", detail: "host unavailable" };
+        }
+        return { ok: true, commandId, acceptedSnapshotSeq: deliveredSeq };
+      };
+      const previous = inFlight.get(executionId);
+      const next = previous ? previous.then(dispatch, dispatch) : dispatch();
+      inFlight.set(executionId, next);
+      try { return await next; }
+      finally { if (inFlight.get(executionId) === next) inFlight.delete(executionId); }
+    }
     switch (captured.kind) {
       case "session_pause":
         await broker.pause(commandId);
@@ -408,6 +440,11 @@ export function createInProcessBrokerClient(
     close,
   });
 
+  async function deliver(frame: OutputFrame): Promise<void> {
+    const violation = ingestOutputFrame(frame);
+    if (violation !== null) await raise(violation);
+  }
+
   testSeams.set(client, {
     ingestStamped(executionId, bytes) {
       if (closed) {
@@ -441,10 +478,7 @@ export function createInProcessBrokerClient(
       }
       // B5: the check and the delivery are synchronous; a refused frame
       // interrupts the session, awaited, and only then rejects.
-      const violation = ingestOutputFrame(frame);
-      if (violation !== null) {
-        return raise(violation);
-      }
+      await deliver(frame);
     },
     async offerSnapshotSeq(candidate) {
       const violation = admitSnapshotSeq(candidate);
@@ -454,7 +488,7 @@ export function createInProcessBrokerClient(
     },
   });
 
-  return client;
+  return { client, deliver: (frame: OutputFrame) => closed ? Promise.resolve() : deliver(frame) };
 }
 
 function seamsOf(client: InProcessBrokerClient): TestSeams {

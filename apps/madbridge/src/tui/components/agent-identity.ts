@@ -7,11 +7,10 @@
 //
 // Presentation only — no authority decisions, no broker imports.
 
-import type { CliSurface } from "@madventures/protocol";
 import type { BrokerSnapshot, SeatId, SeatMode, FocusTarget } from "../types";
 import { SEATS } from "../types";
 
-export type AgentSurface = CliSurface; // "claude-code" | "antigravity"
+export type AgentSurface = "claude-code" | "madv-surface";
 
 // ─── Seat resolution (LOCAL UI posture — no authority semantics) ───
 //
@@ -37,7 +36,7 @@ export function seatLabel(seat: SeatId): string {
 
 /** Header label shown at the top of an agent pane or dock strip. */
 export function agentHeaderLabel(surface: AgentSurface): string {
-  return surface === "claude-code" ? "CLAUDE CODE" : "ANTIGRAVITY";
+  return surface === "claude-code" ? "CLAUDE CODE" : "MADV-SURFACE";
 }
 
 /**

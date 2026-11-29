@@ -24,12 +24,15 @@ import { invalidateToken, issueInitialToken } from "../../broker/src/fencing";
 import { HOST_DEADLINES_MS, terminateChildGroup } from "../../pty-host/src/signals";
 import {
   createInProcessBrokerClient,
+  createLiveFounderClient,
+  type HostBridge,
   type InProcessBrokerClient,
   type StampedBrokerSnapshot,
 } from "../../broker/src/in-process-client";
 import {
   spawnPtyHost,
   escalateWedgedHost,
+  sendAcknowledgedCommand,
   type HostLaunchDescriptor,
   type PtyHostHandle,
 } from "../../broker/src/pty-host-supervisor";
@@ -105,6 +108,7 @@ export interface LiveReattestationInput {
   readonly sessionId: string;
   readonly signal: AbortSignal;
   readonly reportFailure: (reason: string) => void;
+  readonly onOutput?: (bytes: Uint8Array) => Promise<void>;
   readonly executionId: string;
   readonly model: string;
   readonly provider: string;
@@ -121,6 +125,7 @@ export type LiveReattestationResult =
       readonly provider: string;
       readonly model: string;
       readonly cliVersion?: string;
+      readonly sendEncodedInput?: (bytes: Uint8Array) => boolean;
     }
   | {
       readonly ok: false;
@@ -617,6 +622,8 @@ async function executeBuild(
   let currentBroker: RuntimeBroker | null = null;
   let brokerHandle: RuntimeBroker | null = null;
   let client: InProcessBrokerClient | null = null;
+  const bridges = new Map<string, HostBridge>();
+  let deliver: ReturnType<typeof createLiveFounderClient>["deliver"] | undefined;
   const preparedDescriptors: HostLaunchDescriptor[] = [];
   const lifelines: BuildLifelineResource[] = [];
   const hosts: BuildHostResource[] = [];
@@ -867,7 +874,13 @@ async function executeBuild(
           if (brokerHandle === null) {
             return failAt(step, "client_failed");
           }
-          client = createInProcessBrokerClient(brokerHandle, { kind: "founder_tui" });
+          if (live) {
+            const founder = createLiveFounderClient(brokerHandle, bridges);
+            client = founder.client;
+            deliver = founder.deliver;
+          } else {
+            client = createInProcessBrokerClient(brokerHandle, { kind: "founder_tui" });
+          }
           resources.push(Object.freeze({ step: "client", client }));
           break;
         }
@@ -1015,12 +1028,18 @@ async function executeBuild(
               return refuse(execution.surface === "madv-surface" ? "identity_unavailable" : "attestation_missing");
             }
             const notifyFailure = (reason: string) => reportFailure(host.executionId, execution.surface, reason);
+            const deliverFrame = deliver;
+            let nextOutputSeq = 1;
+            const output = deliverFrame && ((bytes: Uint8Array) => deliverFrame({
+              sessionId, executionId: host.executionId, outputSeq: nextOutputSeq++, bytes,
+            }));
             let verdict: LiveReattestationResult;
             try {
               if (signal.aborted) return refuse("attestation_cancelled");
               attesting = true;
               verdict = await attester({
                 sessionId, signal, reportFailure: notifyFailure,
+                ...(output && { onOutput: output }),
                 executionId: envelopeExecution.execution_id,
                 model: envelopeExecution.model,
                 provider: envelopeExecution.provider,
@@ -1036,6 +1055,20 @@ async function executeBuild(
             if (verdict.evidenceKind !== "actual_session" ||
               verdict.provider !== envelopeExecution.provider || verdict.provider !== reg.provider ||
               verdict.model !== envelopeExecution.model) return refuse("identity_mismatch");
+            if (live) {
+              const pgid = child.pgid;
+              const sendEncoded = verdict.sendEncodedInput;
+              bridges.set(host.executionId, command => {
+                const kind = command.kind === "pty_input" ? "input" : "resize";
+                return sendAcknowledgedCommand(host.handle, pgid, kind, () => {
+                  if (signal.aborted) return false;
+                  if (command.kind === "pty_resize") host.handle.send({ kind: "resize", cols: command.cols, rows: command.rows });
+                  else if (execution.surface === "madv-surface") return sendEncoded?.(command.bytes) ?? false;
+                  else host.handle.send({ kind: "input", bytes: command.bytes });
+                  return true;
+                }, () => notifyFailure("host_exited"));
+              });
+            }
             const record: LiveReattestationRecord = Object.freeze({
               executionId: envelopeExecution.execution_id,
               surface: execution.surface,

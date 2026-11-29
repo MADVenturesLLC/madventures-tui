@@ -23,7 +23,7 @@
 
 import { useTerminalDimensions } from "@opentui/react";
 import type { BrokerSnapshot, FocusTarget, SeatId } from "../types";
-import { displayWidth, sliceByDisplayWidth, seatMode, seatLabel } from "./agent-identity";
+import { displayWidth, sliceByDisplayWidth, livenessWord, seatMode, seatLabel } from "./agent-identity";
 
 interface Props {
   state: BrokerSnapshot | null;
@@ -140,7 +140,10 @@ export function buildStatusLine(input: StatusLineInput): string {
 
   // ── Medium format (>=80): compact labels with " | " separators ──
   // Use a generous writer budget — medium has room.
-  const writerMedium = "W:" + abbreviateWriter(input.ownerWord, 30);
+  // Keep the ended-stream word intact when the layout drops other fields.
+  const compactWriter = (budget: number) => input.connected === false && input.ownerWord === "STREAM ENDED"
+    ? input.ownerWord : abbreviateWriter(input.ownerWord, budget);
+  const writerMedium = "W:" + compactWriter(30);
   const medTokens = [
     connCompact,
     sessCompact,
@@ -176,7 +179,7 @@ export function buildStatusLine(input: StatusLineInput): string {
   const writerPrefix = "W:";
   const writerBudget = Math.max(3, width - fixedLen - displayWidth(writerPrefix));
 
-  const writerNarrow = writerPrefix + abbreviateWriter(input.ownerWord, writerBudget);
+  const writerNarrow = writerPrefix + compactWriter(writerBudget);
   const narrowTokens = [
     connCompact,
     sessCompact,
@@ -197,7 +200,7 @@ export function buildStatusLine(input: StatusLineInput): string {
   // even more aggressively — down to just "#N" with no ID. The seat token
   // keeps its documented slot here too: the minimal fallback narrows the
   // writer, it must NOT reorder the drop priority.
-  const writerMinimal = writerPrefix + abbreviateWriter(input.ownerWord, 3);
+  const writerMinimal = writerPrefix + compactWriter(3);
   const minimalTokens = [
     connCompact,
     sessCompact,
@@ -346,6 +349,7 @@ export function computeLedgerSeq(
  */
 function describeOwner(state: BrokerSnapshot | null): string {
   if (!state) return "none";
+  if (state.connected === false) return livenessWord(state);
   const o = state.ownershipState;
   const w = state.activeWriter;
   const tok = state.fencingToken;

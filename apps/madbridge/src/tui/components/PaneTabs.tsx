@@ -23,14 +23,14 @@ interface TabSpec {
 
 const TABS: readonly TabSpec[] = [
   { target: "claude", label: "CLAUDE" },
-  { target: "antigravity", label: "AGY" },
+  { target: "madv-surface", label: "MADV" },
   { target: "governance", label: "GOV" },
   { target: "events", label: "LOG" },
 ];
 
 /**
  * Build one tab cell as a pure function.
- * Format: "[ GOV* ]" for the selected tab, "[ AGY  ]" otherwise
+ * Format: "[ GOV* ]" for the selected tab, "[ MADV  ]" otherwise
  * (matching the historical PaneTabs spacing convention).
  */
 export function buildTabCell(tab: TabSpec, focus: FocusTarget): string {
@@ -40,7 +40,7 @@ export function buildTabCell(tab: TabSpec, focus: FocusTarget): string {
 
 /**
  * Build the tab row text as a pure function.
- * Format: [ CLAUDE* ][ AGY ][ GOV ][ LOG ]
+ * Format: [ CLAUDE* ][ MADV ][ GOV ][ LOG ]
  * The selected tab carries a textual `*` marker.
  */
 export function buildTabRow(focus: FocusTarget): string {

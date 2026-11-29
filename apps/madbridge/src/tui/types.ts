@@ -10,7 +10,7 @@ import type {
   RepositoryFingerprint,
 } from "@madventures/protocol";
 
-export type FocusTarget = "claude" | "antigravity" | "governance" | "events";
+export type FocusTarget = "claude" | "madv-surface" | "governance" | "events";
 
 /**
  * Founder seat — a named LOCAL posture. A seat chooses which pane gets focus
