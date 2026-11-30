@@ -1,0 +1,15 @@
+start 16:38:18 11:38  up 9 days,  3:05, 1 user, load averages: 1.60 3.14 2.76
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m4-admission.test.ts:
+(pass) A changed madv-surface hash fails capability admission [296.73ms]
+(pass) A changed madv-surface version fails capability admission [299.18ms]
+(pass) A pair with shared provider fails envelope eligibility [88.18ms]
+(pass) A pair with shared domain fails envelope eligibility [82.31ms]
+(pass) A pair with one surface twice fails envelope eligibility [84.32ms]
+(pass) Antigravity second is ineligible after the Claude probes [230.10ms]
+
+ 6 pass
+ 0 fail
+ 9 expect() calls
+Ran 6 tests across 1 file. [1098.00ms]
