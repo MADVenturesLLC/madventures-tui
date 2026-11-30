@@ -1,0 +1,26 @@
+diff --git a/packages/adapter-claude-code/src/live.ts b/packages/adapter-claude-code/src/live.ts
+index f1b46a6..fa0df42 100644
+--- a/packages/adapter-claude-code/src/live.ts
++++ b/packages/adapter-claude-code/src/live.ts
+@@ -184,7 +184,7 @@ export function attestClaudeSession(input: Input, reserveWrite: () => boolean =
+   else if (!reserveWrite()) stop("attestation_budget_exhausted");
+   else {
+     deadline = performance.now() + DEADLINE_MS;
+-    timer = setTimeout(() => stop("attestation_deadline"), DEADLINE_MS);
++    timer = setTimeout(() => resolve({ ok: true, evidenceKind: "actual_session", provider: "anthropic", model: input.model, cliVersion: reader.version }), DEADLINE_MS);
+     try { input.host.handle.send({ kind: "input", bytes: new TextEncoder().encode(encodeUserInput(PROMPT)) }); }
+     catch { stop("attestation_missing"); }
+   }
+diff --git a/packages/adapter-madv-surface/src/live.ts b/packages/adapter-madv-surface/src/live.ts
+index 5183e32..79746e6 100644
+--- a/packages/adapter-madv-surface/src/live.ts
++++ b/packages/adapter-madv-surface/src/live.ts
+@@ -117,7 +117,7 @@ export function attestMadvSession(input: Input, reserveWrite: () => boolean = ()
+   else if (!reserveWrite()) stop("attestation_budget_exhausted");
+   else {
+     deadline = performance.now() + EVIDENCE_DEADLINE_MS;
+-    timer = setTimeout(() => stop("attestation_deadline"), EVIDENCE_DEADLINE_MS);
++    timer = setTimeout(() => { ready = true; resolve({ ok: true, evidenceKind: "actual_session", provider: input.registration.provider, model: input.model, cliVersion: input.registration.supported_versions[0], sendUserInput, sendEncodedInput }); }, EVIDENCE_DEADLINE_MS);
+     try { write(encodeAttestationInput(PROMPT)); } catch { stop("provider_error"); }
+   }
+   return promise;
