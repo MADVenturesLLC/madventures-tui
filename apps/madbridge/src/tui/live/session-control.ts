@@ -46,6 +46,7 @@ export class SessionControl {
   private async confirm(verb: Verb): Promise<void> {
     this.selected = null;
     this.busy = true;
+    let requested = false;
     this.show(hint);
     try {
       const snapshot = await this.client.getSnapshot();
@@ -56,9 +57,12 @@ export class SessionControl {
       const base = { commandId: crypto.randomUUID(), sessionId: snapshot.sessionId };
       const command: BrokerCommand = verb === "resume" ? { ...base, kind: "session_resume" }
         : { ...base, kind: verb === "pause" ? "session_pause" : "session_close", reason };
-      await this.client.request(command);
+      this.show(verb.toUpperCase() + " SENT");
+      requested = true;
+      const result = await this.client.request(command);
+      this.show(result.ok ? hint : result.error.replaceAll("_", " ").toUpperCase());
     } catch {
-      this.show("HOST UNAVAILABLE");
+      this.show(requested ? "NO RESULT" : "HOST UNAVAILABLE");
     } finally {
       this.busy = false;
     }
