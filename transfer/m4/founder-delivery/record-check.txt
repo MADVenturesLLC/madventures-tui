@@ -1,0 +1,41 @@
+Founder check of M4 before the push, under DEC-20261129-01 B12 item 1: the session record under DEC-20261108-03 Addendum 2 B4, as its Addenda 6 B1 and 10 B6 and DEC-20261112-02 B2 and B5 read it, with the count of code from a string of DEC-20261115-02 Addendum 3 B4 and the one call of store that resume message 1 item 2e allows.
+
+Check: h2-record-check.mjs, SHA-256 c1834dcc689e94cf57fb123a09a0600225d8e97b428c648f14276136e3dd383f, from transfer commit 730df3014bf31d2dc0770cb4d30a4a4a79e30afe, over /Users/michaeldaley/builds/m4-r1. Evidence on the MacBook: /Users/michaeldaley/builds/m4-record-check/check-20261130T163442Z, MANIFEST.sha256 10e3dd0050fd6c628cd07cb99726f4e6c47736ebd5add56cbbf1badb12d3aa67.
+
+Self-test:
+    self-test cases: 66; not as expected: 0
+    SELFTEST_OK
+
+Check:
+    records whose starting folder is /Users/michaeldaley/builds/m4-r1: 1
+    rollout-2026-11-29T15-25-22-01a228fb-d37d-77f2-af09-f6e2f9cf8038.jsonl: started 2026-11-29T20:25:22.069Z, cli_version 0.167.0, folder /Users/michaeldaley/builds/m4-r1
+      user messages: 0
+      event types: 1 turn_aborted; 1017 item_completed; 3 task_complete; 4 task_started; 450 token_count; 6 thread_settings_applied
+      turn 2026-11-29T20:27:22.094Z | model gpt-6.2-astra | effort ultra | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m4-r1
+      turn 2026-11-29T21:29:15.417Z | model gpt-6.2-astra | effort ultra | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m4-r1
+      turn 2026-11-29T21:29:28.325Z | model gpt-6.2-astra | effort ultra | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m4-r1
+      turn 2026-11-29T22:31:03.079Z | model gpt-6.2-astra | effort ultra | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m4-r1
+      turn 2026-11-30T01:03:13.211Z | model gpt-6.2-astra | effort ultra | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m4-r1
+      turn 2026-11-30T03:08:41.152Z | model gpt-6.2-astra | effort ultra | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m4-r1
+      top-level calls: 126 function_call wait; 316 custom_tool_call exec
+      exec calls: 316; names of Addendum 2 B4 placed as text inside exec: 0
+      calls inside exec, by called name: 1 String; 1 endsWith; 1 forEach; 1 padStart; 1 pop; 1 startsWith; 1 store; 1 then; 10 mk; 11 join; 11 split; 12 run; 13 replaceAll; 2 allSettled; 2 entries; 3 trimEnd; 306 exec_command; 326 text; 35 q; 37 write_stdin; 4 assign; 4 execute; 4 exit; 5 notify; 5 replace; 6 slice; 7 map; 9 b
+    CHECK_OK
+
+Turns: 6; the model in every turn: gpt-6.2-astra; reasoning effort: ultra in 6 turn(s)
+
+Count, b4-count.mjs, SHA-256 2dcff5987b35e4a1e7c60e1b9229f32f7ebca58376ea0af0d39ba2b6ef647689, exit status 1:
+    records: 1
+    record: rollout-2026-11-29T15-25-22-01a228fb-d37d-77f2-af09-f6e2f9cf8038.jsonl
+    exec inputs: 316; not parsed: 0; occurrences of the six names, as any substring, in all of them: 0; calls of eval 0, Function 0, load 0, store 1; calls through a computed callee 0
+    B4_STOP
+B4: one store call allowed under resume message 1 item 2e
+
+Locator, store-locate.mjs, SHA-256 e150eeacdb406114d0bd4b4cd9eec4a304852ed2c3af303f959294f46e7e2150: see store-locate.txt
+
+Head 6ac5b5eb8633deb02230935b5190f2f7229b40d8, branch build/3b-m4-r1, base 97b8b4c67a4170c942dc1c3db96379783f718773 (first parent afa547eba09f7bef7186a4c1b50eb31051520504); 10 commits as transfer/m4/delivery/commits.txt 54a19fc6d1a04b727668378626efe59a271574ebf6afd6f56f52937a93673187; paths e9c3e793c6bc4ccb67a6bfc4fa8dc9b396ac0fff5043855b8efa25319d728734; diff 89789f650f2f6f38760bf73b2cb19112e5645b1fc1231fd0eb87dc339cae3cb5.
+Build log c50bc6ae33f36a86b0dfefb0942a815a3befc29466414df3cd57c6710b73af24; packet ddfb4426ab3e99ed68e1fa59f8e25df54c6d94138fcd79e33c430fefe241249f; pr-title.txt 259376c0ef8b953ebc4ec66642dbf8daf775f82e55b606c403043881138323e4; pr-body.md af728bcbefd11a3fea1f2bc571cbdd2d42869c164e6c8215cec7b4e02ce19d37; final report 1831d100695b25fd1909f8a2e54d53e0d556e9d7f39f8f9792687cd16c426de7; halt reports 7a9e3a20d2f8d5b006b694f753ecc8cf979c6027fb9835411251781149ebfd62 and 4bc39ff7b39465167f1201df79f202f278116099c73c8005a12520cc3af8dc26; logs index 7303d44f6ce9b632e7877f344c0e2cda3e4402db5848e22f52dc73b86b36ea4e; evidence/SHA256.txt 2a915cfbb3a3b58cd68acae7b18ff83ca6a5b6e080d2ae0424c99a5546571137.
+Notes:
+NOTE: pr-body.md has 1 line(s) with a square bracket: 127:Ran 2197 tests across 190 files. [355.72s];
+NOTE: B25 on the ubuntu host did not pass: M4_B25_NOT_STARTED: the copy of the run to the Ubuntu PC failed (see the scp message above); recorded; pull request 260 stays a draft
+NOTE: no manifest of the ubuntu run could be read from its output
