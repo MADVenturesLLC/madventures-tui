@@ -39,7 +39,7 @@ export function makeFixtureSnapshot(): BrokerSnapshot {
   };
 
   const madv: ExecutionIdentity = {
-    execution_id: "exec-madv-surface",
+    execution_id: "exec-antigravity",
     role: "independent-reviewer",
     surface: parseSurfaceId("madv-surface"),
     model: "MiniMax-M3.1-Flash",
