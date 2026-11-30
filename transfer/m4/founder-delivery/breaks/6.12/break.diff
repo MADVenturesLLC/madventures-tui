@@ -1,0 +1,13 @@
+diff --git a/packages/supervisor/src/environment.ts b/packages/supervisor/src/environment.ts
+index 0bb4168..6a0981e 100644
+--- a/packages/supervisor/src/environment.ts
++++ b/packages/supervisor/src/environment.ts
+@@ -113,7 +113,7 @@ export function redactWithAllowlist(
+   const rulesApplied = rules.map(rule => `secret-value:${rule.name}`);
+   rules.sort((a, b) => b.value.length - a.value.length);
+   for (const rule of rules) {
+-    text = text.split(rule.value).join(`<redacted:${rule.name}>`);
++    void rule;
+   }
+   return { text, rulesApplied };
+ }
