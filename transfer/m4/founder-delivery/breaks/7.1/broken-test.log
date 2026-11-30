@@ -1,0 +1,110 @@
+start 16:41:29 11:41  up 9 days,  3:09, 1 user, load averages: 1.65 2.44 2.53
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m4-findings.test.tsx:
+An update to App inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+14 |   const view = await controlView({ client: fixture.client, onPtyWrite: value => bytes.push(value) });
+15 |   try {
+16 |     for (const focus of ["1", "4", "3", "5"]) {
+17 |       await view.key(focus, true);
+18 |       for (const key of ["a", "RETURN", "p", "ESCAPE"]) await view.key(key);
+19 |       expect(bytes).toEqual([]);
+                         ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "a",
++   
++ "
++ "
++ ,
++   "p",
++   "",
++ ]
+
+- Expected  - 1
++ Received  + 9
+
+      at <anonymous> (/Users/michaeldaley/builds/m4-founder-break/run-20261130T163442Z/tui/test/phase3b/m4-findings.test.tsx:19:21)
+(fail) A connected client isolates every focus from the legacy byte callback [84.70ms]
+(pass) No live TUI module is reachable from the command entry point [13.31ms]
+(pass) Both monitors parse the output fact before forwarding its bytes [715.14ms]
+(pass) A lone carriage return separates retained lines across frames [1.03ms]
+(pass) Disconnected edits and resizes ignore a retained token and show liveness [0.29ms]
+(pass) Concurrent commands for one host serialize at its acknowledgement [358.80ms]
+An update to App inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to App inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to App inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to App inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to App inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to App inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+(pass) Ended non-owned projections show no current owner, writer or token [339.62ms]
+
+ 6 pass
+ 1 fail
+ 44 expect() calls
+Ran 7 tests across 1 file. [1.71s]
