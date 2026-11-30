@@ -1,0 +1,5 @@
+Pull request 260, https://github.com/MADVenturesLLC/madventures-tui/pull/260, created 2026-11-30T16:45:01Z by this command as decivantiq, after parts 1 and 2 passed.
+State: open true build/3b-m4-r1 6ac5b5eb8633deb02230935b5190f2f7229b40d8 main decivantiq (state, draft, head ref, head sha, base, author).
+Title: Phase 3B M4: govern session controls and verify offline safeguards (pr-title.txt 259376c0ef8b953ebc4ec66642dbf8daf775f82e55b606c403043881138323e4).
+Body: pr-body.md af728bcbefd11a3fea1f2bc571cbdd2d42869c164e6c8215cec7b4e02ce19d37; as GitHub stores it, with carriage returns and trailing whitespace removed, 0ff4385b07e837c88fef3f7e7ebc1553dc36f5a8785b75ad86e98e9f603bdb49.
+Main at the push: 97b8b4c67a4170c942dc1c3db96379783f718773. Pushed: build/3b-m4-r1 at 6ac5b5eb8633deb02230935b5190f2f7229b40d8, the first push of the branch.
