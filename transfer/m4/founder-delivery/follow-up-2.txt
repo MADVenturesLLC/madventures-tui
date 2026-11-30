@@ -1,0 +1,9 @@
+Follow-up 2 of the M4 Founder delivery command (m4-deliver.sh 041cff46), run on the MacBook after follow-up 1.
+
+The first run and follow-up 1 could not open ssh to the Ubuntu PC: each time the PC closed the connection at the password prompt. A later plain ssh from the MacBook, with the password typed at once, authenticated. This follow-up waited for Enter before it called ssh, then copied the run script and ran it over one plain ssh connection.
+
+Before any change it checked: the B25 run script ff6235a60fda3759322f03c46e8c8683d2e25cdbfc91ca6a7c5f0342c42be627; the MacBook B25 PASS of the first run; the record of follow-up 1 on the MacBook and on claude/awesome-cray-vqrzbt at e648058c8b2684810e58469253de7e7aa7ea278e; pull request 260 an open draft by decivantiq from build/3b-m4-r1 at 6ac5b5eb8633deb02230935b5190f2f7229b40d8 into main; main at 97b8b4c67a4170c942dc1c3db96379783f718773.
+
+Ubuntu B25: PASS. It then copies, each read back as a git blob and unless it holds a key-like string, b25/b25-ubuntu-3.txt, b25/b25-ubuntu-3-MANIFEST.sha256 when the manifest was read, b25/b25-summary-3.txt and this file, follow-up-2.txt; the output of the command lists each copy.
+
+Notes: none
