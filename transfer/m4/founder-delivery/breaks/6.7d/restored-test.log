@@ -1,0 +1,15 @@
+start 16:40:26 11:40  up 9 days,  3:08, 1 user, load averages: 1.74 2.60 2.59
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m4-identity.test.ts:
+(pass) madv-surface interrupts before tools for missing model [359.88ms]
+(pass) madv-surface interrupts before tools for Anthropic model [358.21ms]
+(pass) madv-surface interrupts before tools for unknown family [353.48ms]
+(pass) madv-surface interrupts before tools for different model [344.47ms]
+(pass) madv-surface interrupts before tools for different domain [569.78ms]
+(pass) Claude interrupts on a mismatched response after matching initialization [340.62ms]
+
+ 6 pass
+ 0 fail
+ 46 expect() calls
+Ran 6 tests across 1 file. [2.35s]
