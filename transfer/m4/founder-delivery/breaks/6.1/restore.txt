@@ -1,0 +1,2 @@
+git status --porcelain --untracked-files=all: (empty)
+apps/madbridge/src/tui/keyboard-router.ts 5b920b8626818fe54618be0ae02275511f1e0504d2ae8c297d5ef6b5fa01a15e, as at the head
