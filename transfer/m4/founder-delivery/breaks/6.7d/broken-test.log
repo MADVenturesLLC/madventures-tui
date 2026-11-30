@@ -1,0 +1,28 @@
+start 16:40:24 11:40  up 9 days,  3:07, 1 user, load averages: 1.54 2.57 2.58
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m4-identity.test.ts:
+(pass) madv-surface interrupts before tools for missing model [377.77ms]
+(pass) madv-surface interrupts before tools for Anthropic model [351.17ms]
+(pass) madv-surface interrupts before tools for unknown family [355.26ms]
+ 7 | ] as const) {
+ 8 |   test("madv-surface interrupts before tools for " + fault, async () => {
+ 9 |     const step = await observeMonitor("madv-surface", fault);
+10 |     expect(step.active).toBe("active");
+11 |     expect(step.trace).toContain("madv-surface model request");
+12 |     expect(step.cause).toBe(cause);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "identity_mismatch"
+Received: ""
+
+      at <anonymous> (/Users/michaeldaley/builds/m4-founder-break/run-20261130T163442Z/tui/test/phase3b/m4-identity.test.ts:12:24)
+(fail) madv-surface interrupts before tools for different model [355.12ms]
+(pass) madv-surface interrupts before tools for different domain [348.75ms]
+(pass) Claude interrupts on a mismatched response after matching initialization [354.51ms]
+
+ 5 pass
+ 1 fail
+ 41 expect() calls
+Ran 6 tests across 1 file. [2.16s]
