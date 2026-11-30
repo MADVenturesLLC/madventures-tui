@@ -1,0 +1,13 @@
+diff --git a/packages/broker/src/snapshot.ts b/packages/broker/src/snapshot.ts
+index 564d9f5..ec30467 100644
+--- a/packages/broker/src/snapshot.ts
++++ b/packages/broker/src/snapshot.ts
+@@ -296,7 +296,7 @@ export function projectSnapshot(input: SnapshotProjectionInput): BrokerSnapshot
+     activeWriterExecutionId: recoverActiveWriterExecutionId(lifecycle, parsedRows),
+     fencingToken: lifecycle.fencingToken,
+     tokenState: lifecycle.tokenState,
+-    pendingApprovals: [],
++    pendingApprovals: [{ id: "founder-break-5b", type: "action", actor: "founder-break-5b", taskId: "founder-break-5b", repositoryFingerprint, scope: "founder-break-5b", timestamp: "2026-11-30T00:00:00.000Z", state: "pending" }],
+     pendingTransfers: null,
+     permissionSummary: null,
+     ownershipState: null,
