@@ -1,0 +1,52 @@
+=== M4: the Founder run of DEC-20261129-01 B25 on a certification host at 6ac5b5eb, the head of build/3b-m4-r1, version 1 (bash 5.3.9(1)-release)
+host=ubuntu head=6ac5b5eb8633deb02230935b5190f2f7229b40d8 load now: 0.38, 0.25, 0.26; processes naming hermes: 33
+runtime OK: /home/michaeldaley/builds/m4-b25-ubuntu-6ac5b5eb/bin/bun 1.4.1 69cb78c9097cebd3bdb832d9fff8b7d23abce09e, SHA-256 0ff409d2612304b9109f78c3498c685e29f67589b5f7ed60bae23ae10dcd58bb; node v22.22.1
+fresh clone at /home/michaeldaley/builds/m4-b25-ubuntu-6ac5b5eb/repo detached at 6ac5b5eb8633deb02230935b5190f2f7229b40d8 on build/3b-m4-r1, 10 commits on 97b8b4c67a4170c942dc1c3db96379783f718773, no merge; test files of the base deleted or renamed: 0
+load 0.38 before install (waited 0 s)
+001-install.log command_exit=0
+before restore:  M packages/founder-act/src/main.ts;
+after restore: 
+load 0.38 before tsc (waited 0 s)
+002-tsc.log command_exit=0
+load 0.51 before bare-bun-test (waited 0 s)
+003-bare-bun-test.log command_exit=0
+bare bun test summary:  2197 pass / 0 fail / Ran 2197 tests across 190 files. [271.49s]; skip or todo lines: none
+against the builder final gate run (2197 tests, 2197 pass, across 190 files, at 6ac5b5eb8633deb02230935b5190f2f7229b40d8): 2197 tests, 2197 pass, across 190 files
+--- 001-install.log: first two and last eight lines
+$ bun install --frozen-lockfile
+uptime:  14:51:52 up 9 days, 17:14,  3 users,  load average: 0.38, 0.25, 0.26
++ @opentui/react@0.5.11
++ react@19.3.0
++ typescript@5.9.3
+
+53 packages installed [1328.00ms]
+command_exit=0
+before restore:  M packages/founder-act/src/main.ts;
+after restore: 
+--- 002-tsc.log: first two and last eight lines
+$ bunx tsc --noEmit
+uptime:  14:51:54 up 9 days, 17:14,  3 users,  load average: 0.38, 0.25, 0.26
+$ bunx tsc --noEmit
+uptime:  14:51:54 up 9 days, 17:14,  3 users,  load average: 0.38, 0.25, 0.26
+started: 2026-11-30T19:51:54Z
+command_exit=0
+--- 003-bare-bun-test.log: first two and last eight lines
+$ bun test
+uptime:  14:51:57 up 9 days, 17:14,  3 users,  load average: 0.51, 0.27, 0.27
+(pass) finding 2 — usage errors are decided before any connection > human-readable usage errors go to stderr with exit 2 and no connection [0.08ms]
+(pass) finding 2 — usage errors are decided before any connection > valid usage through runCli connects exactly once and sends exactly one CreateRoom [0.38ms]
+
+ 2197 pass
+ 0 fail
+ 29136 expect() calls
+Ran 2197 tests across 190 files. [271.49s]
+command_exit=0
+manifest:
+da65049eb19309ca09e466cd31f75e810f4d77e6bd500308b417075541dc90f7  001-install.log
+9a417505f0f8347111f77e04812763b96b80bea350b39d8e19f962c0ed356038  002-tsc.log
+e8a61ec90ec799ae27ae7771f36cf2645df7d362a64547f3090a7248eb0cbc0a  003-bare-bun-test.log
+53cf721f1e48db19bd53449938c04c7e19bfb37513e3685b9020b5225b72390a  ../load-waits.log
+manifest_sha256=fc611d2500ef4dd3ebb8413889110c223725b454d662fbb6814a5626b6e8a946
+processes naming hermes at the end: 33
+M4_B25_DONE host=ubuntu head=6ac5b5eb8633deb02230935b5190f2f7229b40d8 result=PASS
+run exit status 0
