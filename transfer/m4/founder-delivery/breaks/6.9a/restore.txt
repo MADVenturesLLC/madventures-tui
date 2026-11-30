@@ -1,0 +1,3 @@
+git status --porcelain --untracked-files=all: (empty)
+packages/protocol/src/capability-record.ts 7638855c01309b1336283800faaad0f001fcc0bf6cc2fc20e9e912eb49a8dd62, as at the head
+packages/storage/src/capability-store.ts d81ba19a418daa253a94bbe9d17558abdfa8d44021f879f70dc26bd2a0569778, as at the head
