@@ -1,0 +1,24 @@
+diff --git a/packages/adapter-claude-code/src/live.ts b/packages/adapter-claude-code/src/live.ts
+index f1b46a6..cc56fbf 100644
+--- a/packages/adapter-claude-code/src/live.ts
++++ b/packages/adapter-claude-code/src/live.ts
+@@ -94,7 +94,6 @@ class ClaudeReader {
+       if (!object(msg) || !nonempty(msg.id) || !nonempty(msg.model)) return "attestation_malformed";
+       const previous = this.models.get(msg.id);
+       if (previous !== undefined && previous !== msg.model) return "attestation_duplicate";
+-      if (msg.model !== this.input.model) return "identity_mismatch";
+       if (!this.complete) {
+         if (!Array.isArray(msg.content)) return "attestation_malformed";
+         if (msg.content.some(item => !object(item) || (item.type !== "text" && item.type !== "thinking"))) return "attestation_tool_call";
+@@ -116,9 +115,9 @@ class ClaudeReader {
+         if (event.num_turns + this.retries > 2) return "attestation_round_trips";
+       }
+       if (event.subtype !== "success" || event.is_error !== false ||
+-        !matchesUsage(event.modelUsage, this.input.model, true) ||
++        false ||
+         (event.model_usage_since_last_result !== undefined &&
+-          !matchesUsage(event.model_usage_since_last_result, this.input.model, false))) return "identity_mismatch";
++          false)) return "identity_mismatch";
+       this.assistantSeen = false;
+       if (!this.complete) {
+         this.complete = true;

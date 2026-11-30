@@ -1,0 +1,25 @@
+diff --git a/packages/protocol/src/capability-record.ts b/packages/protocol/src/capability-record.ts
+index b40deb6..4b59b40 100644
+--- a/packages/protocol/src/capability-record.ts
++++ b/packages/protocol/src/capability-record.ts
+@@ -412,7 +412,6 @@ export function evaluateCapabilityFreshness(
+   observed: ObservedSurfaceFacts,
+ ): { readonly fresh: true } | { readonly fresh: false; readonly reason: StalenessReason } {
+   const nowMs = canonicalTimestampMs(now, "invalid_now", "now");
+-  if (record.binary_sha256 !== observed.binary_sha256) return stale("binary_hash_changed");
+   if (record.cli_version !== observed.cli_version) return stale("cli_version_changed");
+   if (record.host.os_name !== undefined) {
+     if (observed.host.os_name === undefined) return stale("host_changed");
+diff --git a/packages/storage/src/capability-store.ts b/packages/storage/src/capability-store.ts
+index 33fc2d3..c33187a 100644
+--- a/packages/storage/src/capability-store.ts
++++ b/packages/storage/src/capability-store.ts
+@@ -146,7 +146,7 @@ export function latestFreshRecord(
+   const records = readCapabilityRecords(root, repositoryRoot, worktree, surface);
+   const byHost = observed.host.os_name !== undefined || options?.by_host === true;
+   const latest = byHost
+-    ? records.find(record => record.binary_sha256 === observed.binary_sha256 && matchesObservedHost(record, observed))
++    ? records.find(record => matchesObservedHost(record, observed))
+     : records[0];
+   if (latest === undefined) return null;
+   return evaluateCapabilityFreshness(latest, now, observed).fresh ? latest : null;

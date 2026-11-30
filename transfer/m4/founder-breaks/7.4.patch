@@ -1,0 +1,29 @@
+diff --git a/packages/adapter-claude-code/src/live.ts b/packages/adapter-claude-code/src/live.ts
+index f1b46a6..01bc29e 100644
+--- a/packages/adapter-claude-code/src/live.ts
++++ b/packages/adapter-claude-code/src/live.ts
+@@ -159,9 +159,9 @@ export function attestClaudeSession(input: Input, reserveWrite: () => boolean =
+         if (!reader.complete && performance.now() >= deadline) { stop("attestation_deadline"); break; }
+         if (fact.kind === "output" && fact.bytes) {
+           const monitored = reader.complete;
++          if (monitored && input.onOutput) await input.onOutput(fact.bytes);
+           const cause = reader.push(fact.bytes);
+           if (cause) stop(cause);
+-          if (monitored && input.onOutput) await input.onOutput(fact.bytes);
+         } else if (reader.complete && fact.kind === "exited") {
+           stop(reader.finish() ?? "child_exited");
+         } else if (!reader.complete && (fact.kind === "exited" || fact.kind === "drained")) {
+diff --git a/packages/adapter-madv-surface/src/live.ts b/packages/adapter-madv-surface/src/live.ts
+index 5183e32..c55a513 100644
+--- a/packages/adapter-madv-surface/src/live.ts
++++ b/packages/adapter-madv-surface/src/live.ts
+@@ -82,8 +82,8 @@ export function attestMadvSession(input: Input, reserveWrite: () => boolean = ()
+         if (!ready && performance.now() >= deadline) { stop("attestation_deadline"); break; }
+         if (fact.kind === "output" && fact.bytes) {
+           const monitored = ready;
+-          inspect(parser.push(fact.bytes));
+           if (monitored && input.onOutput) await input.onOutput(fact.bytes);
++          inspect(parser.push(fact.bytes));
+         }
+         if (fact.kind === "exited") {
+           const handedOver = ready;

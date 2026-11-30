@@ -1,0 +1,13 @@
+diff --git a/packages/broker/src/command-legality.ts b/packages/broker/src/command-legality.ts
+index 46112e8..b962938 100644
+--- a/packages/broker/src/command-legality.ts
++++ b/packages/broker/src/command-legality.ts
+@@ -187,7 +187,7 @@ export function evaluateCommandLegality(
+       // active + no-incident state). executionId is known present in
+       // snapshot.executions by predicate 4, and equal to activeWriterExecutionId
+       // by predicate 5, so the lookup below always finds a match.
+-      if (phase !== "active") {
++      if (phase !== "active" && phase !== "paused") {
+         return { ok: false, error: "session_not_writable", detail: "session phase does not accept PTY input" };
+       }
+       if (incidentActive) {

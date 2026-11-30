@@ -1,0 +1,13 @@
+diff --git a/packages/adapter-madv-surface/src/index.ts b/packages/adapter-madv-surface/src/index.ts
+index c75e0db..70aa39a 100644
+--- a/packages/adapter-madv-surface/src/index.ts
++++ b/packages/adapter-madv-surface/src/index.ts
+@@ -182,7 +182,7 @@ export class MadvSurfaceParser {
+       if (!/^minimax[-_]/i.test(value.response_model)) { this.fail("domain_unresolved", "unknown_family"); return; }
+       if (value.response_model !== this.context.model
+         || typeof value.response_id !== "string" || value.response_id.length === 0
+-        || value.response_independence_domain !== this.context.independenceDomain
++        || false
+         || value.provider !== this.context.provider || value.profile !== "minimax"
+         || value.endpoint_host !== "api.minimax.io" || value.tls_verified_host !== "api.minimax.io") {
+         this.fail("identity_mismatch", "response_predicate"); return;

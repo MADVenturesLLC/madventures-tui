@@ -1,0 +1,13 @@
+diff --git a/packages/adapter-madv-surface/src/index.ts b/packages/adapter-madv-surface/src/index.ts
+index c75e0db..3d40f2d 100644
+--- a/packages/adapter-madv-surface/src/index.ts
++++ b/packages/adapter-madv-surface/src/index.ts
+@@ -180,7 +180,7 @@ export class MadvSurfaceParser {
+       if (typeof value.response_model !== "string" || value.response_model.length === 0) { this.fail("identity_unavailable", "model_field_absent"); return; }
+       if (/claude|anthropic/i.test(value.response_model)) { this.fail("model_refused", "anthropic_model"); return; }
+       if (!/^minimax[-_]/i.test(value.response_model)) { this.fail("domain_unresolved", "unknown_family"); return; }
+-      if (value.response_model !== this.context.model
++      if (false
+         || typeof value.response_id !== "string" || value.response_id.length === 0
+         || value.response_independence_domain !== this.context.independenceDomain
+         || value.provider !== this.context.provider || value.profile !== "minimax"
