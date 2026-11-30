@@ -1,0 +1,168 @@
+start 16:44:47 11:44  up 9 days,  3:12, 1 user, load averages: 1.93 2.41 2.51
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m4-findings.test.tsx:
+An update to App inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+(pass) A connected client isolates every focus from the legacy byte callback [249.37ms]
+(pass) No live TUI module is reachable from the command entry point [24.73ms]
+(pass) Both monitors parse the output fact before forwarding its bytes [742.00ms]
+(pass) A lone carriage return separates retained lines across frames [1.05ms]
+58 |         const unsubscribe = editor.subscribe(() => word.resolve(editor.status()));
+59 |         try {
+60 |           if (resize) editor.resize(80, 24, () => true);
+61 |           else { editor.edit("x"); editor.edit("\r"); }
+62 |           expect(await word.promise).toBe(connected === false ? "STREAM ENDED" : "NO CONNECTION");
+63 |           expect(fixture.commands).toEqual([]);
+                                        ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   {
++     "bytes": Uint8Array [
++       123,
++       34,
++       116,
++       121,
++       112,
++       101,
++       34,
++       58,
++       34,
++       117,
++       115,
++       101,
++       114,
++       34,
++       44,
++       34,
++       109,
++       101,
++       115,
++       115,
++       97,
++       103,
++       101,
++       34,
++       58,
++       123,
++       34,
++       114,
++       111,
++       108,
++       101,
++       34,
++       58,
++       34,
++       117,
++       115,
++       101,
++       114,
++       34,
++       44,
++       34,
++       99,
++       111,
++       110,
++       116,
++       101,
++       110,
++       116,
++       34,
++       58,
++       34,
++       120,
++       34,
++       125,
++       125,
++       10,
++     ],
++     "commandId": "cf0e018b-8c2f-42e2-a07b-31b408c69c31",
++     "executionId": "builder",
++     "fencingToken": 17,
++     "kind": "pty_input",
++     "sessionId": "offline-panes",
++   },
++ ]
+
+- Expected  - 1
++ Received  + 67
+
+      at <anonymous> (/Users/michaeldaley/builds/m4-founder-break/run-20261130T163442Z/tui/test/phase3b/m4-findings.test.tsx:63:36)
+(fail) Disconnected edits and resizes ignore a retained token and show liveness [0.55ms]
+(pass) Concurrent commands for one host serialize at its acknowledgement [357.70ms]
+An update to App inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to App inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to App inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to App inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to App inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to App inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+(pass) Ended non-owned projections show no current owner, writer or token [347.53ms]
+
+ 6 pass
+ 1 fail
+ 41 expect() calls
+Ran 7 tests across 1 file. [1.92s]
