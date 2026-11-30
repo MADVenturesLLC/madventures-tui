@@ -1,0 +1,2 @@
+git status --porcelain --untracked-files=all: (empty)
+packages/adapter-claude-code/src/live.ts ecbcf8c1a2e08134dddf60eec6df0526eb000dec53b013752f0fc8807d5204b4, as at the head
