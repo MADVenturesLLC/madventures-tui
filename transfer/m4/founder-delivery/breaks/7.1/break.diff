@@ -1,0 +1,13 @@
+diff --git a/apps/madbridge/src/tui/App.tsx b/apps/madbridge/src/tui/App.tsx
+index adf147d..b935658 100644
+--- a/apps/madbridge/src/tui/App.tsx
++++ b/apps/madbridge/src/tui/App.tsx
+@@ -183,7 +183,7 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit,
+   const control = useMemo(() => client && new SessionControl(client), [client]);
+   const controlWord = useSyncExternalStore(control?.subscribe ?? noListener, control?.status ?? emptyStatus);
+   const handlePtyWrite = useCallback((data: string) => {
+-    if (!client) { onPtyWrite?.(data); return; }
++    onPtyWrite?.(data); if (!client) return;
+     const focus = uiRef.current.focus;
+     if (focus === "governance") control?.key(data);
+     if (focus === "claude") claudeLine?.edit(data);
