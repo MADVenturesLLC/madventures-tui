@@ -1,0 +1,2 @@
+git status --porcelain --untracked-files=all: (empty)
+apps/madbridge/src/tui/live/line-buffer.ts 6f3298c8afb384390f9b8cf3b7f757d6dee5937f20a1dc98705f596af2e291fb, as at the head
