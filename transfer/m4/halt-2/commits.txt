@@ -1,0 +1,35 @@
+3dfb6681e998f52cb1c787b75a93afe468cd9ae8 97b8b4c67a4170c942dc1c3db96379783f718773
+docs(verification): open the M4 build log with its task detail
+Record the binding base, qualification, baseline and task detail for
+R1 through R8 under DEC-20261129-01 B15 to B25.
+
+The sole file is docs/verification/phase-3b-m4-build-log.md.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m4-r1
+Execution-Surface: codex
+
+-- files:
+
+A	docs/verification/phase-3b-m4-build-log.md
+7ec47abee9d517d8ad8537650fbdf356561b850d 3dfb6681e998f52cb1c787b75a93afe468cd9ae8
+feat(tui): confirm session controls from governance focus
+R1 implements DEC-20261129-01 B18 items 1 and 2 with the tests of
+B22 item 1. Choose, replace or cancel locally and read the client
+snapshot before dispatching a single command.
+
+Change App.tsx and panes/GovernancePane.tsx, and add
+live/session-control.ts under apps/madbridge/src/tui.
+Add test/phase3b/m4-view.tsx and test/phase3b/m4-controls.test.tsx.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m4-r1
+Execution-Surface: codex
+
+-- files:
+
+M	apps/madbridge/src/tui/App.tsx
+A	apps/madbridge/src/tui/live/session-control.ts
+M	apps/madbridge/src/tui/panes/GovernancePane.tsx
+A	test/phase3b/m4-controls.test.tsx
+A	test/phase3b/m4-view.tsx
