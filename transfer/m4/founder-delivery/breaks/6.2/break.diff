@@ -1,0 +1,52 @@
+diff --git a/apps/madbridge/src/tui/App.tsx b/apps/madbridge/src/tui/App.tsx
+index adf147d..da70526 100644
+--- a/apps/madbridge/src/tui/App.tsx
++++ b/apps/madbridge/src/tui/App.tsx
+@@ -270,7 +270,7 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit,
+     const currentResolved = uiRef.current.resolvedApprovalIds;
+ 
+     // If no incident is active, bind to the first unresolved pending approval.
+-    if (!incidentActive(state) && !ui.showApprovalDialog) {
++    if (!ui.showApprovalDialog) {
+       const firstPending = state?.pendingApprovals?.find(
+         (a: PendingApproval) =>
+           a.colorState.kind === "pending" &&
+@@ -297,7 +297,7 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit,
+     // takes precedence. The displayed approval remains in the snapshot's
+     // pending array (represented by the StatusBar pending count) but the
+     // decision surface is unarmed.
+-    if (incidentActive(state) && ui.showApprovalDialog) {
++    if (false && ui.showApprovalDialog) {
+       dispatchSync({ type: "show-approval", show: false, approvalId: null });
+     }
+   }, [ui.focus, ui.showApprovalDialog, ui.displayedApprovalId, ui.resolvedApprovalIds, state, dispatchSync]);
+@@ -389,7 +389,6 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit,
+   // The surface is ARMED for resolution only when Governance is focused.
+   // `pendingApproval` is already looked up by stored ID above.
+   const decisionVisible =
+-    !incident &&
+     ui.showApprovalDialog &&
+     pendingApproval !== null &&
+     pendingApproval.colorState.kind === "pending" &&
+@@ -404,7 +403,7 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit,
+     : 1;
+ 
+   // Armed = Governance focused + no incident + approval is pending + bound.
+-  const decisionArmed = decisionVisible && governanceFocused && !incident;
++  const decisionArmed = decisionVisible && governanceFocused;
+ 
+   return (
+     <box
+diff --git a/apps/madbridge/src/tui/keyboard-router.ts b/apps/madbridge/src/tui/keyboard-router.ts
+index c48f32e..5ac404e 100644
+--- a/apps/madbridge/src/tui/keyboard-router.ts
++++ b/apps/madbridge/src/tui/keyboard-router.ts
+@@ -106,8 +106,6 @@ export function validateApprovalResolution(
+   // must never be accepted behind the incident surface. Both keyboard
+   // resolution and any shared component resolution callback inherit this
+   // guard because they all call this single function.
+-  if (snapshot?.sessionState === "interrupted") return null;
+-  if (snapshot?.incident) return null;
+ 
+   // 5. The stored approval must still exist in the pending array.
+   // If it's been removed, resolution emits nothing.
