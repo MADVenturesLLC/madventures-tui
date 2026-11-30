@@ -1,0 +1,186 @@
+collect_halt_chain
+17:29  3 users, load averages: 2.35 2.69 2.83
+load_window
+17:28  up 8 days,  8:56, 3 users, load averages: 3.20 2.85 2.89
+17:28  up 8 days,  8:56, 3 users, load averages: 3.20 2.85 2.89
+17:29  up 8 days,  8:56, 3 users, load averages: 2.82 2.80 2.87
+-rw-r--r--@ 1 michaeldaley  staff  875 Nov 29 16:54:37 2026 logs/188-1g-previous.log
+-rw-r--r--@ 1 michaeldaley  staff  323 Nov 29 16:54:37 2026 logs/189-1g-change.log
+-rw-r--r--@ 1 michaeldaley  staff  982 Nov 29 16:54:37 2026 logs/190-1g-diff.log
+-rw-r--r--@ 1 michaeldaley  staff  363 Nov 29 17:28:43 2026 logs/192-1g-runtime.log
+-rw-r--r--@ 1 michaeldaley  staff  204 Nov 29 17:29:15 2026 logs/193-1g-wait.log
+    43	async function closeActive(state: PartialBuildState): Promise<void> {
+    44	  const phase = (await state.client!.getSnapshot()).phase;
+    45	  if (phase === "active" || phase === "paused") await state.broker!.founderClose(crypto.randomUUID());
+    46	  for (const host of state.hosts) {
+    47	    for await (const _ of host.handle.facts()) { /* Wait for host exit before releasing the ledger. */ }
+    48	  }
+    49	  for (const adapter of state.adapters) await adapter.disconnect();
+    50	  await state.client!.close();
+    51	  state.ledger!.close();
+    52	}
+    67	
+    68	  try {
+    69	    const preflight = await runPurePreflight({ ...start.preflight, envelope: { ...envelope },
+    70	      settingsSources: sources.paths, signal: controller.signal });
+    71	    if (!preflight.ok) return failed("preflight", preflight.failure);
+    72	    const built = await runLiveTransactionalBuild({ sessionId: crypto.randomUUID(), envelope, plan: preflight.plan,
+    73	      signal: controller.signal, attesterFor: createStartAttesters() });
+    74	    if (!built.ok) {
+    75	      await rollbackBuild(built.partialState);
+    76	      return failed(built.failedStep, built.detail);
+    77	    }
+    78	    let closing: Promise<void> | undefined;
+    79	    const close = () => closing ??= closeActive(built.state);
+    80	    if (!built.state.client || built.snapshot.phase !== "active") {
+    81	      await close();
+    82	      return failed("activate");
+    83	    }
+    84	    try { await start.present(built.state.client); }
+    85	    catch { await close(); return failed("present"); }
+    86	    return { exitCode: 0, close };
+    87	  } finally {
+    88	    caller.removeEventListener("abort", abort);
+    89	    process.removeListener("SIGINT", abort);
+   562	export function runLiveTransactionalBuild(input: LiveBuildInput): Promise<BuildResult> {
+   563	  return executeBuild(publicBuildInput(input), {}, { signal: input.signal, attesterFor: input.attesterFor });
+   564	}
+   565	
+   566	function publicBuildInput(input: BuildInput): BuildInput {
+   567	  return input !== null && typeof input === "object"
+   568	      ? {
+   569	          sessionId: input.sessionId,
+   570	          envelope: input.envelope,
+   571	          plan: input.plan,
+   603	    overrides.registration ??
+   604	    rawInput.registration ??
+   605	    ((surface: SurfaceId) => ADAPTER_REGISTRY.get(surface));
+   606	  const spawnHost = overrides.spawnHost ?? rawInput.spawnHost ?? spawnPtyHost;
+   607	  const terminateGovernedProcesses =
+   608	    overrides.terminateGovernedProcesses ?? rawInput.terminateGovernedProcesses;
+   609	  const observeLifecycle = overrides.observeLifecycle ?? rawInput.observeLifecycle;
+   610	  const onStep = overrides.onStep ?? rawInput.onStep;
+   611	  const childLaunchTimeoutMs =
+   693	    provenance: {
+   694	      taskEnvelopeHash: envelope.envelope_hash,
+   695	      repositoryFingerprint: envelope.repository_fingerprint,
+   696	    },
+   697	    sources,
+   698	    terminateGovernedProcesses:
+   699	      terminateGovernedProcesses ??
+   700	      (async () => {
+   701	        for (const host of hosts) {
+   702	          try {
+   703	            host.handle.closeStdin();
+   704	          } catch {}
+   705	          try {
+   706	            host.handle.killPgid();
+   707	          } catch {}
+   708	        }
+   709	      }),
+   710	    observe: (obs) => {
+  1180	            session_id: sessionId,
+  1181	            event_type: "session_activated",
+  1182	            actor: "madbridge",
+  1183	            task_envelope_hash: envelope.envelope_hash,
+  1184	            repository_fingerprint: envelope.repository_fingerprint,
+  1185	            fencing_token: beforeState.fencingToken,
+  1186	            reason_code: null,
+  1187	            created_at: sources.now(),
+  1188	            previous_event_hash: beforeHead,
+  1189	            payload: {
+  1190	              execution_ids: readyIds,
+  1191	              readiness_snapshot_seq: localObservationSeq,
+  1192	            },
+  1193	          };
+  1194	          reduceLedgerEvent(beforeState, activatedEvent);
+  1195	          sessionActivatedRow = ledger.append(activatedEvent);
+  1196	          resources.push(Object.freeze({ step: "activate", row: sessionActivatedRow }));
+  1197	          try {
+  1198	            // The build already issued its token; replay activation without issuing it again.
+  1199	            currentBroker = new RuntimeBroker({ ...makeBrokerDeps(ledger), executions });
+  1200	          } catch {}
+  1201	          localObservationSeq += 1;
+  1202	          try {
+  1203	            activeSnapshot = await client.getSnapshot();
+  1204	          } catch {}
+  1205	          if (activeSnapshot === null || activeSnapshot.phase !== "active") {
+  1206	            const stamp: StampedBrokerSnapshot = activeSnapshot ?? beforeSnapshot;
+   302	 * Module-private host lifecycle record (Task 44 packet C3).
+   303	 *
+   304	 * BINDING RULE (Founder, Task 44): `send()` / `closeStdin()` success or
+   305	 * failure is NEVER liveness evidence. Probed on Bun 1.3.14: a write to a
+   306	 * dead host's stdin succeeds silently — `FileSink` swallows EPIPE, there is
+   307	 * no synchronous throw and no unhandled rejection — so a detector built on
+   308	 * write failure never fires and its test passes vacuously. `proc.exited` is
+   309	 * the sole authoritative host-death signal; a signal-0 probe is
+   310	 * corroboration only and never declares lifecycle death.
+   311	 *
+   312	 * The watch is attached at SPAWN time (alongside the stdout pump), not when
+   785	    hostPid: proc.pid,
+   786	    send,
+   787	    facts,
+   788	    closeStdin,
+   789	    killPgid: () => {
+   790	      if (reportedPgid !== null) {
+   791	        try {
+   792	          process.kill(-reportedPgid, "SIGKILL");
+   793	        } catch {
+   794	          // Group already gone.
+   795	        }
+   796	      }
+   797	    },
+   798	  };
+   358	  /**
+   359	   * Founder close: `session_closing` → `fencing_token_invalidated` →
+   360	   * governed-process termination → `session_closed`. Closing and invalidation
+   361	   * are separate durable prefixes. A rejecting terminator leaves the session at
+   362	   * durable `closing`.
+   363	   */
+   364	  async founderClose(commandId: string): Promise<void> {
+   365	    const terminal = {
+   366	      command_id: commandId,
+   367	      authorized_by: "founder",
+   368	      closure_kind: "founder",
+   369	      incident_id: null,
+   370	    } as const;
+   371	    this.persist(this.record("session_closing", terminal, null));
+   372	    this.persist(invalidateToken(this.state, "founder_close", null, this.fencingContext()));
+   373	    await this.deps.terminateGovernedProcesses();
+   374	    this.persist(this.record("session_closed", terminal, null));
+   375	  }
+   390	        break;
+   391	      case "session_close":
+   392	        await broker.founderClose(commandId);
+   393	        break;
+   394	    }
+   395	    return { ok: true, commandId, acceptedSnapshotSeq: deliveredSeq };
+   396	  }
+   120	export type PaneClient = Pick<BrokerClient, "output" | "getSnapshot" | "request"> & {
+   121	  subscribe(listener: (snapshot: BrokerSnapshot) => void): () => void;
+   122	};
+   123	
+   315	  // output(executionId) does not end when its buffer is empty: it waits for the
+   316	  // next frame and ends only when this client closes (DEC-20260929-01 B3).
+   317	  function output(executionId: string): AsyncIterable<OutputFrame> {
+  1875	For interruption, the in-memory token becomes unusable before the broker
+  1876	attempts the durable sequence. The durable order is
+  1877	`session_interrupted → fencing_token_invalidated → session_closing →
+  1878	session_closed`. For Founder close, the durable order is
+  1879	`session_closing → fencing_token_invalidated → session_closed`.
+  1880	`session_closed` is appended only after governed processes are gone.
+  1881	
+  1882	Next-start reconciliation completes durable prefixes deterministically:
+  1883	
+  1884	| Durable prior tail | Required next-start completion |
+  2144	`termination_started` within 500 ms of the broker's command.
+  2145	
+  2146	If the 250 ms acknowledgement deadline expires, the supervisor closes host
+  2147	stdin and starts the host-bypassing escalation ladder. Direct PGID kill and
+  2148	host kill must be initiated no later than 500 ms after the original command.
+  2149	The two-second child grace applies only after a responsive host confirms
+  2150	`SIGTERM`; an unresponsive or `SIGSTOP` host does not earn an additional
+  2151	grace period. Every governed process must be gone within five seconds.
+  2152	
+  2153	All deadlines use a monotonic clock and are reported as observed durations in
+exit status 0
