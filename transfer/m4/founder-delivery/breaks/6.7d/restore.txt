@@ -1,0 +1,2 @@
+git status --porcelain --untracked-files=all: (empty)
+packages/adapter-madv-surface/src/index.ts c3a4fcf9370dc3b6408d665d4b5006b311433c85e1adced552f6b1926e40082c, as at the head
