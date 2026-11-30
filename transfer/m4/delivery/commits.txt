@@ -1,0 +1,211 @@
+3dfb6681e998f52cb1c787b75a93afe468cd9ae8 97b8b4c67a4170c942dc1c3db96379783f718773
+daley40-lab <293512385+daley40-lab@users.noreply.github.com> | daley40-lab
+docs(verification): open the M4 build log with its task detail
+Record the binding base, qualification, baseline and task detail for
+R1 through R8 under DEC-20261129-01 B15 to B25.
+
+The sole file is docs/verification/phase-3b-m4-build-log.md.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m4-r1
+Execution-Surface: codex
+
+-- files:
+
+A	docs/verification/phase-3b-m4-build-log.md
+7ec47abee9d517d8ad8537650fbdf356561b850d 3dfb6681e998f52cb1c787b75a93afe468cd9ae8
+daley40-lab <293512385+daley40-lab@users.noreply.github.com> | daley40-lab
+feat(tui): confirm session controls from governance focus
+R1 implements DEC-20261129-01 B18 items 1 and 2 with the tests of
+B22 item 1. Choose, replace or cancel locally and read the client
+snapshot before dispatching a single command.
+
+Change App.tsx and panes/GovernancePane.tsx, and add
+live/session-control.ts under apps/madbridge/src/tui.
+Add test/phase3b/m4-view.tsx and test/phase3b/m4-controls.test.tsx.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m4-r1
+Execution-Surface: codex
+
+-- files:
+
+M	apps/madbridge/src/tui/App.tsx
+A	apps/madbridge/src/tui/live/session-control.ts
+M	apps/madbridge/src/tui/panes/GovernancePane.tsx
+A	test/phase3b/m4-controls.test.tsx
+A	test/phase3b/m4-view.tsx
+f6d848c76b2966ef68d8f1cdc447f8ce3b55a897 7ec47abee9d517d8ad8537650fbdf356561b850d
+daley40-lab <293512385+daley40-lab@users.noreply.github.com> | daley40-lab
+feat(tui): show the status of confirmed governance controls
+R2 implements DEC-20261129-01 B18 items 3 through 5 and B22 items 2
+and 3, under B23 and the second resume message. Show each verb as
+sent until its request returns. Display broker refusals and missing
+results. The snapshot supplies the phase and Event Log.
+
+apps/madbridge/src/tui/live/session-control.ts
+test/phase3b/m4-results.test.tsx
+test/phase3b/m4-results.tsx
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m4-r1
+Execution-Surface: codex
+
+-- files:
+
+M	apps/madbridge/src/tui/live/session-control.ts
+A	test/phase3b/m4-results.test.tsx
+A	test/phase3b/m4-results.tsx
+0f0b38b48d0d0b2515b4453b8f770fdedbd188e3 f6d848c76b2966ef68d8f1cdc447f8ce3b55a897
+daley40-lab <293512385+daley40-lab@users.noreply.github.com> | daley40-lab
+fix(broker): refuse approval resolution without a pending approval
+R3 implements DEC-20261129-01 B19 item 1. Keep the earlier legality
+decision. Refuse a missing pending ID without writing a ledger row.
+Check the live founder client under B22 item 4 and B20 control 3.
+
+packages/broker/src/in-process-client.ts
+test/phase3b/m4-approval.ts
+test/phase3b/m4-approval.test.ts
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m4-r1
+Execution-Surface: codex
+
+-- files:
+
+M	packages/broker/src/in-process-client.ts
+A	test/phase3b/m4-approval.test.ts
+A	test/phase3b/m4-approval.ts
+043aa9cce28b9f504a24f56ef11718d0e0dab6d0 0f0b38b48d0d0b2515b4453b8f770fdedbd188e3
+daley40-lab <293512385+daley40-lab@users.noreply.github.com> | daley40-lab
+test(runtime): exercise offline admission and failure controls
+R4 covers the composed runtime controls under DEC-20261129-01 B20
+items 1, 3 and 4 and B22 item 6, building on R3 for control 3.
+The PTY host drives private stand-in executables. Admission,
+interruptions, writer input, the deadline and export are observed
+through the composed runtime.
+
+test/phase3b/m4-admission.ts
+test/phase3b/m4-admission.test.ts
+test/phase3b/m4-barrier.ts
+test/phase3b/m4-barrier.test.ts
+test/phase3b/m4-deadline.test.ts
+test/phase3b/m4-export.ts
+test/phase3b/m4-export-child.ts
+test/phase3b/m4-export.test.ts
+test/phase3b/m4-identity.test.ts
+test/phase3b/m4-runtime.ts
+test/phase3b/m4-stand-in.ts
+test/phase3b/m4-writer.ts
+test/phase3b/m4-writer.test.tsx
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m4-r1
+Execution-Surface: codex
+
+-- files:
+
+A	test/phase3b/m4-admission.test.ts
+A	test/phase3b/m4-admission.ts
+A	test/phase3b/m4-barrier.test.ts
+A	test/phase3b/m4-barrier.ts
+A	test/phase3b/m4-deadline.test.ts
+A	test/phase3b/m4-export-child.ts
+A	test/phase3b/m4-export.test.ts
+A	test/phase3b/m4-export.ts
+A	test/phase3b/m4-identity.test.ts
+A	test/phase3b/m4-runtime.ts
+A	test/phase3b/m4-stand-in.ts
+A	test/phase3b/m4-writer.test.tsx
+A	test/phase3b/m4-writer.ts
+e332d5998ff9d9a0be5deca1ec2007dcbda4fcdc 043aa9cce28b9f504a24f56ef11718d0e0dab6d0
+daley40-lab <293512385+daley40-lab@users.noreply.github.com> | daley40-lab
+test(tui): exercise approval guards and local operator actions
+R5 covers DEC-20261129-01 B19 item 2 and B20 item 2 under B22
+items 5 and 6. Observe keyboard resolutions separately from broker
+requests. Exercise governance decisions, incidents, seats and the
+catalog with a test client and with the composed founder client.
+
+test/phase3b/m4-guard.tsx
+test/phase3b/m4-guard.test.tsx
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m4-r1
+Execution-Surface: codex
+
+-- files:
+
+A	test/phase3b/m4-guard.test.tsx
+A	test/phase3b/m4-guard.tsx
+3ab6aebd975bff7b725a7d8e1d49aa0f666915da e332d5998ff9d9a0be5deca1ec2007dcbda4fcdc
+daley40-lab <293512385+daley40-lab@users.noreply.github.com> | daley40-lab
+test(tui): cover the seven observations from the M3 review
+R6 exercises DEC-20261129-01 B21 item 1 under B22 item 7. Check
+keyboard isolation, CLI reachability, monitor ordering, line
+retention, disconnected editing, acknowledged command serialization
+and the ownership display after a stream ends. B4 carries findings
+3 and 9.
+
+test/phase3b/m4-finding-helpers.ts
+test/phase3b/m4-findings.test.tsx
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m4-r1
+Execution-Surface: codex
+
+-- files:
+
+A	test/phase3b/m4-finding-helpers.ts
+A	test/phase3b/m4-findings.test.tsx
+9af24481170c15f13467e7f4a1e9e488ed494777 3ab6aebd975bff7b725a7d8e1d49aa0f666915da
+daley40-lab <293512385+daley40-lab@users.noreply.github.com> | daley40-lab
+fix(tui): align the fixture execution ID with its streamed actor
+R7 implements DEC-20261129-01 B7 and B21 item 3. The second fixture
+execution keeps its madv-surface identity and uses the execution ID
+in its streamed ledger rows. B22 item 8 checks both streamed actors.
+
+apps/madbridge/src/tui/main.tsx
+test/phase3b/m4-fixture.test.ts
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m4-r1
+Execution-Surface: codex
+
+-- files:
+
+M	apps/madbridge/src/tui/main.tsx
+A	test/phase3b/m4-fixture.test.ts
+24288cf4e653c41c18c44f16cdb2f47cff6b0337 9af24481170c15f13467e7f4a1e9e488ed494777
+daley40-lab <293512385+daley40-lab@users.noreply.github.com> | daley40-lab
+docs(verification): record M4 offline evidence and limitations
+R8 records DEC-20261129-01 B24, including B18 through B21, the
+twelve B20 controls and plan section 2D items 2, 3 and 12. The
+second resume message carries close ordering to M6.
+
+scripts/phase3b/m4-evidence.tsx
+docs/verification/phase-3b-m4-evidence.md
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m4-r1
+Execution-Surface: codex
+
+-- files:
+
+A	docs/verification/phase-3b-m4-evidence.md
+A	scripts/phase3b/m4-evidence.tsx
+6ac5b5eb8633deb02230935b5190f2f7229b40d8 24288cf4e653c41c18c44f16cdb2f47cff6b0337
+daley40-lab <293512385+daley40-lab@users.noreply.github.com> | daley40-lab
+docs(verification): record M4
+Close the R1 through R8 build record under DEC-20261129-01 B11,
+B22, B24 and B25. Record the two halts, their rulings, the test
+and mutation receipts, the full suite and the remaining delivery.
+
+docs/verification/phase-3b-m4-build-log.md
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m4-r1
+Execution-Surface: codex
+
+-- files:
+
+M	docs/verification/phase-3b-m4-build-log.md
