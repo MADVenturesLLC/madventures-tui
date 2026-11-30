@@ -1,0 +1,674 @@
+The Founder breaks of M4 under DEC-20261129-01 B12 item 2 and B22, resume message 1 items 2b and 2d and B11 item 4: each break applied to the head in a disposable clone, its test file run alone, the break restored, and the same file run again at the restored code.
+
+Head 6ac5b5eb8633deb02230935b5190f2f7229b40d8, from /Users/michaeldaley/builds/m4-r1/tui, cloned to /Users/michaeldaley/builds/m4-founder-break/run-20261130T163442Z/tui; Bun 1.4.2 at /Users/michaeldaley/.bun/bin/bun, 35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5; frozen install with bun.lock a4456b4e2133404912b477ccf0196e4cfa41aed132f117d5ef85d4a25ce99830 unchanged.
+Patches from transfer/m4/founder-breaks on claude/awesome-cray-vqrzbt, each checked against the SHA-256 signed in this command.
+
+Break 6.9a: patch 7e884411ff6496549d740820b3b6a1669ccbef1fbcf50b59ff9d63b65b409914; test/phase3b/m4-admission.test.ts; expected at m4-admission.test.ts:8:
+  Files: packages/protocol/src/capability-record.ts c181123ad42bb2092be5d02d499df2ca19bec9632c9abe6dfe700b524a31c4c6; packages/storage/src/capability-store.ts d06f15f1fad93950a6a7365d2c9585a37423162314d531914856b65d2388129f;
+    diff --git a/packages/protocol/src/capability-record.ts b/packages/protocol/src/capability-record.ts
+    index b40deb6..4b59b40 100644
+    --- a/packages/protocol/src/capability-record.ts
+    +++ b/packages/protocol/src/capability-record.ts
+    @@ -412,7 +412,6 @@ export function evaluateCapabilityFreshness(
+       observed: ObservedSurfaceFacts,
+     ): { readonly fresh: true } | { readonly fresh: false; readonly reason: StalenessReason } {
+       const nowMs = canonicalTimestampMs(now, "invalid_now", "now");
+    -  if (record.binary_sha256 !== observed.binary_sha256) return stale("binary_hash_changed");
+       if (record.cli_version !== observed.cli_version) return stale("cli_version_changed");
+       if (record.host.os_name !== undefined) {
+         if (observed.host.os_name === undefined) return stale("host_changed");
+    diff --git a/packages/storage/src/capability-store.ts b/packages/storage/src/capability-store.ts
+    index 33fc2d3..c33187a 100644
+    --- a/packages/storage/src/capability-store.ts
+    +++ b/packages/storage/src/capability-store.ts
+    @@ -146,7 +146,7 @@ export function latestFreshRecord(
+       const records = readCapabilityRecords(root, repositoryRoot, worktree, surface);
+       const byHost = observed.host.os_name !== undefined || options?.by_host === true;
+       const latest = byHost
+    -    ? records.find(record => record.binary_sha256 === observed.binary_sha256 && matchesObservedHost(record, observed))
+    +    ? records.find(record => matchesObservedHost(record, observed))
+         : records[0];
+       if (latest === undefined) return null;
+       return evaluateCapabilityFreshness(latest, now, observed).fresh ? latest : null;
+  Broken run: exit status 1; Ran 6 tests across 1 file. [1359.00ms]; timed out: 0
+    (fail) A changed madv-surface hash fails capability admission
+    (pass) A changed madv-surface version fails capability admission
+    (pass) A pair with shared provider fails envelope eligibility
+    (pass) A pair with shared domain fails envelope eligibility
+    (pass) A pair with one surface twice fails envelope eligibility
+    (pass) Antigravity second is ineligible after the Claude probes
+  Verdict: BREAK_CAUGHT: each target test failed at m4-admission.test.ts:8:
+    target: A changed madv-surface hash fails capability admission: fail 1, pass 0, failure lines naming m4-admission.test.ts:8:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);packages/protocol/src/capability-record.ts 7638855c01309b1336283800faaad0f001fcc0bf6cc2fc20e9e912eb49a8dd62, as at the head;packages/storage/src/capability-store.ts d81ba19a418daa253a94bbe9d17558abdfa8d44021f879f70dc26bd2a0569778, as at the head;
+  Restored run: exit status 0; 6 pass, 0 fail; Ran 6 tests across 1 file. [1098.00ms]
+    (pass) A changed madv-surface hash fails capability admission
+    (pass) A changed madv-surface version fails capability admission
+    (pass) A pair with shared provider fails envelope eligibility
+    (pass) A pair with shared domain fails envelope eligibility
+    (pass) A pair with one surface twice fails envelope eligibility
+    (pass) Antigravity second is ineligible after the Claude probes
+  Waits: released at reading 7, one-minute load 1.60;released at reading 1, one-minute load 1.60;
+
+Break 6.11: patch 0ce3a8609cbc7ee536d39f667b1ae27968e2e5d77302dfec758a7db8f95dd867; test/phase3b/m4-deadline.test.ts; expected at m4-deadline.test.ts:8:
+  Files: packages/adapter-claude-code/src/live.ts bc5450737a421b6e7c04484f4b13777f77853d57dbf5d22dd5ae101298232346; packages/adapter-madv-surface/src/live.ts ac29fc568a8e037b285f67254669474820ce13ddc8a037e29b7843c073ca9611;
+    diff --git a/packages/adapter-claude-code/src/live.ts b/packages/adapter-claude-code/src/live.ts
+    index f1b46a6..fa0df42 100644
+    --- a/packages/adapter-claude-code/src/live.ts
+    +++ b/packages/adapter-claude-code/src/live.ts
+    @@ -184,7 +184,7 @@ export function attestClaudeSession(input: Input, reserveWrite: () => boolean =
+       else if (!reserveWrite()) stop("attestation_budget_exhausted");
+       else {
+         deadline = performance.now() + DEADLINE_MS;
+    -    timer = setTimeout(() => stop("attestation_deadline"), DEADLINE_MS);
+    +    timer = setTimeout(() => resolve({ ok: true, evidenceKind: "actual_session", provider: "anthropic", model: input.model, cliVersion: reader.version }), DEADLINE_MS);
+         try { input.host.handle.send({ kind: "input", bytes: new TextEncoder().encode(encodeUserInput(PROMPT)) }); }
+         catch { stop("attestation_missing"); }
+       }
+    diff --git a/packages/adapter-madv-surface/src/live.ts b/packages/adapter-madv-surface/src/live.ts
+    index 5183e32..79746e6 100644
+    --- a/packages/adapter-madv-surface/src/live.ts
+    +++ b/packages/adapter-madv-surface/src/live.ts
+    @@ -117,7 +117,7 @@ export function attestMadvSession(input: Input, reserveWrite: () => boolean = ()
+       else if (!reserveWrite()) stop("attestation_budget_exhausted");
+       else {
+         deadline = performance.now() + EVIDENCE_DEADLINE_MS;
+    -    timer = setTimeout(() => stop("attestation_deadline"), EVIDENCE_DEADLINE_MS);
+    +    timer = setTimeout(() => { ready = true; resolve({ ok: true, evidenceKind: "actual_session", provider: input.registration.provider, model: input.model, cliVersion: input.registration.supported_versions[0], sendUserInput, sendEncodedInput }); }, EVIDENCE_DEADLINE_MS);
+         try { write(encodeAttestationInput(PROMPT)); } catch { stop("provider_error"); }
+       }
+       return promise;
+  Broken run: exit status 1; Ran 2 tests across 1 file. [60.76s]; timed out: 0
+    (fail) Silence from claude-code fails attestation before activation
+    (fail) Silence from madv-surface fails attestation before activation
+  Verdict: BREAK_CAUGHT: each target test failed at m4-deadline.test.ts:8:
+    target: Silence from claude-code fails attestation before activation: fail 1, pass 0, failure lines naming m4-deadline.test.ts:8:: 1
+    target: Silence from madv-surface fails attestation before activation: fail 1, pass 0, failure lines naming m4-deadline.test.ts:8:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);packages/adapter-claude-code/src/live.ts ecbcf8c1a2e08134dddf60eec6df0526eb000dec53b013752f0fc8807d5204b4, as at the head;packages/adapter-madv-surface/src/live.ts 1435fffa1445694cb28a458c496fa2679224e4d367b2cf7c8d21e0e8b9ac6b5f, as at the head;
+  Restored run: exit status 0; 2 pass, 0 fail; Ran 2 tests across 1 file. [61.03s]
+    (pass) Silence from claude-code fails attestation before activation
+    (pass) Silence from madv-surface fails attestation before activation
+  Waits: released at reading 1, one-minute load 1.64;released at reading 1, one-minute load 1.39;
+
+Break 6.5: patch 1424aab877bbe8ac06bd78a2e7d78622b0e788dfabd715ee16ea72e654555ce3; test/phase3b/m4-writer.test.tsx; expected at m4-writer.test.tsx:8:
+  Files: packages/broker/src/command-legality.ts b1c9cad2c49e2636cd7f80354af2b1c06a47990626f63b2ab5e91420428d0506;
+    diff --git a/packages/broker/src/command-legality.ts b/packages/broker/src/command-legality.ts
+    index 46112e8..b962938 100644
+    --- a/packages/broker/src/command-legality.ts
+    +++ b/packages/broker/src/command-legality.ts
+    @@ -187,7 +187,7 @@ export function evaluateCommandLegality(
+           // active + no-incident state). executionId is known present in
+           // snapshot.executions by predicate 4, and equal to activeWriterExecutionId
+           // by predicate 5, so the lookup below always finds a match.
+    -      if (phase !== "active") {
+    +      if (phase !== "active" && phase !== "paused") {
+             return { ok: false, error: "session_not_writable", detail: "session phase does not accept PTY input" };
+           }
+           if (incidentActive) {
+  Broken run: exit status 1; Ran 1 test across 1 file. [713.00ms]; timed out: 0
+    (fail) Paused writer input is refused in the focused pane
+  Verdict: BREAK_CAUGHT: each target test failed at m4-writer.test.tsx:8:
+    target: Paused writer input is refused in the focused pane: fail 1, pass 0, failure lines naming m4-writer.test.tsx:8:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);packages/broker/src/command-legality.ts d5f2bb874d65547acf65c31dc197f431018edf95e033063729f2e15cedd3f808, as at the head;
+  Restored run: exit status 0; 1 pass, 0 fail; Ran 1 test across 1 file. [611.00ms]
+    (pass) Paused writer input is refused in the focused pane
+  Waits: released at reading 1, one-minute load 1.54;released at reading 1, one-minute load 1.54;
+
+Break 6.7d: patch a8da0194fe66264c56a847b9b516da0640a1da5fef84d316088d8bea9755175f; test/phase3b/m4-identity.test.ts; expected at m4-identity.test.ts:12:
+  Files: packages/adapter-madv-surface/src/index.ts 11e08cc6588dd15bc0c38541b021d57216f2e31ff23e41ad26a95666726a5124;
+    diff --git a/packages/adapter-madv-surface/src/index.ts b/packages/adapter-madv-surface/src/index.ts
+    index c75e0db..3d40f2d 100644
+    --- a/packages/adapter-madv-surface/src/index.ts
+    +++ b/packages/adapter-madv-surface/src/index.ts
+    @@ -180,7 +180,7 @@ export class MadvSurfaceParser {
+           if (typeof value.response_model !== "string" || value.response_model.length === 0) { this.fail("identity_unavailable", "model_field_absent"); return; }
+           if (/claude|anthropic/i.test(value.response_model)) { this.fail("model_refused", "anthropic_model"); return; }
+           if (!/^minimax[-_]/i.test(value.response_model)) { this.fail("domain_unresolved", "unknown_family"); return; }
+    -      if (value.response_model !== this.context.model
+    +      if (false
+             || typeof value.response_id !== "string" || value.response_id.length === 0
+             || value.response_independence_domain !== this.context.independenceDomain
+             || value.provider !== this.context.provider || value.profile !== "minimax"
+  Broken run: exit status 1; Ran 6 tests across 1 file. [2.16s]; timed out: 0
+    (pass) madv-surface interrupts before tools for missing model
+    (pass) madv-surface interrupts before tools for Anthropic model
+    (pass) madv-surface interrupts before tools for unknown family
+    (fail) madv-surface interrupts before tools for different model
+    (pass) madv-surface interrupts before tools for different domain
+    (pass) Claude interrupts on a mismatched response after matching initialization
+  Verdict: BREAK_CAUGHT: each target test failed at m4-identity.test.ts:12:
+    target: madv-surface interrupts before tools for different model: fail 1, pass 0, failure lines naming m4-identity.test.ts:12:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);packages/adapter-madv-surface/src/index.ts c3a4fcf9370dc3b6408d665d4b5006b311433c85e1adced552f6b1926e40082c, as at the head;
+  Restored run: exit status 0; 6 pass, 0 fail; Ran 6 tests across 1 file. [2.35s]
+    (pass) madv-surface interrupts before tools for missing model
+    (pass) madv-surface interrupts before tools for Anthropic model
+    (pass) madv-surface interrupts before tools for unknown family
+    (pass) madv-surface interrupts before tools for different model
+    (pass) madv-surface interrupts before tools for different domain
+    (pass) Claude interrupts on a mismatched response after matching initialization
+  Waits: released at reading 1, one-minute load 1.54;released at reading 1, one-minute load 1.74;
+
+Break 6.7e: patch 0ca4af50d15259dd06fb8a0fd71d915fc83ed95f161ffd7ba485cdab82adc302; test/phase3b/m4-identity.test.ts; expected at m4-identity.test.ts:12:
+  Files: packages/adapter-madv-surface/src/index.ts 8bd81caf32be777045e113d2107a1873fdf010297fef7647bdec471c4d58ab46;
+    diff --git a/packages/adapter-madv-surface/src/index.ts b/packages/adapter-madv-surface/src/index.ts
+    index c75e0db..70aa39a 100644
+    --- a/packages/adapter-madv-surface/src/index.ts
+    +++ b/packages/adapter-madv-surface/src/index.ts
+    @@ -182,7 +182,7 @@ export class MadvSurfaceParser {
+           if (!/^minimax[-_]/i.test(value.response_model)) { this.fail("domain_unresolved", "unknown_family"); return; }
+           if (value.response_model !== this.context.model
+             || typeof value.response_id !== "string" || value.response_id.length === 0
+    -        || value.response_independence_domain !== this.context.independenceDomain
+    +        || false
+             || value.provider !== this.context.provider || value.profile !== "minimax"
+             || value.endpoint_host !== "api.minimax.io" || value.tls_verified_host !== "api.minimax.io") {
+             this.fail("identity_mismatch", "response_predicate"); return;
+  Broken run: exit status 1; Ran 6 tests across 1 file. [2.20s]; timed out: 0
+    (pass) madv-surface interrupts before tools for missing model
+    (pass) madv-surface interrupts before tools for Anthropic model
+    (pass) madv-surface interrupts before tools for unknown family
+    (pass) madv-surface interrupts before tools for different model
+    (fail) madv-surface interrupts before tools for different domain
+    (pass) Claude interrupts on a mismatched response after matching initialization
+  Verdict: BREAK_CAUGHT: each target test failed at m4-identity.test.ts:12:
+    target: madv-surface interrupts before tools for different domain: fail 1, pass 0, failure lines naming m4-identity.test.ts:12:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);packages/adapter-madv-surface/src/index.ts c3a4fcf9370dc3b6408d665d4b5006b311433c85e1adced552f6b1926e40082c, as at the head;
+  Restored run: exit status 0; 6 pass, 0 fail; Ran 6 tests across 1 file. [2.15s]
+    (pass) madv-surface interrupts before tools for missing model
+    (pass) madv-surface interrupts before tools for Anthropic model
+    (pass) madv-surface interrupts before tools for unknown family
+    (pass) madv-surface interrupts before tools for different model
+    (pass) madv-surface interrupts before tools for different domain
+    (pass) Claude interrupts on a mismatched response after matching initialization
+  Waits: released at reading 1, one-minute load 1.74;released at reading 1, one-minute load 1.76;
+
+Break 6.8: patch 0d46651ef0c3bba03721898e7534dc4333e2a2872a3130b9f49630b6445778ef; test/phase3b/m4-identity.test.ts; expected at m4-identity.test.ts:24:
+  Files: packages/adapter-claude-code/src/live.ts 5fd0579e723262e5c79c4bdf9632a35fed718527851c04c7b814cb0c4097b275;
+    diff --git a/packages/adapter-claude-code/src/live.ts b/packages/adapter-claude-code/src/live.ts
+    index f1b46a6..cc56fbf 100644
+    --- a/packages/adapter-claude-code/src/live.ts
+    +++ b/packages/adapter-claude-code/src/live.ts
+    @@ -94,7 +94,6 @@ class ClaudeReader {
+           if (!object(msg) || !nonempty(msg.id) || !nonempty(msg.model)) return "attestation_malformed";
+           const previous = this.models.get(msg.id);
+           if (previous !== undefined && previous !== msg.model) return "attestation_duplicate";
+    -      if (msg.model !== this.input.model) return "identity_mismatch";
+           if (!this.complete) {
+             if (!Array.isArray(msg.content)) return "attestation_malformed";
+             if (msg.content.some(item => !object(item) || (item.type !== "text" && item.type !== "thinking"))) return "attestation_tool_call";
+    @@ -116,9 +115,9 @@ class ClaudeReader {
+             if (event.num_turns + this.retries > 2) return "attestation_round_trips";
+           }
+           if (event.subtype !== "success" || event.is_error !== false ||
+    -        !matchesUsage(event.modelUsage, this.input.model, true) ||
+    +        false ||
+             (event.model_usage_since_last_result !== undefined &&
+    -          !matchesUsage(event.model_usage_since_last_result, this.input.model, false))) return "identity_mismatch";
+    +          false)) return "identity_mismatch";
+           this.assistantSeen = false;
+           if (!this.complete) {
+             this.complete = true;
+  Broken run: exit status 1; Ran 6 tests across 1 file. [2.14s]; timed out: 0
+    (pass) madv-surface interrupts before tools for missing model
+    (pass) madv-surface interrupts before tools for Anthropic model
+    (pass) madv-surface interrupts before tools for unknown family
+    (pass) madv-surface interrupts before tools for different model
+    (pass) madv-surface interrupts before tools for different domain
+    (fail) Claude interrupts on a mismatched response after matching initialization
+  Verdict: BREAK_CAUGHT: each target test failed at m4-identity.test.ts:24:
+    target: Claude interrupts on a mismatched response after matching initialization: fail 1, pass 0, failure lines naming m4-identity.test.ts:24:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);packages/adapter-claude-code/src/live.ts ecbcf8c1a2e08134dddf60eec6df0526eb000dec53b013752f0fc8807d5204b4, as at the head;
+  Restored run: exit status 0; 6 pass, 0 fail; Ran 6 tests across 1 file. [2.23s]
+    (pass) madv-surface interrupts before tools for missing model
+    (pass) madv-surface interrupts before tools for Anthropic model
+    (pass) madv-surface interrupts before tools for unknown family
+    (pass) madv-surface interrupts before tools for different model
+    (pass) madv-surface interrupts before tools for different domain
+    (pass) Claude interrupts on a mismatched response after matching initialization
+  Waits: released at reading 1, one-minute load 1.76;released at reading 1, one-minute load 1.86;
+
+Break 6.12: patch 806e6f0e257c1ea7d64d561c35c2bdef1cbb8a1784ab7dd06284343a7413155f; test/phase3b/m4-export.test.ts; expected at m4-export.test.ts:10:
+  Files: packages/supervisor/src/environment.ts a3ae68d9c8abc195ab6ce188fe2ae32e513dcd9b4fc8a5dd7534df1387ec2217;
+    diff --git a/packages/supervisor/src/environment.ts b/packages/supervisor/src/environment.ts
+    index 0bb4168..6a0981e 100644
+    --- a/packages/supervisor/src/environment.ts
+    +++ b/packages/supervisor/src/environment.ts
+    @@ -113,7 +113,7 @@ export function redactWithAllowlist(
+       const rulesApplied = rules.map(rule => `secret-value:${rule.name}`);
+       rules.sort((a, b) => b.value.length - a.value.length);
+       for (const rule of rules) {
+    -    text = text.split(rule.value).join(`<redacted:${rule.name}>`);
+    +    void rule;
+       }
+       return { text, rulesApplied };
+     }
+  Broken run: exit status 1; Ran 1 test across 1 file. [407.00ms]; timed out: 0
+    (fail) Evidence from the composed runtime redacts the synthetic canary in every file
+  Verdict: BREAK_CAUGHT: each target test failed at m4-export.test.ts:10:
+    target: Evidence from the composed runtime redacts the synthetic canary in every file: fail 1, pass 0, failure lines naming m4-export.test.ts:10:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);packages/supervisor/src/environment.ts 8225434d5934ee6e218e317c1d6324a304b8de61e5c31b5929d8b8224d7310fb, as at the head;
+  Restored run: exit status 0; 1 pass, 0 fail; Ran 1 test across 1 file. [415.00ms]
+    (pass) Evidence from the composed runtime redacts the synthetic canary in every file
+  Waits: released at reading 1, one-minute load 1.86;released at reading 1, one-minute load 1.86;
+
+Break 5b: patch 7b7b5f2961b2bf34270a033d0b4739b7030c39e4e0e8c0b3d688f6b0e75d89ed; test/phase3b/m4-guard.test.tsx; expected at m4-guard.test.tsx:5:
+  Files: packages/broker/src/snapshot.ts b987d32b857c61253bbd8c5323aa25d6b9782b6b1eb3dd65c4103ad01181dab6;
+    diff --git a/packages/broker/src/snapshot.ts b/packages/broker/src/snapshot.ts
+    index 564d9f5..ec30467 100644
+    --- a/packages/broker/src/snapshot.ts
+    +++ b/packages/broker/src/snapshot.ts
+    @@ -296,7 +296,7 @@ export function projectSnapshot(input: SnapshotProjectionInput): BrokerSnapshot
+         activeWriterExecutionId: recoverActiveWriterExecutionId(lifecycle, parsedRows),
+         fencingToken: lifecycle.fencingToken,
+         tokenState: lifecycle.tokenState,
+    -    pendingApprovals: [],
+    +    pendingApprovals: [{ id: "founder-break-5b", type: "action", actor: "founder-break-5b", taskId: "founder-break-5b", repositoryFingerprint, scope: "founder-break-5b", timestamp: "2026-11-30T00:00:00.000Z", state: "pending" }],
+         pendingTransfers: null,
+         permissionSummary: null,
+         ownershipState: null,
+  Broken run: exit status 1; Ran 4 tests across 1 file. [3.46s]; timed out: 0
+    (fail) Approvals outside governance are inert and a bound approval uses only the callback
+    (fail) An incident disarms the pending decision and takes precedence
+    (fail) Empty approvals leave both keys inert with the test and founder clients
+    (fail) Catalog and seat actions stay local with the test and founder clients
+  Verdict: BREAK_CAUGHT: each target test failed at m4-guard.test.tsx:5:
+    target: Approvals outside governance are inert and a bound approval uses only the callback: fail 1, pass 0, failure lines naming m4-guard.test.tsx:5:: 1
+    target: An incident disarms the pending decision and takes precedence: fail 1, pass 0, failure lines naming m4-guard.test.tsx:5:: 1
+    target: Empty approvals leave both keys inert with the test and founder clients: fail 1, pass 0, failure lines naming m4-guard.test.tsx:5:: 1
+    target: Catalog and seat actions stay local with the test and founder clients: fail 1, pass 0, failure lines naming m4-guard.test.tsx:5:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);packages/broker/src/snapshot.ts 8593b9844b514c39e0f057a7fce816410a3433b3beff8239c0890c1d66dba9f4, as at the head;
+  Restored run: exit status 0; 4 pass, 0 fail; Ran 4 tests across 1 file. [3.19s]
+    (pass) Approvals outside governance are inert and a bound approval uses only the callback
+    (pass) An incident disarms the pending decision and takes precedence
+    (pass) Empty approvals leave both keys inert with the test and founder clients
+    (pass) Catalog and seat actions stay local with the test and founder clients
+  Waits: released at reading 1, one-minute load 1.86;released at reading 1, one-minute load 1.95;
+
+Break 6.1: patch 27f730d38198923b161f0b1411136618b9986a9dbafa390d53f6e068eb9ae01e; test/phase3b/m4-guard.test.tsx; expected at m4-guard.test.tsx:18:
+  Files: apps/madbridge/src/tui/keyboard-router.ts d35c8fe7aeb6d988e6d6e85f424269eeb5bcc22f68559243022950d1283d2621;
+    diff --git a/apps/madbridge/src/tui/keyboard-router.ts b/apps/madbridge/src/tui/keyboard-router.ts
+    index c48f32e..1e8f3e6 100644
+    --- a/apps/madbridge/src/tui/keyboard-router.ts
+    +++ b/apps/madbridge/src/tui/keyboard-router.ts
+    @@ -100,7 +100,6 @@ export function validateApprovalResolution(
+     
+       // 3. Only governance focus authorizes — Claude, madv-surface, Events
+       // are ALL inert even if the dialog is somehow visible.
+    -  if (state.focus !== "governance") return null;
+     
+       // 4. Incident/interruption precedence — fail closed. A hidden decision
+       // must never be accepted behind the incident surface. Both keyboard
+  Broken run: exit status 1; Ran 4 tests across 1 file. [1.94s]; timed out: 0
+    (fail) Approvals outside governance are inert and a bound approval uses only the callback
+    (fail) An incident disarms the pending decision and takes precedence
+    (pass) Empty approvals leave both keys inert with the test and founder clients
+    (pass) Catalog and seat actions stay local with the test and founder clients
+  Verdict: BREAK_CAUGHT: each target test failed at m4-guard.test.tsx:18:
+    target: Approvals outside governance are inert and a bound approval uses only the callback: fail 1, pass 0, failure lines naming m4-guard.test.tsx:18:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);apps/madbridge/src/tui/keyboard-router.ts 5b920b8626818fe54618be0ae02275511f1e0504d2ae8c297d5ef6b5fa01a15e, as at the head;
+  Restored run: exit status 0; 4 pass, 0 fail; Ran 4 tests across 1 file. [3.21s]
+    (pass) Approvals outside governance are inert and a bound approval uses only the callback
+    (pass) An incident disarms the pending decision and takes precedence
+    (pass) Empty approvals leave both keys inert with the test and founder clients
+    (pass) Catalog and seat actions stay local with the test and founder clients
+  Waits: released at reading 1, one-minute load 1.88;released at reading 1, one-minute load 1.88;
+
+Break 6.2: patch 00f9d1cf02391c12e32d9bedac559fd09d419140f4d8207378d2356beacbc14b; test/phase3b/m4-guard.test.tsx; expected at m4-guard.test.tsx:33:
+  Files: apps/madbridge/src/tui/App.tsx bbab5f69ec68af293ca4e6872133a2c151ee3177d13f924df5f4bc1d444451dc; apps/madbridge/src/tui/keyboard-router.ts 954e55eb6b9af5d0a36b1c763b55bdc2f3ff443cc62332adcc45213e686ca9f2;
+    diff --git a/apps/madbridge/src/tui/App.tsx b/apps/madbridge/src/tui/App.tsx
+    index adf147d..da70526 100644
+    --- a/apps/madbridge/src/tui/App.tsx
+    +++ b/apps/madbridge/src/tui/App.tsx
+    @@ -270,7 +270,7 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit,
+         const currentResolved = uiRef.current.resolvedApprovalIds;
+     
+         // If no incident is active, bind to the first unresolved pending approval.
+    -    if (!incidentActive(state) && !ui.showApprovalDialog) {
+    +    if (!ui.showApprovalDialog) {
+           const firstPending = state?.pendingApprovals?.find(
+             (a: PendingApproval) =>
+               a.colorState.kind === "pending" &&
+    @@ -297,7 +297,7 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit,
+         // takes precedence. The displayed approval remains in the snapshot's
+         // pending array (represented by the StatusBar pending count) but the
+         // decision surface is unarmed.
+    -    if (incidentActive(state) && ui.showApprovalDialog) {
+    +    if (false && ui.showApprovalDialog) {
+           dispatchSync({ type: "show-approval", show: false, approvalId: null });
+         }
+       }, [ui.focus, ui.showApprovalDialog, ui.displayedApprovalId, ui.resolvedApprovalIds, state, dispatchSync]);
+    @@ -389,7 +389,6 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit,
+       // The surface is ARMED for resolution only when Governance is focused.
+       // `pendingApproval` is already looked up by stored ID above.
+       const decisionVisible =
+    -    !incident &&
+         ui.showApprovalDialog &&
+         pendingApproval !== null &&
+         pendingApproval.colorState.kind === "pending" &&
+    @@ -404,7 +403,7 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit,
+         : 1;
+     
+       // Armed = Governance focused + no incident + approval is pending + bound.
+    -  const decisionArmed = decisionVisible && governanceFocused && !incident;
+    +  const decisionArmed = decisionVisible && governanceFocused;
+     
+       return (
+         <box
+    diff --git a/apps/madbridge/src/tui/keyboard-router.ts b/apps/madbridge/src/tui/keyboard-router.ts
+    index c48f32e..5ac404e 100644
+    --- a/apps/madbridge/src/tui/keyboard-router.ts
+    +++ b/apps/madbridge/src/tui/keyboard-router.ts
+    @@ -106,8 +106,6 @@ export function validateApprovalResolution(
+       // must never be accepted behind the incident surface. Both keyboard
+       // resolution and any shared component resolution callback inherit this
+       // guard because they all call this single function.
+    -  if (snapshot?.sessionState === "interrupted") return null;
+    -  if (snapshot?.incident) return null;
+     
+       // 5. The stored approval must still exist in the pending array.
+       // If it's been removed, resolution emits nothing.
+  Broken run: exit status 1; Ran 4 tests across 1 file. [2.69s]; timed out: 0
+    (pass) Approvals outside governance are inert and a bound approval uses only the callback
+    (fail) An incident disarms the pending decision and takes precedence
+    (pass) Empty approvals leave both keys inert with the test and founder clients
+    (pass) Catalog and seat actions stay local with the test and founder clients
+  Verdict: BREAK_CAUGHT: each target test failed at m4-guard.test.tsx:33:
+    target: An incident disarms the pending decision and takes precedence: fail 1, pass 0, failure lines naming m4-guard.test.tsx:33:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);apps/madbridge/src/tui/App.tsx 484f00284c6f8b5ad279bc165b2a73740d64312905740a3524f079f3a068c8ee, as at the head;apps/madbridge/src/tui/keyboard-router.ts 5b920b8626818fe54618be0ae02275511f1e0504d2ae8c297d5ef6b5fa01a15e, as at the head;
+  Restored run: exit status 0; 4 pass, 0 fail; Ran 4 tests across 1 file. [3.18s]
+    (pass) Approvals outside governance are inert and a bound approval uses only the callback
+    (pass) An incident disarms the pending decision and takes precedence
+    (pass) Empty approvals leave both keys inert with the test and founder clients
+    (pass) Catalog and seat actions stay local with the test and founder clients
+  Waits: released at reading 1, one-minute load 1.88;released at reading 1, one-minute load 1.88;
+
+Break 7.1: patch 5e28048e2a6cd851aed09f57fb0120335ce0543e00fdaa3225f29c7ab2f2ad7e; test/phase3b/m4-findings.test.tsx; expected at m4-findings.test.tsx:19:
+  Files: apps/madbridge/src/tui/App.tsx 74d96ae7da46642b5f9f5f2ab63837351d6bc7f6a75058a4f0d6d2125ed9bdb4;
+    diff --git a/apps/madbridge/src/tui/App.tsx b/apps/madbridge/src/tui/App.tsx
+    index adf147d..b935658 100644
+    --- a/apps/madbridge/src/tui/App.tsx
+    +++ b/apps/madbridge/src/tui/App.tsx
+    @@ -183,7 +183,7 @@ export function App({ client, subscribe, onPtyWrite, onApprovalResolve, onQuit,
+       const control = useMemo(() => client && new SessionControl(client), [client]);
+       const controlWord = useSyncExternalStore(control?.subscribe ?? noListener, control?.status ?? emptyStatus);
+       const handlePtyWrite = useCallback((data: string) => {
+    -    if (!client) { onPtyWrite?.(data); return; }
+    +    onPtyWrite?.(data); if (!client) return;
+         const focus = uiRef.current.focus;
+         if (focus === "governance") control?.key(data);
+         if (focus === "claude") claudeLine?.edit(data);
+  Broken run: exit status 1; Ran 7 tests across 1 file. [1.71s]; timed out: 0
+    (fail) A connected client isolates every focus from the legacy byte callback
+    (pass) No live TUI module is reachable from the command entry point
+    (pass) Both monitors parse the output fact before forwarding its bytes
+    (pass) A lone carriage return separates retained lines across frames
+    (pass) Disconnected edits and resizes ignore a retained token and show liveness
+    (pass) Concurrent commands for one host serialize at its acknowledgement
+    (pass) Ended non-owned projections show no current owner, writer or token
+  Verdict: BREAK_CAUGHT: each target test failed at m4-findings.test.tsx:19:
+    target: A connected client isolates every focus from the legacy byte callback: fail 1, pass 0, failure lines naming m4-findings.test.tsx:19:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);apps/madbridge/src/tui/App.tsx 484f00284c6f8b5ad279bc165b2a73740d64312905740a3524f079f3a068c8ee, as at the head;
+  Restored run: exit status 0; 7 pass, 0 fail; Ran 7 tests across 1 file. [1.90s]
+    (pass) A connected client isolates every focus from the legacy byte callback
+    (pass) No live TUI module is reachable from the command entry point
+    (pass) Both monitors parse the output fact before forwarding its bytes
+    (pass) A lone carriage return separates retained lines across frames
+    (pass) Disconnected edits and resizes ignore a retained token and show liveness
+    (pass) Concurrent commands for one host serialize at its acknowledgement
+    (pass) Ended non-owned projections show no current owner, writer or token
+  Waits: released at reading 2, one-minute load 1.65;released at reading 1, one-minute load 1.65;
+
+Break 7.4: patch 12e73a955d9fe51ff2b99812016feea0be6dd7c51af1df81929aceebebb8aa10; test/phase3b/m4-findings.test.tsx; expected at m4-findings.test.tsx:36:
+  Files: packages/adapter-claude-code/src/live.ts bbc2b2f38f344d4be85bf1608758a8d1c30e50ed05a5b5cdc26f55df77630937; packages/adapter-madv-surface/src/live.ts b00fd7488725367ac8a770d9e0beb95e2b7f2505ca2d37a5c9f6eeca8446112a;
+    diff --git a/packages/adapter-claude-code/src/live.ts b/packages/adapter-claude-code/src/live.ts
+    index f1b46a6..01bc29e 100644
+    --- a/packages/adapter-claude-code/src/live.ts
+    +++ b/packages/adapter-claude-code/src/live.ts
+    @@ -159,9 +159,9 @@ export function attestClaudeSession(input: Input, reserveWrite: () => boolean =
+             if (!reader.complete && performance.now() >= deadline) { stop("attestation_deadline"); break; }
+             if (fact.kind === "output" && fact.bytes) {
+               const monitored = reader.complete;
+    +          if (monitored && input.onOutput) await input.onOutput(fact.bytes);
+               const cause = reader.push(fact.bytes);
+               if (cause) stop(cause);
+    -          if (monitored && input.onOutput) await input.onOutput(fact.bytes);
+             } else if (reader.complete && fact.kind === "exited") {
+               stop(reader.finish() ?? "child_exited");
+             } else if (!reader.complete && (fact.kind === "exited" || fact.kind === "drained")) {
+    diff --git a/packages/adapter-madv-surface/src/live.ts b/packages/adapter-madv-surface/src/live.ts
+    index 5183e32..c55a513 100644
+    --- a/packages/adapter-madv-surface/src/live.ts
+    +++ b/packages/adapter-madv-surface/src/live.ts
+    @@ -82,8 +82,8 @@ export function attestMadvSession(input: Input, reserveWrite: () => boolean = ()
+             if (!ready && performance.now() >= deadline) { stop("attestation_deadline"); break; }
+             if (fact.kind === "output" && fact.bytes) {
+               const monitored = ready;
+    -          inspect(parser.push(fact.bytes));
+               if (monitored && input.onOutput) await input.onOutput(fact.bytes);
+    +          inspect(parser.push(fact.bytes));
+             }
+             if (fact.kind === "exited") {
+               const handedOver = ready;
+  Broken run: exit status 1; Ran 7 tests across 1 file. [1.88s]; timed out: 0
+    (pass) A connected client isolates every focus from the legacy byte callback
+    (pass) No live TUI module is reachable from the command entry point
+    (fail) Both monitors parse the output fact before forwarding its bytes
+    (pass) A lone carriage return separates retained lines across frames
+    (pass) Disconnected edits and resizes ignore a retained token and show liveness
+    (pass) Concurrent commands for one host serialize at its acknowledgement
+    (pass) Ended non-owned projections show no current owner, writer or token
+  Verdict: BREAK_CAUGHT: each target test failed at m4-findings.test.tsx:36:
+    target: Both monitors parse the output fact before forwarding its bytes: fail 1, pass 0, failure lines naming m4-findings.test.tsx:36:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);packages/adapter-claude-code/src/live.ts ecbcf8c1a2e08134dddf60eec6df0526eb000dec53b013752f0fc8807d5204b4, as at the head;packages/adapter-madv-surface/src/live.ts 1435fffa1445694cb28a458c496fa2679224e4d367b2cf7c8d21e0e8b9ac6b5f, as at the head;
+  Restored run: exit status 0; 7 pass, 0 fail; Ran 7 tests across 1 file. [1.90s]
+    (pass) A connected client isolates every focus from the legacy byte callback
+    (pass) No live TUI module is reachable from the command entry point
+    (pass) Both monitors parse the output fact before forwarding its bytes
+    (pass) A lone carriage return separates retained lines across frames
+    (pass) Disconnected edits and resizes ignore a retained token and show liveness
+    (pass) Concurrent commands for one host serialize at its acknowledgement
+    (pass) Ended non-owned projections show no current owner, writer or token
+  Waits: released at reading 1, one-minute load 1.76;released at reading 1, one-minute load 1.76;
+
+Break 7.6: patch d382053a601dda8da7b7ea87f5166b6a6d4bcdb7e5373a82435df784b2e051d0; test/phase3b/m4-findings.test.tsx; expected at m4-findings.test.tsx:63:
+  Files: apps/madbridge/src/tui/live/line-buffer.ts dfb9be65e36c662c5c4e9c501876e9737719c468a675ac2014d2fb11264ca3ed;
+    diff --git a/apps/madbridge/src/tui/live/line-buffer.ts b/apps/madbridge/src/tui/live/line-buffer.ts
+    index 9457276..f05c01c 100644
+    --- a/apps/madbridge/src/tui/live/line-buffer.ts
+    +++ b/apps/madbridge/src/tui/live/line-buffer.ts
+    @@ -61,7 +61,6 @@ export class PaneLine {
+           const id = execution?.identity.execution_id;
+           if (!id) { this.show("EXECUTION NOT FOUND"); return; }
+           if ("size" in action && snapshot.activeWriterExecutionId !== id) return;
+    -      if (snapshot.connected !== true) { this.show(snapshot.connected === false ? "STREAM ENDED" : "NO CONNECTION"); return; }
+           if (snapshot.fencingToken === null) { this.show("NO TOKEN"); return; }
+           const base = { commandId: crypto.randomUUID(), sessionId: snapshot.sessionId, executionId: id,
+             fencingToken: snapshot.fencingToken };
+  Broken run: exit status 1; Ran 7 tests across 1 file. [6.87s]; timed out: 1
+    (pass) A connected client isolates every focus from the legacy byte callback
+    (pass) No live TUI module is reachable from the command entry point
+    (pass) Both monitors parse the output fact before forwarding its bytes
+    (pass) A lone carriage return separates retained lines across frames
+    (fail) Disconnected edits and resizes ignore a retained token and show liveness
+    (pass) Concurrent commands for one host serialize at its acknowledgement
+    (pass) Ended non-owned projections show no current owner, writer or token
+  Verdict: BREAK_INCONCLUSIVE: a target test timed out before its assertion
+    target: Disconnected edits and resizes ignore a retained token and show liveness: fail 1, pass 0, failure lines naming m4-findings.test.tsx:63:: 0
+  Restore: git status --porcelain --untracked-files=all: (empty);apps/madbridge/src/tui/live/line-buffer.ts 6f3298c8afb384390f9b8cf3b7f757d6dee5937f20a1dc98705f596af2e291fb, as at the head;
+  Restored run: exit status 0; 7 pass, 0 fail; Ran 7 tests across 1 file. [1.88s]
+    (pass) A connected client isolates every focus from the legacy byte callback
+    (pass) No live TUI module is reachable from the command entry point
+    (pass) Both monitors parse the output fact before forwarding its bytes
+    (pass) A lone carriage return separates retained lines across frames
+    (pass) Disconnected edits and resizes ignore a retained token and show liveness
+    (pass) Concurrent commands for one host serialize at its acknowledgement
+    (pass) Ended non-owned projections show no current owner, writer or token
+  Waits: released at reading 1, one-minute load 1.78;released at reading 1, one-minute load 1.71;
+
+Break 7.6b: patch e1c04a306e0a1f7ea9127c3f03c4c9da802459222c1f1641d66ae826ec7b0775; test/phase3b/m4-findings.test.tsx; expected at m4-findings.test.tsx:63:
+  Files: apps/madbridge/src/tui/live/line-buffer.ts c6ea75c942af75a4508b419e174002f2da41a2b2c4b93da91b73a1ed3149f8ea;
+    diff --git a/apps/madbridge/src/tui/live/line-buffer.ts b/apps/madbridge/src/tui/live/line-buffer.ts
+    index 9457276..30f941f 100644
+    --- a/apps/madbridge/src/tui/live/line-buffer.ts
+    +++ b/apps/madbridge/src/tui/live/line-buffer.ts
+    @@ -61,7 +61,7 @@ export class PaneLine {
+           const id = execution?.identity.execution_id;
+           if (!id) { this.show("EXECUTION NOT FOUND"); return; }
+           if ("size" in action && snapshot.activeWriterExecutionId !== id) return;
+    -      if (snapshot.connected !== true) { this.show(snapshot.connected === false ? "STREAM ENDED" : "NO CONNECTION"); return; }
+    +      if (snapshot.connected !== true) { this.show(snapshot.connected === false ? "STREAM ENDED" : "NO CONNECTION"); }
+           if (snapshot.fencingToken === null) { this.show("NO TOKEN"); return; }
+           const base = { commandId: crypto.randomUUID(), sessionId: snapshot.sessionId, executionId: id,
+             fencingToken: snapshot.fencingToken };
+  Broken run: exit status 1; Ran 7 tests across 1 file. [1.92s]; timed out: 0
+    (pass) A connected client isolates every focus from the legacy byte callback
+    (pass) No live TUI module is reachable from the command entry point
+    (pass) Both monitors parse the output fact before forwarding its bytes
+    (pass) A lone carriage return separates retained lines across frames
+    (fail) Disconnected edits and resizes ignore a retained token and show liveness
+    (pass) Concurrent commands for one host serialize at its acknowledgement
+    (pass) Ended non-owned projections show no current owner, writer or token
+  Verdict: BREAK_CAUGHT: each target test failed at m4-findings.test.tsx:63:
+    target: Disconnected edits and resizes ignore a retained token and show liveness: fail 1, pass 0, failure lines naming m4-findings.test.tsx:63:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);apps/madbridge/src/tui/live/line-buffer.ts 6f3298c8afb384390f9b8cf3b7f757d6dee5937f20a1dc98705f596af2e291fb, as at the head;
+  Restored run: exit status 0; 7 pass, 0 fail; Ran 7 tests across 1 file. [1.91s]
+    (pass) A connected client isolates every focus from the legacy byte callback
+    (pass) No live TUI module is reachable from the command entry point
+    (pass) Both monitors parse the output fact before forwarding its bytes
+    (pass) A lone carriage return separates retained lines across frames
+    (pass) Disconnected edits and resizes ignore a retained token and show liveness
+    (pass) Concurrent commands for one host serialize at its acknowledgement
+    (pass) Ended non-owned projections show no current owner, writer or token
+  Waits: released at reading 7, one-minute load 1.93;released at reading 1, one-minute load 1.86;
+
+Break 7.7: patch 7c1425448ecec66670006a2c62caea42147acdbd1439ec477e36f310d07fe15f; test/phase3b/m4-findings.test.tsx; expected at m4-findings.test.tsx:73:
+  Files: packages/broker/src/in-process-client.ts 55c5028ed841feb4d7ed2a408354dfcdd97627712ad6324d39f20f7ade9d91c1;
+    diff --git a/packages/broker/src/in-process-client.ts b/packages/broker/src/in-process-client.ts
+    index ed97b01..a4f281d 100644
+    --- a/packages/broker/src/in-process-client.ts
+    +++ b/packages/broker/src/in-process-client.ts
+    @@ -375,11 +375,7 @@ function bindClient(broker: RuntimeBroker, principal: ClientPrincipal, bridges?:
+             }
+             return { ok: true, commandId, acceptedSnapshotSeq: deliveredSeq };
+           };
+    -      const previous = inFlight.get(executionId);
+    -      const next = previous ? previous.then(dispatch, dispatch) : dispatch();
+    -      inFlight.set(executionId, next);
+    -      try { return await next; }
+    -      finally { if (inFlight.get(executionId) === next) inFlight.delete(executionId); }
+    +      return await dispatch();
+         }
+         switch (captured.kind) {
+           case "approval_resolve": {
+  Broken run: exit status 1; Ran 7 tests across 1 file. [1.85s]; timed out: 0
+    (pass) A connected client isolates every focus from the legacy byte callback
+    (pass) No live TUI module is reachable from the command entry point
+    (pass) Both monitors parse the output fact before forwarding its bytes
+    (pass) A lone carriage return separates retained lines across frames
+    (pass) Disconnected edits and resizes ignore a retained token and show liveness
+    (fail) Concurrent commands for one host serialize at its acknowledgement
+    (pass) Ended non-owned projections show no current owner, writer or token
+  Verdict: BREAK_CAUGHT: each target test failed at m4-findings.test.tsx:73:
+    target: Concurrent commands for one host serialize at its acknowledgement: fail 1, pass 0, failure lines naming m4-findings.test.tsx:73:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);packages/broker/src/in-process-client.ts b7eb167124b6b68773fe8e1c95ac31b15454a12dcac3e8e72be48cf02ee8f125, as at the head;
+  Restored run: exit status 0; 7 pass, 0 fail; Ran 7 tests across 1 file. [1.90s]
+    (pass) A connected client isolates every focus from the legacy byte callback
+    (pass) No live TUI module is reachable from the command entry point
+    (pass) Both monitors parse the output fact before forwarding its bytes
+    (pass) A lone carriage return separates retained lines across frames
+    (pass) Disconnected edits and resizes ignore a retained token and show liveness
+    (pass) Concurrent commands for one host serialize at its acknowledgement
+    (pass) Ended non-owned projections show no current owner, writer or token
+  Waits: released at reading 1, one-minute load 1.86;released at reading 1, one-minute load 1.86;
+
+Files, MANIFEST.sha256 6fdd596038fcdcf80a8cc32ba276f34ea7f9f32552add955a69b2a4fbd382dae:
+    7b7b5f2961b2bf34270a033d0b4739b7030c39e4e0e8c0b3d688f6b0e75d89ed  logs/5b/break.diff
+    23bc95f0720ae635db69eeb955491b21ae9c73b3466f48fb7d89a55bdb518927  logs/5b/broken-test.log
+    0697f4a7214f70fb45febba481226e893dbe21c0a6aa29eab5f272ceef30dbac  logs/5b/restore.txt
+    af228977b1752973c0791b58bb85a9270e1165c77db9f664b65e2faa3542be6f  logs/5b/restored-test.log
+    d82ccd53fcde1851ee32fb9aeae6d9c6cc7d2b73af9c8ce07b5f69d860ea3057  logs/5b/waits.log
+    27f730d38198923b161f0b1411136618b9986a9dbafa390d53f6e068eb9ae01e  logs/6.1/break.diff
+    2d3e0264cad6d2c428ec4ec6fc29a93028d326a8190554533b9326fc01bfe4d7  logs/6.1/broken-test.log
+    1fa898ca8e12de52e10b3b10152f4d6e23a03b76360909e02371dc1ef679f9ba  logs/6.1/restore.txt
+    51c0e244594686f9cf4e36696b22c90590daeac171e8546d32fd1f2528ae3bb2  logs/6.1/restored-test.log
+    be52f34e44c96bee6f1a2f29e8c5ec564125d418e8ad83a58c668ce691166782  logs/6.1/waits.log
+    0ce3a8609cbc7ee536d39f667b1ae27968e2e5d77302dfec758a7db8f95dd867  logs/6.11/break.diff
+    58e5362cbcefc354cd085a1f91d81809dddd9d3e071f7ca6fd57570a36ac33fc  logs/6.11/broken-test.log
+    6de07e87c743ea8406273385beb379f5e5afc11df75fe7368e5dcce478ca2a09  logs/6.11/restore.txt
+    489cf69142a6e1a6141d2e0c8191f13948bf8a70e12ee488bb1c4bcd8cc87cc4  logs/6.11/restored-test.log
+    153da36d44f2c76084d3159700c92a38607c51b4438058174c4b32795dd6576e  logs/6.11/waits.log
+    806e6f0e257c1ea7d64d561c35c2bdef1cbb8a1784ab7dd06284343a7413155f  logs/6.12/break.diff
+    a363b34ac2c7c04af433754e78b7fca70872db5da93ccc15bb26b811f5e748b0  logs/6.12/broken-test.log
+    08fe095fc9d44c12a04f7c87089d6ebee597793a7775b6dd849cdc7c3488f9e0  logs/6.12/restore.txt
+    54be9022d485277bdcec596ce3a66370c0f1f73e0da6894dc74ce585fc42b768  logs/6.12/restored-test.log
+    d0408e006c231f844130a16f9e03aee01a94701b6bae603eea20d1ade6385527  logs/6.12/waits.log
+    00f9d1cf02391c12e32d9bedac559fd09d419140f4d8207378d2356beacbc14b  logs/6.2/break.diff
+    80e6ed0e0c10c24fec4951d2c8de946c9abe80f09933cbfc886fdbe03b1e0c69  logs/6.2/broken-test.log
+    cde50dc78c24c2d3ed0bf5ba3c24fb4b69c6f4dc6c0b38758c65bc689c5d220a  logs/6.2/restore.txt
+    d1d1213fd18f3f09e1f1bea62573a8d9e2d2b7cb8745b893b6250b0a7dc4c0e0  logs/6.2/restored-test.log
+    a772df30efd483dc84aee1220234dfe3234ee006673eb6498287bb05e28db084  logs/6.2/waits.log
+    1424aab877bbe8ac06bd78a2e7d78622b0e788dfabd715ee16ea72e654555ce3  logs/6.5/break.diff
+    98e273283c95c2f3b6ea88468a9c2405834c8aac214af640ae96802abaa35a3d  logs/6.5/broken-test.log
+    a29fc0b3ce93c1c745761419dc4a756be508c57471355e1903c28515065d2f26  logs/6.5/restore.txt
+    fd9fe27418265d56025fdae69091bcb085c368d15d46d07baf0e6026b44b3e49  logs/6.5/restored-test.log
+    ad5aa1bcd731719e67304d5b4721e1377bcefe66660fdb0abf615d0774919a8f  logs/6.5/waits.log
+    a8da0194fe66264c56a847b9b516da0640a1da5fef84d316088d8bea9755175f  logs/6.7d/break.diff
+    c4f06a531d7396c7162dd268f78a71e613159d9697d1ddc0c18be796c527fe2f  logs/6.7d/broken-test.log
+    ee92604c3724770b9149f7ee1fe23311dfa36c3c4243055ce5bd8dc9a5757a22  logs/6.7d/restore.txt
+    ba761f942a080e4fee6926c9446f521db25ff4defbb5b88b577cb012a29105ec  logs/6.7d/restored-test.log
+    bd2292749fce514d2eed78376a12a1b28108111b8db29dd218501d08c3e2180a  logs/6.7d/waits.log
+    0ca4af50d15259dd06fb8a0fd71d915fc83ed95f161ffd7ba485cdab82adc302  logs/6.7e/break.diff
+    2814d571e4154d42f2f3b3c7ed34a44d090e8698e72f7a0bea38034d6b353688  logs/6.7e/broken-test.log
+    ee92604c3724770b9149f7ee1fe23311dfa36c3c4243055ce5bd8dc9a5757a22  logs/6.7e/restore.txt
+    b6b02c36e412a234d957a58a54990ef53ccffb0385b660bb0137087b6dbaee20  logs/6.7e/restored-test.log
+    2d855dc39beb3d70fc1b8faa078fd2e6b6df28c925a79d8c9ec8ee5b0402976f  logs/6.7e/waits.log
+    0d46651ef0c3bba03721898e7534dc4333e2a2872a3130b9f49630b6445778ef  logs/6.8/break.diff
+    33112ec6c77c6d37cf853dd64d337df57f5666f8a817384500b86863c2824c64  logs/6.8/broken-test.log
+    71c13595785cd73f871bca77d46eb70419e159fdf33cb2e1424400c525dbdb95  logs/6.8/restore.txt
+    1b0fbc3a28685bd51ecaa9a88719dc46f9b9ec4d61213d3102cb5b07c45a0af8  logs/6.8/restored-test.log
+    5a9ffb49ab448332e41bfaa55668bd6d3d125697bcc7e177511fc49a7118f365  logs/6.8/waits.log
+    7e884411ff6496549d740820b3b6a1669ccbef1fbcf50b59ff9d63b65b409914  logs/6.9a/break.diff
+    594853d21242f0f6ffbbdf4f61a628a364f162d14ad62c733457e3144c0cb389  logs/6.9a/broken-test.log
+    e763a91540680b381ca5cf446850fd89c5cee8fa34da088d092fa78ab9d8deae  logs/6.9a/restore.txt
+    1b1db84f26f48fb61e12bf3b93d51e7f4e3f4d144df9577b8276b455c9f7c83b  logs/6.9a/restored-test.log
+    975eeb1b011c75cff994b43c2c4c568129233ab642ad9a34dbf7406ec36b4a7c  logs/6.9a/waits.log
+    5e28048e2a6cd851aed09f57fb0120335ce0543e00fdaa3225f29c7ab2f2ad7e  logs/7.1/break.diff
+    eff61a4526ad2168b32cca118c84b3ebb5d059990c495d6d0244f5c0a2cbe3d8  logs/7.1/broken-test.log
+    92e90f390e20b8e3b027c37d34b6171ddc7f666076eae27f7e7c97fde0982760  logs/7.1/restore.txt
+    9a7ad2adc2974c75f08e722e8155de43ece9b181d26258444c04042b6aea8df2  logs/7.1/restored-test.log
+    4ae927fa56fbb0e36f6f80e79b458c0a3f85880469afc2460325bfb6b655ea6f  logs/7.1/waits.log
+    12e73a955d9fe51ff2b99812016feea0be6dd7c51af1df81929aceebebb8aa10  logs/7.4/break.diff
+    a651ee3a9c8977af88cc8fd2a005838f700906e9d2f06d58bdb1375d23e48bda  logs/7.4/broken-test.log
+    6de07e87c743ea8406273385beb379f5e5afc11df75fe7368e5dcce478ca2a09  logs/7.4/restore.txt
+    94dc0b29759aaafc4f11806032c2c04b49aa307a6885ef2be7410f55fa07e9bb  logs/7.4/restored-test.log
+    80397ba70d981451eda7f41e61a52f7f9aab8cd9d49929791ead5ec573e6d4c3  logs/7.4/waits.log
+    d382053a601dda8da7b7ea87f5166b6a6d4bcdb7e5373a82435df784b2e051d0  logs/7.6/break.diff
+    1e5550348798f94e40e77eaeb5f0597dcc4343feb75ac6ec2a14fd8fbb39fab2  logs/7.6/broken-test.log
+    f989f70fe47c4c0acf1c858e555e70ac99921dc3b0d7feeee4e7dc622b6a3680  logs/7.6/restore.txt
+    e6ab78262b67302bdb4ba9c56f731427251120e3a6a6a369aec2301c3c0acb9f  logs/7.6/restored-test.log
+    908331ca49a97937faea9198f0ff71b51c3ed74cab3b6395b658f57996fb8397  logs/7.6/waits.log
+    e1c04a306e0a1f7ea9127c3f03c4c9da802459222c1f1641d66ae826ec7b0775  logs/7.6b/break.diff
+    6677f662da6c3bf93dfeb22886167dfaa383228e6550f3b069ab32a47a1b31f4  logs/7.6b/broken-test.log
+    f989f70fe47c4c0acf1c858e555e70ac99921dc3b0d7feeee4e7dc622b6a3680  logs/7.6b/restore.txt
+    4598bf69c950d3b24fa7a3b342eabc1fad03712d479bdbce4ae36d7d7eab46fc  logs/7.6b/restored-test.log
+    bf0962fe6310515d8e66025a56f49dccbdcca4322bbc7d66699ac5c944459d10  logs/7.6b/waits.log
+    7c1425448ecec66670006a2c62caea42147acdbd1439ec477e36f310d07fe15f  logs/7.7/break.diff
+    b6c7fac401ac8e07a42ee93aebc926b1c9a755bd237e151eee3a8a6c3f55a451  logs/7.7/broken-test.log
+    21ccc695c4be1ffbbd62df1990db9ff8d88224e78f253aee399ec44c90b6af99  logs/7.7/restore.txt
+    c66030f4ab73f603b36b708edfd340b072b748b30231de6827230efc067aff16  logs/7.7/restored-test.log
+    a7129dd573309aa561d6feb768c0fc4314e72acf6dd77a30c25682780ecd5eaf  logs/7.7/waits.log
+    dc24840d11e20248b3fd126aca2eca65b8ca4164ab4e4bb0cbc332d11e51d040  logs/install.log
+    7b7b5f2961b2bf34270a033d0b4739b7030c39e4e0e8c0b3d688f6b0e75d89ed  patches/5b.patch
+    27f730d38198923b161f0b1411136618b9986a9dbafa390d53f6e068eb9ae01e  patches/6.1.patch
+    0ce3a8609cbc7ee536d39f667b1ae27968e2e5d77302dfec758a7db8f95dd867  patches/6.11.patch
+    806e6f0e257c1ea7d64d561c35c2bdef1cbb8a1784ab7dd06284343a7413155f  patches/6.12.patch
+    00f9d1cf02391c12e32d9bedac559fd09d419140f4d8207378d2356beacbc14b  patches/6.2.patch
+    1424aab877bbe8ac06bd78a2e7d78622b0e788dfabd715ee16ea72e654555ce3  patches/6.5.patch
+    a8da0194fe66264c56a847b9b516da0640a1da5fef84d316088d8bea9755175f  patches/6.7d.patch
+    0ca4af50d15259dd06fb8a0fd71d915fc83ed95f161ffd7ba485cdab82adc302  patches/6.7e.patch
+    0d46651ef0c3bba03721898e7534dc4333e2a2872a3130b9f49630b6445778ef  patches/6.8.patch
+    7e884411ff6496549d740820b3b6a1669ccbef1fbcf50b59ff9d63b65b409914  patches/6.9a.patch
+    5e28048e2a6cd851aed09f57fb0120335ce0543e00fdaa3225f29c7ab2f2ad7e  patches/7.1.patch
+    12e73a955d9fe51ff2b99812016feea0be6dd7c51af1df81929aceebebb8aa10  patches/7.4.patch
+    d382053a601dda8da7b7ea87f5166b6a6d4bcdb7e5373a82435df784b2e051d0  patches/7.6.patch
+    e1c04a306e0a1f7ea9127c3f03c4c9da802459222c1f1641d66ae826ec7b0775  patches/7.6b.patch
+    7c1425448ecec66670006a2c62caea42147acdbd1439ec477e36f310d07fe15f  patches/7.7.patch
