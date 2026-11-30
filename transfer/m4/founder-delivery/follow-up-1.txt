@@ -1,0 +1,12 @@
+Follow-up 1 of the M4 Founder delivery command (m4-deliver.sh 041cff46), run on the MacBook after run 20261130T163442Z stopped in part 5.
+
+The first run stopped at the read-back of breaks/7.1/broken-test.log: gh refused to print the raw file because it holds terminal escape sequences. The upload itself had landed. Its scp of the B25 run script to the Ubuntu PC ended with Connection closed, so B25 did not start there.
+
+This follow-up checked, before any change: the first run folders (record-check MANIFEST 10e3dd0050fd6c628cd07cb99726f4e6c47736ebd5add56cbbf1badb12d3aa67; break record ab35af642a5ccff47eb09da1b6afd603f0546e61165e435a858e2c76f3d40d5f and MANIFEST 6fdd596038fcdcf80a8cc32ba276f34ea7f9f32552add955a69b2a4fbd382dae with every file as listed; B25 run script ff6235a60fda3759322f03c46e8c8683d2e25cdbfc91ca6a7c5f0342c42be627; MacBook B25 manifest 5553c386ba29b29585adc80aa25ba0cd4e44d8a37b939fd8070261c6e5558a97); the upload folder holding exactly the 85 files; the 56 copies on claude/awesome-cray-vqrzbt at 1cb0e1494388b503a7df3e92b32d673123156d73, each read back as a git blob and equal to the local file; the other 29 absent; pull request 260 an open draft by decivantiq from build/3b-m4-r1 at 6ac5b5eb8633deb02230935b5190f2f7229b40d8; main at 97b8b4c67a4170c942dc1c3db96379783f718773.
+
+It copied the 29 files (29 uploaded, 0 withheld), each read back as a git blob, and ran B25 on the Ubuntu PC over one ssh connection (ubuntu=NOT_PASSED). It then copies, in the same way, b25/b25-summary-2.txt, b25/b25-ubuntu-2.txt, b25/b25-ubuntu-2-MANIFEST.sha256 when its manifest was read, and this file, follow-up-1.txt, each unless it holds a key-like string; the output of the command lists each copy.
+
+Notes:
+NOTE: the ssh connection to the Ubuntu PC could not be opened; B25 there not started; the copies go on
+NOTE: B25 on the ubuntu host did not pass: M4_B25_NOT_STARTED: no ssh connection to the Ubuntu PC; recorded; pull request 260 stays a draft
+NOTE: no manifest of the ubuntu run could be read from its output
