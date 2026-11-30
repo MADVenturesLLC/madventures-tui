@@ -1,0 +1,55 @@
+start 16:38:20 11:38  up 9 days,  3:05, 1 user, load averages: 1.64 3.12 2.76
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m4-deadline.test.ts:
+3 | 
+4 | for (const surface of ["claude-code", "madv-surface"] as const) {
+5 |   test("Silence from " + surface + " fails attestation before activation", async () => {
+6 |     const step = await observeUnactivated(surface, "silence");
+7 |     expect(step.requested).toBe(true);
+8 |     expect({ code: step.code, component: step.component, presented: step.presented }).toEqual(
+                                                                                          ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "code": 1,
+-   "component": "reattest",
+-   "presented": false,
++   "code": 0,
++   "component": "",
++   "presented": true,
+  }
+
+- Expected  - 3
++ Received  + 3
+
+      at <anonymous> (/Users/michaeldaley/builds/m4-founder-break/run-20261130T163442Z/tui/test/phase3b/m4-deadline.test.ts:8:87)
+(fail) Silence from claude-code fails attestation before activation [30361.73ms]
+3 | 
+4 | for (const surface of ["claude-code", "madv-surface"] as const) {
+5 |   test("Silence from " + surface + " fails attestation before activation", async () => {
+6 |     const step = await observeUnactivated(surface, "silence");
+7 |     expect(step.requested).toBe(true);
+8 |     expect({ code: step.code, component: step.component, presented: step.presented }).toEqual(
+                                                                                          ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "code": 1,
+-   "component": "reattest",
+-   "presented": false,
++   "code": 0,
++   "component": "",
++   "presented": true,
+  }
+
+- Expected  - 3
++ Received  + 3
+
+      at <anonymous> (/Users/michaeldaley/builds/m4-founder-break/run-20261130T163442Z/tui/test/phase3b/m4-deadline.test.ts:8:87)
+(fail) Silence from madv-surface fails attestation before activation [30382.24ms]
+
+ 0 pass
+ 2 fail
+ 4 expect() calls
+Ran 2 tests across 1 file. [60.76s]
