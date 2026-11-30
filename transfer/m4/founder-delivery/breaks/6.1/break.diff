@@ -1,0 +1,12 @@
+diff --git a/apps/madbridge/src/tui/keyboard-router.ts b/apps/madbridge/src/tui/keyboard-router.ts
+index c48f32e..1e8f3e6 100644
+--- a/apps/madbridge/src/tui/keyboard-router.ts
++++ b/apps/madbridge/src/tui/keyboard-router.ts
+@@ -100,7 +100,6 @@ export function validateApprovalResolution(
+ 
+   // 3. Only governance focus authorizes — Claude, madv-surface, Events
+   // are ALL inert even if the dialog is somehow visible.
+-  if (state.focus !== "governance") return null;
+ 
+   // 4. Incident/interruption precedence — fail closed. A hidden decision
+   // must never be accepted behind the incident surface. Both keyboard
