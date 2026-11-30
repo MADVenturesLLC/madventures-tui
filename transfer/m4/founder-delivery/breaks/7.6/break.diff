@@ -1,0 +1,12 @@
+diff --git a/apps/madbridge/src/tui/live/line-buffer.ts b/apps/madbridge/src/tui/live/line-buffer.ts
+index 9457276..f05c01c 100644
+--- a/apps/madbridge/src/tui/live/line-buffer.ts
++++ b/apps/madbridge/src/tui/live/line-buffer.ts
+@@ -61,7 +61,6 @@ export class PaneLine {
+       const id = execution?.identity.execution_id;
+       if (!id) { this.show("EXECUTION NOT FOUND"); return; }
+       if ("size" in action && snapshot.activeWriterExecutionId !== id) return;
+-      if (snapshot.connected !== true) { this.show(snapshot.connected === false ? "STREAM ENDED" : "NO CONNECTION"); return; }
+       if (snapshot.fencingToken === null) { this.show("NO TOKEN"); return; }
+       const base = { commandId: crypto.randomUUID(), sessionId: snapshot.sessionId, executionId: id,
+         fencingToken: snapshot.fencingToken };
