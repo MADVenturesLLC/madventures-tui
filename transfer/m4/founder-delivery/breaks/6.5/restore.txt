@@ -1,0 +1,2 @@
+git status --porcelain --untracked-files=all: (empty)
+packages/broker/src/command-legality.ts d5f2bb874d65547acf65c31dc197f431018edf95e033063729f2e15cedd3f808, as at the head
