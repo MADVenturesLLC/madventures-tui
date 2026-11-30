@@ -382,6 +382,12 @@ function bindClient(broker: RuntimeBroker, principal: ClientPrincipal, bridges?:
       finally { if (inFlight.get(executionId) === next) inFlight.delete(executionId); }
     }
     switch (captured.kind) {
+      case "approval_resolve": {
+        if (!snapshot.pendingApprovals.some(approval => approval.id === captured.approvalId)) {
+          return { ok: false, commandId, error: "approval_not_pending", detail: "approval is not pending" };
+        }
+        return { ok: false, commandId, error: "invariant_failure", detail: "approval resolution unavailable" };
+      }
       case "session_pause":
         await broker.pause(commandId);
         break;
