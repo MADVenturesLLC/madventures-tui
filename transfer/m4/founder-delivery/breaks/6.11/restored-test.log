@@ -1,0 +1,11 @@
+start 16:39:21 11:39  up 9 days,  3:06, 1 user, load averages: 1.39 2.77 2.65
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m4-deadline.test.ts:
+(pass) Silence from claude-code fails attestation before activation [30468.92ms]
+(pass) Silence from madv-surface fails attestation before activation [30542.20ms]
+
+ 2 pass
+ 0 fail
+ 6 expect() calls
+Ran 2 tests across 1 file. [61.03s]
