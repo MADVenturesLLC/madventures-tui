@@ -1,0 +1,6 @@
+records: 1
+record: rollout-2026-11-29T15-25-22-01a228fb-d37d-77f2-af09-f6e2f9cf8038.jsonl
+exec inputs: 316; not parsed: 0; calls of store 1, load 0; exec inputs that hold a call of store: 1
+the exec input at 2026-11-29T20:30:55.678Z holds 1 call(s) of store; it has 2719 characters; its first 400, as one JSON string:
+"const paths=`docs/decisions/DEC-20261129-01-m3-records-and-m4.md\ndocs/decisions/DEC-20261127-01-m2-records-and-m3.md\ndocs/verification/phase-3b-m3-build-log.md\ndocs/verification/phase-3b-m3-evidence.md\ndocs/decisions/DEC-20261125-01-m1-records-and-m2.md\ndocs/decisions/DEC-20261123-01-madv-surface-admission-records-and-m1.md\ndocs/decisions/DEC-20261123-01-addendum-1-environment-values-in-logs.md\ndo"
+STORE_ONE
