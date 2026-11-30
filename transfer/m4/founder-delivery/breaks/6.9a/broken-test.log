@@ -1,0 +1,39 @@
+start 16:38:17 11:38  up 9 days,  3:05, 1 user, load averages: 1.60 3.14 2.76
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m4-admission.test.ts:
+3 | 
+4 | for (const fault of ["hash", "version"] as const) {
+5 |   test("A changed madv-surface " + fault + " fails capability admission", async () => {
+6 |     const step = await observeAdmission(fault);
+7 |     expect(step.trace).toContain("madv-surface auth probe");
+8 |     expect({ code: step.code, component: step.component, detail: step.detail, presented: step.presented }).toEqual(
+                                                                                                               ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "code": 1,
+-   "component": "preflight",
+-   "detail": "capability_record_stale",
+-   "presented": false,
++   "code": 0,
++   "component": "",
++   "detail": "",
++   "presented": true,
+  }
+
+- Expected  - 4
++ Received  + 4
+
+      at <anonymous> (/Users/michaeldaley/builds/m4-founder-break/run-20261130T163442Z/tui/test/phase3b/m4-admission.test.ts:8:108)
+(fail) A changed madv-surface hash fails capability admission [560.61ms]
+(pass) A changed madv-surface version fails capability admission [291.86ms]
+(pass) A pair with shared provider fails envelope eligibility [84.58ms]
+(pass) A pair with shared domain fails envelope eligibility [80.76ms]
+(pass) A pair with one surface twice fails envelope eligibility [85.56ms]
+(pass) Antigravity second is ineligible after the Claude probes [234.51ms]
+
+ 5 pass
+ 1 fail
+ 9 expect() calls
+Ran 6 tests across 1 file. [1359.00ms]
