@@ -1,0 +1,2 @@
+git status --porcelain --untracked-files=all: (empty)
+apps/madbridge/src/tui/App.tsx 484f00284c6f8b5ad279bc165b2a73740d64312905740a3524f079f3a068c8ee, as at the head
