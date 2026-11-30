@@ -1,0 +1,20 @@
+B25 of DEC-20261129-01 at 6ac5b5eb8633deb02230935b5190f2f7229b40d8, second summary, by follow-up 1 of the Founder delivery command: the MacBook run of the first run (run 20261130T163442Z) and the Ubuntu run of this follow-up, from fresh clones of GitHub, run m4-b25-run.sh ff6235a60fda3759322f03c46e8c8683d2e25cdbfc91ca6a7c5f0342c42be627.
+
+macbook (first run, b25-macbook.txt):
+    host=macbook head=6ac5b5eb8633deb02230935b5190f2f7229b40d8 load now: 1.82 2.35 2.49; processes naming hermes: 0
+    runtime OK: /Users/michaeldaley/.bun/bin/bun 1.4.2 744846f844374847c902b5e7fd59b4342a51ef99, SHA-256 35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5; node v26.5.1
+    fresh clone at /Users/michaeldaley/builds/m4-b25-macbook-6ac5b5eb/repo detached at 6ac5b5eb8633deb02230935b5190f2f7229b40d8 on build/3b-m4-r1, 10 commits on 97b8b4c67a4170c942dc1c3db96379783f718773, no merge; test files of the base deleted or renamed: 0
+    001-install.log command_exit=0
+    002-tsc.log command_exit=0
+    003-bare-bun-test.log command_exit=0
+    bare bun test summary:  2197 pass / 0 fail / Ran 2197 tests across 190 files. [370.02s]; skip or todo lines: none
+    against the builder final gate run (2197 tests, 2197 pass, across 190 files, at 6ac5b5eb8633deb02230935b5190f2f7229b40d8): 2197 tests, 2197 pass, across 190 files
+    manifest_sha256=5553c386ba29b29585adc80aa25ba0cd4e44d8a37b939fd8070261c6e5558a97
+    processes naming hermes at the end: 0
+    M4_B25_DONE host=macbook head=6ac5b5eb8633deb02230935b5190f2f7229b40d8 result=PASS
+    run exit status 0
+
+ubuntu (this follow-up, b25-ubuntu-2.txt; the first run did not start it: its scp of the run script ended with Connection closed):
+    M4_B25_NOT_STARTED: no ssh connection to the Ubuntu PC
+
+Result: macbook=PASS ubuntu=NOT_PASSED
