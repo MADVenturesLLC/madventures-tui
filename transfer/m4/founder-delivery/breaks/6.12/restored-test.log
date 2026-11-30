@@ -1,0 +1,10 @@
+start 16:40:39 11:40  up 9 days,  3:08, 1 user, load averages: 1.86 2.59 2.59
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m4-export.test.ts:
+(pass) Evidence from the composed runtime redacts the synthetic canary in every file [397.09ms]
+
+ 1 pass
+ 0 fail
+ 6 expect() calls
+Ran 1 test across 1 file. [415.00ms]
