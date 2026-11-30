@@ -1,0 +1,17 @@
+diff --git a/packages/broker/src/in-process-client.ts b/packages/broker/src/in-process-client.ts
+index ed97b01..a4f281d 100644
+--- a/packages/broker/src/in-process-client.ts
++++ b/packages/broker/src/in-process-client.ts
+@@ -375,11 +375,7 @@ function bindClient(broker: RuntimeBroker, principal: ClientPrincipal, bridges?:
+         }
+         return { ok: true, commandId, acceptedSnapshotSeq: deliveredSeq };
+       };
+-      const previous = inFlight.get(executionId);
+-      const next = previous ? previous.then(dispatch, dispatch) : dispatch();
+-      inFlight.set(executionId, next);
+-      try { return await next; }
+-      finally { if (inFlight.get(executionId) === next) inFlight.delete(executionId); }
++      return await dispatch();
+     }
+     switch (captured.kind) {
+       case "approval_resolve": {
