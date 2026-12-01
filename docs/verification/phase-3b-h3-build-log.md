@@ -1837,3 +1837,1789 @@ Each entry gives its command or location, first uptime, UTC start and end when a
 - 088-record-helpers.log · h3_doc_helpers · 6:53  2 users, load averages: 2.38 2.61 2.39 · — · Exit status: 0 · d1508e00134cdbbd63ec307496ca639a5d193bc2cc52c80c607920b63246b05e
 - 089-base-list.log · python3 /private/tmp/h3-builder.gQ5RzhNk/test-list.py logs/070-baseline-suite.log · 6:55  2 users, load averages: 2.21 2.45 2.35 · — · Exit status: 0 · 35de982b18ef60533032ba53e838cd40be5501298427c2672283e3b3bfddb68b
 - 090-baseline-clean.log · git -C tui status --porcelain --untracked-files=all · 6:55  2 users, load averages: 2.21 2.45 2.35 · — · Exit status: 0 · fc1419f981eafd06661116f07a0892e4f3736502864ad39c99be2427d3b300eb
+
+## Closing record
+
+R1 exports terminateLiveGovernedProcesses from build.ts and selects it only for live builds without a supplied terminator. The concurrent host drains use launched facts and build child records. The host, child and negative group IDs must all be absent at signal 0. The fact streams must have settled before success. Real PTY hosts drove the private transport stand-ins. The rejection handle reported the PID and group of its own detached process. The compiler, the complete pinned separation file and a further 21 existing close-related tests passed.
+
+R2 exports closeActive from composition.ts. A shared AbortController cancels scheduler.wait on settlement of the concurrent fact drains. Nested finally blocks release all adapters, the client and ledger even on rejection. Both failure exits report their original component. In log 129 the immediate-drain child test completed in 70.91 ms. Removing the abort in break 1e kept it alive through the 5,000 ms bound. The timer-name scans do not detect this timer. Ruling 2’s isolated child registers its stand-in before loading composition. runPurePreflight supplies success, runLiveTransactionalBuild supplies the two synthetic states, and rollbackBuild throws if called. The test checks both components and all releases.
+
+R3 adds the pty_terminate switch case after legality in bindClient. The new offline observations use the live founder and execution clients and an in-process founder client. They wrap and forward host sends and compare the entire ledger around requests. The mutable-kind test now expects the fixed refusal and original command ID.
+
+R4 adds three tests to the governance pane’s application test directory. Two render the pane at connected false and null. One records a confirmed close through the existing paneClient fixture and checks its fixed reason. No production change belongs to R4.
+
+R5 extends findModuleSpecifierImporters to literal lazy imports and moduleReach to runtime bindings that convey the built-in module loader, including aliases and re-exports. runtimeModuleSet already aggregates their dynamic findings. Its existing function body and every merge-gate assertion and name are preserved. All 55 architecture tests passed, including the other two importer callers.
+
+R6 changes only capabilityRecordFilename in production. It captures host once, detects Linux by field presence, captures and validates the five string values, and hashes the three original identity fields. Tests cover the hidden surplus key, mixed observations, whole binary hash, invalid filename values, individual read counts and unchanged valid names. The private store is under the fixture’s own home-child directory.
+
+R7’s standalone script goes through composeLiveSession and the real founder client. Its isolated process forwards Ledger.append and uses the snapshot IDs the build copied from the launched facts. The test observer independently uses the build’s own ledger instance. Rejection evidence uses two runs so the interruption’s final session_closing and the founder’s NO RESULT are both visible. This refines the opening’s planned evidence routing. Both rejection handles report only IDs of their own spawned children. The packet states every omitted field beside its excerpt.
+
+### Test coverage
+
+| B27 item | File | Test |
+| --- | --- | --- |
+| 6 | apps/madbridge/test/h3-governance.test.tsx | A confirmed close sends the fixed operator reason |
+| 6 | apps/madbridge/test/h3-governance.test.tsx | A disconnected governance pane displays its control word |
+| 6 | apps/madbridge/test/h3-governance.test.tsx | An unknown connection displays its governance control word |
+| 7 | packages/protocol/test/h3-capability-record.test.ts | Filename construction reads each Linux host value once |
+| 7 | packages/protocol/test/h3-capability-record.test.ts | Filename construction reads record.host once |
+| 7 | packages/protocol/test/h3-capability-record.test.ts | Linux filenames reject empty and non-string host values |
+| 7 | packages/protocol/test/h3-capability-record.test.ts | Linux records reject a non-enumerable macOS host field |
+| 7 | packages/protocol/test/h3-capability-record.test.ts | Mixed Linux and macOS observations make a macOS record stale |
+| 7 | packages/protocol/test/h3-capability-record.test.ts | Valid macOS and Linux records keep their filenames |
+| 7 | packages/storage/test/h3-capability-store.test.ts | Linux selection distinguishes two binary hashes sharing 63 digits |
+| 2 | packages/supervisor/test/h3-termination.test.ts | A published incident leaves durable closing on incomplete containment |
+| 2 | packages/supervisor/test/h3-termination.test.ts | Founder close leaves durable closing and shows NO RESULT on incomplete containment |
+| 2 | packages/supervisor/test/h3-termination.test.ts | Interruption leaves durable closing on incomplete containment |
+| 2 | packages/supervisor/test/h3-termination.test.ts | The live terminator rejects a host without a completed fact stream at the outer bound |
+| 3 | test/phase3b/h3-close-active.test.ts | A rejected close bounds the fact drain and releases every resource |
+| 3 | test/phase3b/h3-close-active.test.ts | A returning close bounds the fact drain and releases every resource |
+| 3 | test/phase3b/h3-close-active.test.ts | A settled fact stream immediately cancels the close deadline in a child runtime |
+| 3 | test/phase3b/h3-close-active.test.ts | An interrupted closing session bounds the fact drain and releases every resource |
+| 4 | test/phase3b/h3-composition-failures.test.ts | Activate and present report their own failures after a rejected close releases resources |
+| 1 | test/phase3b/h3-founder-close.test.ts | Founder close records session_closed after both hosts and their children and groups are gone |
+| 5 | test/phase3b/h3-pty-terminate.test.ts | PTY termination keeps earlier legality refusals including a closed session |
+| 5 | test/phase3b/h3-pty-terminate.test.ts | Three broker clients refuse legal PTY termination without a frame or a state change |
+
+The implementation commit chain, with full parents and subjects, follows. 451-commits.log · SHA-256 55719ba5fea56e5892279e6467ec2f63736099dde551356c8ce480fdbd2736f5
+
+```text
+19c35fb4b0d98184f00aba3423e066f78e8b72a9 af3099e187e8f87b9e751eade18f8641fd5ffd3c docs(verification): open the H3 build log with its task detail
+47d49a1cfcdd7d4412543b2b0125518b92f0aeaa 19c35fb4b0d98184f00aba3423e066f78e8b72a9 fix(supervisor): await live process containment before session closure
+4bd0a0ccea0efaa39f96c111ba6f9e53d61e2382 47d49a1cfcdd7d4412543b2b0125518b92f0aeaa fix(tui): bound host draining and release failed compositions
+e7b04c1d338d388e9c24820314a39227f33e4dfa 4bd0a0ccea0efaa39f96c111ba6f9e53d61e2382 fix(broker): refuse unavailable PTY termination after authorization
+fcca244bbe330dbc2e9b669fb51ca6291dfef08e e7b04c1d338d388e9c24820314a39227f33e4dfa test(tui): verify disconnected controls and the confirmed close reason
+00e60f5bb4554f9b116e80c78fa138bd707247fc fcca244bbe330dbc2e9b669fb51ca6291dfef08e test(architecture): cover runtime loaders and lazy module imports
+2f9f2db8683771cc8e1ae6add24f4565a5454f04 00e60f5bb4554f9b116e80c78fa138bd707247fc fix(protocol): validate captured Linux capability filename fields
+ff36fe9577744f3639326566a487ea389dd00309 2f9f2db8683771cc8e1ae6add24f4565a5454f04 docs(verification): capture offline H3 close and refusal evidence
+f257369bb25dac654892b9bcac8ce26e5f507ca2 ff36fe9577744f3639326566a487ea389dd00309 fix(evidence): require execution identities before probing the close
+d81ed2eba02140a012fb7598b1e7a8cf3f223200 f257369bb25dac654892b9bcac8ce26e5f507ca2 fix(test): wait for an interruption already closing the offline build
+```
+
+### Paths and changes
+
+426-name-status.log · SHA-256 db26793b5d6d7d57b9ece5b76efba4cc06965a009ddd5f36ef5712e2d12091ec
+
+```text
+M	apps/madbridge/src/tui/live/composition.ts
+A	apps/madbridge/test/h3-governance.test.tsx
+A	docs/verification/phase-3b-h3-build-log.md
+A	docs/verification/phase-3b-h3-evidence.md
+M	packages/broker/src/in-process-client.ts
+M	packages/broker/test/in-process-client.test.ts
+M	packages/protocol/src/capability-record.ts
+A	packages/protocol/test/h3-capability-record.test.ts
+A	packages/storage/test/h3-capability-store.test.ts
+M	packages/supervisor/src/build.ts
+A	packages/supervisor/test/h3-termination.test.ts
+A	scripts/phase3b/h3-evidence.ts
+M	test/phase3a/architecture-phase3a.test.ts
+M	test/phase3a/harness-separation.test.ts
+A	test/phase3b/h3-broker.ts
+A	test/phase3b/h3-capability.ts
+A	test/phase3b/h3-close-active.test.ts
+A	test/phase3b/h3-close-active.ts
+A	test/phase3b/h3-close-observation.ts
+A	test/phase3b/h3-composition-child.ts
+A	test/phase3b/h3-composition-failures.test.ts
+A	test/phase3b/h3-drain-child.ts
+A	test/phase3b/h3-fixture.ts
+A	test/phase3b/h3-founder-close.test.ts
+A	test/phase3b/h3-process.ts
+A	test/phase3b/h3-pty-observation.ts
+A	test/phase3b/h3-pty-terminate.test.ts
+A	test/phase3b/h3-rejection.ts
+M	test/phase3b/offline.ts
+```
+
+The complete implementation diff including each new file and helper function is in 450-implementation-diff.log · SHA-256 0abc4c99b9caa0cbbcbd2ce2543b50ac0ebb66c40e9ae139abbffa7b18c54d53.
+
+### Existing-file diffs and the separation pin
+
+B21 item 6 changes the build pin from f728e1e37b0e9907f21875b2396eb2e1025718295d9bcfed7b61216ba1271854 to 85e963de3099f75deec235b4ea61871505de58602a8d0660c80e20b302356509. The other three pins remained at the opening values. Trailing whitespace is removed from every quoted diff.
+
+432-source-diff.log · SHA-256 cb33dd7a07842c05128815f13a8988a6ecd198b2204aa9af96c3638265b570fb
+
+```text
+diff --git a/packages/supervisor/src/build.ts b/packages/supervisor/src/build.ts
+index 94a8d5b..590edfe 100644
+--- a/packages/supervisor/src/build.ts
++++ b/packages/supervisor/src/build.ts
+@@ -559,6 +559,49 @@ export async function runTransactionalBuild(input: BuildInput): Promise<BuildRes
+   return executeBuild(publicBuildInput(input), {});
+ }
+
++export async function terminateLiveGovernedProcesses(
++  hosts: readonly BuildHostResource[],
++  children: readonly BuildChildResource[],
++): Promise<void> {
++  const deadline = performance.now() + HOST_DEADLINES_MS.outerBound;
++  await Promise.all(hosts.map(async host => {
++    const child = children.find(resource => resource.executionId === host.executionId);
++    const pids = new Set([host.hostPid]);
++    const groups = new Set<number>();
++    if (child?.childPid != null) pids.add(child.childPid);
++    if (child?.pgid != null) groups.add(child.pgid);
++
++    let ended = false;
++    let bypassed = false;
++    const drain = async () => {
++      for await (const fact of host.handle.facts()) {
++        if (fact.kind !== "launched") continue;
++        pids.add(fact.childPid);
++        groups.add(fact.pgid);
++        if (bypassed) host.handle.killPgid();
++      }
++    };
++    // A failed pump is terminal too. Neither stream outcome proves PID absence.
++    void drain().then(() => { ended = true; }, () => { ended = true; });
++    const pgid = child?.pgid ?? 0;
++    const outcome = await escalateWedgedHost(host.handle, pgid, host.hostPid);
++    bypassed = outcome.state !== "S1";
++    host.handle.closeStdin();
++    if (bypassed) host.handle.killPgid();
++
++    while (performance.now() < deadline) {
++      if (ended && [...pids].every(pid => !rollbackProcessAlive(pid))
++        && [...groups].every(group => !rollbackProcessAlive(-group))) return;
++      await Bun.sleep(Math.min(10, Math.max(1, deadline - performance.now())));
++    }
++    // A delegated ladder that exhausted its completion bound permits bypass.
++    bypassed = true;
++    if (outcome.state === "S1") await escalateWedgedHost(host.handle, pgid, host.hostPid);
++    host.handle.killPgid();
++    throw new Error("live host containment incomplete");
++  }));
++}
++
+ export function runLiveTransactionalBuild(input: LiveBuildInput): Promise<BuildResult> {
+   return executeBuild(publicBuildInput(input), {}, { signal: input.signal, attesterFor: input.attesterFor });
+ }
+@@ -697,6 +740,7 @@ async function executeBuild(
+     sources,
+     terminateGovernedProcesses:
+       terminateGovernedProcesses ??
++      (live ? () => terminateLiveGovernedProcesses(hosts, children) : undefined) ??
+       (async () => {
+         for (const host of hosts) {
+           try {
+```
+
+433-source-diff.log · SHA-256 35ea09d72831a178d528fce52ba9e09535c55421f8c2cb9476bbb7106b2e39cb
+
+```text
+diff --git a/apps/madbridge/src/tui/live/composition.ts b/apps/madbridge/src/tui/live/composition.ts
+index 49a5092..0195c84 100644
+--- a/apps/madbridge/src/tui/live/composition.ts
++++ b/apps/madbridge/src/tui/live/composition.ts
+@@ -1,3 +1,4 @@
++import { scheduler } from "node:timers/promises";
+ import type { BrokerClient } from "@madventures/broker";
+ import { parseTaskEnvelope, type TaskEnvelopeV1 } from "@madventures/protocol";
+ import { attestClaudeSession } from "@madventures/adapter-claude-code";
+@@ -40,15 +41,29 @@ export function createStartAttesters(): LiveBuildInput["attesterFor"] {
+   };
+ }
+
+-async function closeActive(state: PartialBuildState): Promise<void> {
+-  const phase = (await state.client!.getSnapshot()).phase;
+-  if (phase === "active" || phase === "paused") await state.broker!.founderClose(crypto.randomUUID());
+-  for (const host of state.hosts) {
+-    for await (const _ of host.handle.facts()) { /* Wait for host exit before releasing the ledger. */ }
++export async function closeActive(state: PartialBuildState): Promise<void> {
++  try {
++    try {
++      const phase = (await state.client!.getSnapshot()).phase;
++      if (phase === "active" || phase === "paused") await state.broker!.founderClose(crypto.randomUUID());
++    } finally {
++      const controller = new AbortController();
++      try {
++        const drained = Promise.all(state.hosts.map(async host => {
++          for await (const _ of host.handle.facts()) { /* Drain until the host finishes. */ }
++        }));
++        // HOST_DEADLINES_MS.outerBound in packages/pty-host/src/signals.ts.
++        const deadline = scheduler.wait(5000, { signal: controller.signal }).then(() => {
++          throw new Error("host fact drain deadline");
++        });
++        await Promise.race([drained, deadline]);
++      } finally { controller.abort(); }
++    }
++  } finally {
++    const releases = await Promise.allSettled(state.adapters.map(async adapter => adapter.disconnect()));
++    try { await state.client?.close(); } finally { state.ledger?.close(); }
++    for (const release of releases) if (release.status === "rejected") throw release.reason;
+   }
+-  for (const adapter of state.adapters) await adapter.disconnect();
+-  await state.client!.close();
+-  state.ledger!.close();
+ }
+
+ export async function composeLiveSession(start: Start): Promise<Result> {
+@@ -78,11 +93,11 @@ export async function composeLiveSession(start: Start): Promise<Result> {
+     let closing: Promise<void> | undefined;
+     const close = () => closing ??= closeActive(built.state);
+     if (!built.state.client || built.snapshot.phase !== "active") {
+-      await close();
++      await close().catch(() => {});
+       return failed("activate");
+     }
+     try { await start.present(built.state.client); }
+-    catch { await close(); return failed("present"); }
++    catch { await close().catch(() => {}); return failed("present"); }
+     return { exitCode: 0, close };
+   } finally {
+     caller.removeEventListener("abort", abort);
+```
+
+434-source-diff.log · SHA-256 b39d451cd23a26e62b08c16b0142bf7e198c537403b1c9663b89380d0328f3ec
+
+```text
+diff --git a/packages/broker/src/in-process-client.ts b/packages/broker/src/in-process-client.ts
+index ed97b01..7b87ef8 100644
+--- a/packages/broker/src/in-process-client.ts
++++ b/packages/broker/src/in-process-client.ts
+@@ -382,6 +382,8 @@ function bindClient(broker: RuntimeBroker, principal: ClientPrincipal, bridges?:
+       finally { if (inFlight.get(executionId) === next) inFlight.delete(executionId); }
+     }
+     switch (captured.kind) {
++      case "pty_terminate":
++        return { ok: false, commandId, error: "invariant_failure", detail: "pty termination unavailable" };
+       case "approval_resolve": {
+         if (!snapshot.pendingApprovals.some(approval => approval.id === captured.approvalId)) {
+           return { ok: false, commandId, error: "approval_not_pending", detail: "approval is not pending" };
+```
+
+435-source-diff.log · SHA-256 3c8c1d644665f726f5074aba7fb51ba894a35dc40803a2fd7ee32659f52ee514
+
+```text
+diff --git a/packages/protocol/src/capability-record.ts b/packages/protocol/src/capability-record.ts
+index b40deb6..8456e7b 100644
+--- a/packages/protocol/src/capability-record.ts
++++ b/packages/protocol/src/capability-record.ts
+@@ -447,8 +447,16 @@ export function capabilityRecordFilename(record: CapabilityRecordV1): string {
+   if (typeof binarySha256 !== "string" || !SHA256_HEX.test(binarySha256)) {
+     reject("schema", "binary_sha256");
+   }
+-  if (record.host.os_name !== undefined) {
+-    const { os_name, os_version, kernel_release } = record.host;
++  const host = record.host;
++  if (host === null || typeof host !== "object") reject("schema", "host");
++  if (LINUX_HOST_FIELDS.some(field => field in host)) {
++    const checked = {} as Record<(typeof LINUX_HOST_FIELDS)[number], string>;
++    for (const field of LINUX_HOST_FIELDS) {
++      const value = host[field];
++      if (typeof value !== "string" || value.length === 0) reject("schema", "host." + field);
++      checked[field] = value;
++    }
++    const { os_name, os_version, kernel_release } = checked;
+     const hostHash = sha256CanonicalSync({ os_name, os_version, kernel_release });
+     return `${evaluatedAt}-${binarySha256}-linux-${hostHash}.json`;
+   }
+```
+
+436-source-diff.log · SHA-256 9497cefc1b79d47bc74019186ebedd736b82e930161d1e3963ae638e8c49ed5c
+
+```text
+diff --git a/test/phase3a/harness-separation.test.ts b/test/phase3a/harness-separation.test.ts
+index 5468f39..444d667 100644
+--- a/test/phase3a/harness-separation.test.ts
++++ b/test/phase3a/harness-separation.test.ts
+@@ -27,7 +27,7 @@ const EXCEPTIONS: Readonly<Record<string, { sha256: string; call?: string }>> =
+     sha256: "9210012a505848a7379ab7b9cf9d840f33197de58f85b23c359653760479c603", call: "PAYLOAD_SHAPE[knownType](payload)",
+   },
+   "packages/supervisor/src/build.ts": {
+-    sha256: "f728e1e37b0e9907f21875b2396eb2e1025718295d9bcfed7b61216ba1271854", call: "host.handle.facts()[Symbol.asyncIterator]()",
++    sha256: "85e963de3099f75deec235b4ea61871505de58602a8d0660c80e20b302356509", call: "host.handle.facts()[Symbol.asyncIterator]()",
+   },
+ };
+
+```
+
+437-source-diff.log · SHA-256 37155b815f970a488afb439ad778040e6843755092b5d3671b83bf36a077a7c9
+
+```text
+diff --git a/test/phase3a/architecture-phase3a.test.ts b/test/phase3a/architecture-phase3a.test.ts
+index 7999b91..cbab61a 100644
+--- a/test/phase3a/architecture-phase3a.test.ts
++++ b/test/phase3a/architecture-phase3a.test.ts
+@@ -1273,11 +1273,13 @@ function findModuleSpecifierImporters(root: string, moduleBaseName: string): str
+     );
+     let matched = false;
+     const visit = (node: ts.Node): void => {
+-      const specifier =
+-        (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier
+-          ? node.moduleSpecifier
+-          : null;
+-      if (specifier && ts.isStringLiteral(specifier)) {
++      let specifier: ts.Expression | undefined;
++      if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
++        specifier = node.moduleSpecifier;
++      } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
++        specifier = node.arguments[0];
++      }
++      if (specifier && ts.isStringLiteralLike(specifier)) {
+         const segments = specifier.text.replace(/\\/g, "/").split("/").filter(Boolean);
+         const withoutExtension = (segment: string | undefined) => segment?.replace(/\.[cm]?[jt]sx?$/, "");
+         let lastSegment = withoutExtension(segments.pop());
+@@ -2252,6 +2254,9 @@ describe("Phase 3A merge gate", () => {
+       scriptKindFor(file),
+     );
+     const reach: ModuleReach = { imports: [], dynamic: [], hostGlobals: [] };
++    const isModuleBuiltin = (specifier: string) => specifier === "node:module" || specifier === "module";
++    const grantsLoader = (element: ts.ImportSpecifier | ts.ExportSpecifier) =>
++      !element.isTypeOnly && ["createRequire", "default", "Module"].includes((element.propertyName ?? element.name).text);
+     const visit = (node: ts.Node): void => {
+       if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+         const clause = node.importClause;
+@@ -2264,9 +2269,21 @@ describe("Phase 3A merge gate", () => {
+               ts.isNamedImports(named) &&
+               named.elements.length > 0 &&
+               named.elements.every((element) => element.isTypeOnly)));
+-        reach.imports.push({ specifier: node.moduleSpecifier.text, typeOnly });
++        const specifier = node.moduleSpecifier.text;
++        reach.imports.push({ specifier, typeOnly });
++        // The factory can be aliased or passed on. Track the runtime binding at its source.
++        if (isModuleBuiltin(specifier) && !typeOnly && clause &&
++            (clause.name || (named && (ts.isNamespaceImport(named) || named.elements.some(grantsLoader))))) {
++          reach.dynamic.push(node.getText(sourceFile));
++        }
+       } else if (ts.isExportDeclaration(node) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
+-        reach.imports.push({ specifier: node.moduleSpecifier.text, typeOnly: node.isTypeOnly });
++        const specifier = node.moduleSpecifier.text;
++        reach.imports.push({ specifier, typeOnly: node.isTypeOnly });
++        const bindings = node.exportClause;
++        if (isModuleBuiltin(specifier) && !node.isTypeOnly &&
++            (!bindings || ts.isNamespaceExport(bindings) || bindings.elements.some(grantsLoader))) {
++          reach.dynamic.push(node.getText(sourceFile));
++        }
+       } else if (
+         ts.isImportEqualsDeclaration(node) ||
+         (ts.isCallExpression(node) &&
+```
+
+438-source-diff.log · SHA-256 5611bdf573ecbd1090fb5367ded35783273da027f61321222fd627cff618073b
+
+```text
+diff --git a/packages/broker/test/in-process-client.test.ts b/packages/broker/test/in-process-client.test.ts
+index 0d4347d..15a6fbe 100644
+--- a/packages/broker/test/in-process-client.test.ts
++++ b/packages/broker/test/in-process-client.test.ts
+@@ -710,7 +710,7 @@ test("Task49 prerequisite dispatch uses the same command kind that passed author
+   } as BrokerCommand;
+   try {
+     const before = ledger.readAfter(0);
+-    expect((await client.request(command)).ok).toBe(true);
++    expect(await client.request(command)).toEqual({ ok: false, commandId: "mutable-kind", error: "invariant_failure", detail: "pty termination unavailable" });
+     expect(ledger.readAfter(0)).toEqual(before);
+     expect((await client.getSnapshot()).phase).toBe("active");
+     expect(reads).toBe(1);
+```
+
+439-source-diff.log · SHA-256 5a020b6757335e99e62c8e6619ca18f34cbb9589f0d24b98ff838c0bfd3c20f3
+
+```text
+diff --git a/test/phase3b/offline.ts b/test/phase3b/offline.ts
+index de69c13..6ca0627 100644
+--- a/test/phase3b/offline.ts
++++ b/test/phase3b/offline.ts
+@@ -74,7 +74,17 @@ export async function closeOfflineBuild(result: BuildResult): Promise<void> {
+     return;
+   }
+   const state = result.state;
+-  if ((await state.client!.getSnapshot()).phase !== "closed") await state.broker!.founderClose("offline-close");
++  const phase = (await state.client!.getSnapshot()).phase;
++  if (phase === "closing") {
++    const deadline = performance.now() + 10_000;
++    while ((await state.client!.getSnapshot()).phase !== "closed") {
++      const remaining = deadline - performance.now();
++      if (remaining <= 0) throw new Error("Offline cleanup waited 10,000 ms for session closure");
++      await Bun.sleep(Math.min(10, remaining));
++    }
++  } else if (phase !== "closed") {
++    await state.broker!.founderClose("offline-close");
++  }
+   for (const host of state.hosts) {
+     // Drain to host exit before deleting the disposable files.
+     for await (const _ of host.handle.facts()) { }
+```
+
+### Deliberate breaks
+
+Each run followed its own checked runtime and load admission. Each restore checked an empty path status and equal working and committed SHA-256 values. Every completed break reached its target on the first attempt.
+
+### Break 1c
+
+Diff with trailing whitespace removed. 137-break-1c-diff.log · SHA-256 90f018192514fdc3770b18755d1f95a245a8245080827b577335e484d505d5cb
+
+```text
+diff --git a/apps/madbridge/src/tui/live/composition.ts b/apps/madbridge/src/tui/live/composition.ts
+index 0195c84..a16bedd 100644
+--- a/apps/madbridge/src/tui/live/composition.ts
++++ b/apps/madbridge/src/tui/live/composition.ts
+@@ -42,7 +42,7 @@ export function createStartAttesters(): LiveBuildInput["attesterFor"] {
+ }
+
+ export async function closeActive(state: PartialBuildState): Promise<void> {
+-  try {
++  {
+     try {
+       const phase = (await state.client!.getSnapshot()).phase;
+       if (phase === "active" || phase === "paused") await state.broker!.founderClose(crypto.randomUUID());
+@@ -59,7 +59,8 @@ export async function closeActive(state: PartialBuildState): Promise<void> {
+         await Promise.race([drained, deadline]);
+       } finally { controller.abort(); }
+     }
+-  } finally {
++  }
++  {
+     const releases = await Promise.allSettled(state.adapters.map(async adapter => adapter.disconnect()));
+     try { await state.client?.close(); } finally { state.ledger?.close(); }
+     for (const release of releases) if (release.status === "rejected") throw release.reason;
+```
+
+Target assertions and all other test results in the same file. 141-break-1c-test.log · SHA-256 92c076e094ffb2a92f3b4d0094fec271fdb90e4a6109a883b4e64096f94e9905
+
+```text
+test/phase3b/h3-close-active.test.ts:
+14 |     expect(observation.elapsed).toBeLessThan(6500);
+15 |     expect(observation.outcome).toBe("host fact drain deadline");
+16 |     expect(observation.drained).toEqual(["begin"]);
+17 |     expect(observation.startingPhase).toBe(mode === "interrupted" ? "closing" : "active");
+18 |     expect(observation.terminations).toBe(1);
+19 |     expect(observation.released).toEqual(["builder", "reviewer", "client", "ledger"]);
+                                      ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "builder",
+-   "reviewer",
+-   "client",
+-   "ledger",
+- ]
++ []
+
+- Expected  - 6
++ Received  + 1
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:19:34)
+(fail) A returning close bounds the fact drain and releases every resource [5025.05ms]
+14 |     expect(observation.elapsed).toBeLessThan(6500);
+15 |     expect(observation.outcome).toBe("host fact drain deadline");
+16 |     expect(observation.drained).toEqual(["begin"]);
+17 |     expect(observation.startingPhase).toBe(mode === "interrupted" ? "closing" : "active");
+18 |     expect(observation.terminations).toBe(1);
+19 |     expect(observation.released).toEqual(["builder", "reviewer", "client", "ledger"]);
+                                      ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "builder",
+-   "reviewer",
+-   "client",
+-   "ledger",
+- ]
++ []
+
+- Expected  - 6
++ Received  + 1
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:19:34)
+(fail) A rejected close bounds the fact drain and releases every resource [5025.87ms]
+14 |     expect(observation.elapsed).toBeLessThan(6500);
+15 |     expect(observation.outcome).toBe("host fact drain deadline");
+16 |     expect(observation.drained).toEqual(["begin"]);
+17 |     expect(observation.startingPhase).toBe(mode === "interrupted" ? "closing" : "active");
+18 |     expect(observation.terminations).toBe(1);
+19 |     expect(observation.released).toEqual(["builder", "reviewer", "client", "ledger"]);
+                                      ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "builder",
+-   "reviewer",
+-   "client",
+-   "ledger",
+- ]
++ []
+
+- Expected  - 6
++ Received  + 1
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:19:34)
+(fail) An interrupted closing session bounds the fact drain and releases every resource [5026.72ms]
+(pass) A settled fact stream immediately cancels the close deadline in a child runtime [69.40ms]
+
+ 1 pass
+ 3 fail
+ 28 expect() calls
+Ran 4 tests across 1 file. [15.18s]
+```
+
+Restored path and committed SHA-256 comparison. 142-break-1c-restore.log · SHA-256 92a247d4dccd5bfce877dc172cc3f1e6f6dd8965dec491fdbd0f4e2cf35a4f82
+
+```text
+Working 6f333a0bd238ae816d588d16166a88b8e1adb67b57bb572b6e39740783b767eb  tui/apps/madbridge/src/tui/live/composition.ts
+Committed 6f333a0bd238ae816d588d16166a88b8e1adb67b57bb572b6e39740783b767eb  -
+```
+
+### Break 1d
+
+Diff with trailing whitespace removed. 144-break-1d-diff.log · SHA-256 09a4ea176af0a14228d53230272d14fc4b1ab7955e12c9db2f25cf6423371d33
+
+```text
+diff --git a/apps/madbridge/src/tui/live/composition.ts b/apps/madbridge/src/tui/live/composition.ts
+index 0195c84..5d640fc 100644
+--- a/apps/madbridge/src/tui/live/composition.ts
++++ b/apps/madbridge/src/tui/live/composition.ts
+@@ -52,11 +52,7 @@ export async function closeActive(state: PartialBuildState): Promise<void> {
+         const drained = Promise.all(state.hosts.map(async host => {
+           for await (const _ of host.handle.facts()) { /* Drain until the host finishes. */ }
+         }));
+-        // HOST_DEADLINES_MS.outerBound in packages/pty-host/src/signals.ts.
+-        const deadline = scheduler.wait(5000, { signal: controller.signal }).then(() => {
+-          throw new Error("host fact drain deadline");
+-        });
+-        await Promise.race([drained, deadline]);
++        await drained;
+       } finally { controller.abort(); }
+     }
+   } finally {
+```
+
+Target assertions and all other test results in the same file. 148-break-1d-test.log · SHA-256 6bf476d89ffe83c1843ee70bfcc8df80b68943cfdfef6f9b70a2d5a8456e4552
+
+```text
+test/phase3b/h3-close-active.test.ts:
+ 8 | ] as const;
+ 9 |
+10 | for (const [mode, name] of cases) {
+11 |   test(name, async () => {
+12 |     const observation = await observeDrain(mode);
+13 |     expect(observation.outcome).not.toBe("ceiling");
+                                         ^
+error: expect(received).not.toBe(expected)
+
+Expected: not "ceiling"
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:13:37)
+(fail) A returning close bounds the fact drain and releases every resource [6514.24ms]
+ 8 | ] as const;
+ 9 |
+10 | for (const [mode, name] of cases) {
+11 |   test(name, async () => {
+12 |     const observation = await observeDrain(mode);
+13 |     expect(observation.outcome).not.toBe("ceiling");
+                                         ^
+error: expect(received).not.toBe(expected)
+
+Expected: not "ceiling"
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:13:37)
+(fail) A rejected close bounds the fact drain and releases every resource [6522.27ms]
+ 8 | ] as const;
+ 9 |
+10 | for (const [mode, name] of cases) {
+11 |   test(name, async () => {
+12 |     const observation = await observeDrain(mode);
+13 |     expect(observation.outcome).not.toBe("ceiling");
+                                         ^
+error: expect(received).not.toBe(expected)
+
+Expected: not "ceiling"
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:13:37)
+(fail) An interrupted closing session bounds the fact drain and releases every resource [6527.84ms]
+(pass) A settled fact stream immediately cancels the close deadline in a child runtime [67.26ms]
+
+ 1 pass
+ 3 fail
+ 10 expect() calls
+Ran 4 tests across 1 file. [19.65s]
+```
+
+Restored path and committed SHA-256 comparison. 149-break-1d-restore.log · SHA-256 2da7d2e0d0aa453374640156ca85c3fa9c81f6239f4ab43106207ebec2a48d85
+
+```text
+Working 6f333a0bd238ae816d588d16166a88b8e1adb67b57bb572b6e39740783b767eb  tui/apps/madbridge/src/tui/live/composition.ts
+Committed 6f333a0bd238ae816d588d16166a88b8e1adb67b57bb572b6e39740783b767eb  -
+```
+
+### Break 1e
+
+Diff with trailing whitespace removed. 151-break-1e-diff.log · SHA-256 2a2d3bf776dfbac8df52bd464df0c5046f219cb96c02681f57394fe529a6916b
+
+```text
+diff --git a/apps/madbridge/src/tui/live/composition.ts b/apps/madbridge/src/tui/live/composition.ts
+index 0195c84..a6d0845 100644
+--- a/apps/madbridge/src/tui/live/composition.ts
++++ b/apps/madbridge/src/tui/live/composition.ts
+@@ -57,7 +57,7 @@ export async function closeActive(state: PartialBuildState): Promise<void> {
+           throw new Error("host fact drain deadline");
+         });
+         await Promise.race([drained, deadline]);
+-      } finally { controller.abort(); }
++      } finally { /* Wait runs to its deadline. */ }
+     }
+   } finally {
+     const releases = await Promise.allSettled(state.adapters.map(async adapter => adapter.disconnect()));
+```
+
+Target assertions and all other test results in the same file. 155-break-1e-test.log · SHA-256 b0bc9b251837edbed339134215fdfdfab9811e62b1159127c0f73c9b8f5f88fe
+
+```text
+test/phase3b/h3-close-active.test.ts:
+(pass) A returning close bounds the fact drain and releases every resource [5018.60ms]
+(pass) A rejected close bounds the fact drain and releases every resource [5024.44ms]
+(pass) An interrupted closing session bounds the fact drain and releases every resource [5022.06ms]
+21 | }
+22 |
+23 | test("A settled fact stream immediately cancels the close deadline in a child runtime", async () => {
+24 |   const child = await observeChild("h3-drain-child.ts");
+25 |   expect(child.code).not.toBe("ceiling");
+26 |   expect(child.elapsed).toBeLessThan(2500);
+                             ^
+error: expect(received).toBeLessThan(expected)
+
+Expected: < 2500
+Received: 5070.037124999999
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:26:25)
+(fail) A settled fact stream immediately cancels the close deadline in a child runtime [5083.60ms]
+
+ 3 pass
+ 1 fail
+ 23 expect() calls
+Ran 4 tests across 1 file. [20.17s]
+```
+
+Restored path and committed SHA-256 comparison. 156-break-1e-restore.log · SHA-256 c5cb0b556208528d385fd014941d1e5c2bfbfc8fe7938cf25f8243098a4cb339
+
+```text
+Working 6f333a0bd238ae816d588d16166a88b8e1adb67b57bb572b6e39740783b767eb  tui/apps/madbridge/src/tui/live/composition.ts
+Committed 6f333a0bd238ae816d588d16166a88b8e1adb67b57bb572b6e39740783b767eb  -
+```
+
+### Break 1f
+
+Diff with trailing whitespace removed. 158-break-1f-diff.log · SHA-256 56d2b2bcf44eb7398c3fa91d96be8ea23e27f8dc476a354c87e178de48bf72cd
+
+```text
+diff --git a/apps/madbridge/src/tui/live/composition.ts b/apps/madbridge/src/tui/live/composition.ts
+index 0195c84..ffe2120 100644
+--- a/apps/madbridge/src/tui/live/composition.ts
++++ b/apps/madbridge/src/tui/live/composition.ts
+@@ -93,7 +93,7 @@ export async function composeLiveSession(start: Start): Promise<Result> {
+     let closing: Promise<void> | undefined;
+     const close = () => closing ??= closeActive(built.state);
+     if (!built.state.client || built.snapshot.phase !== "active") {
+-      await close().catch(() => {});
++      await close();
+       return failed("activate");
+     }
+     try { await start.present(built.state.client); }
+```
+
+Target assertions and all other test results in the same file. 162-break-1f-test.log · SHA-256 7877ea67cf65e332959c1b257054e1403711d5f24d3639a73a412e866786e442
+
+```text
+test/phase3b/h3-composition-failures.test.ts:
+ 9 |   expect(cases).toHaveLength(2);
+10 |   for (const [index, step] of (["activate", "present"] as const).entries()) {
+11 |     const observation = cases[index];
+12 |     expect(observation.calls).toEqual(["preflight", "build", ...(step === "present" ? ["present"] : []), "snapshot", "facts"]);
+13 |     expect(observation.released).toEqual(["builder", "reviewer", "client", "ledger"]);
+14 |     expect(observation.threw).toBe(false);
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-composition-failures.test.ts:14:31)
+(fail) Activate and present report their own failures after a rejected close releases resources [116.84ms]
+
+ 0 pass
+ 1 fail
+ 6 expect() calls
+Ran 1 test across 1 file. [136.00ms]
+```
+
+Restored path and committed SHA-256 comparison. 163-break-1f-restore.log · SHA-256 f9c3fd021a6720828d6f7181913ad01b04fbfdbf3681c227e790850f75e63763
+
+```text
+Working 6f333a0bd238ae816d588d16166a88b8e1adb67b57bb572b6e39740783b767eb  tui/apps/madbridge/src/tui/live/composition.ts
+Committed 6f333a0bd238ae816d588d16166a88b8e1adb67b57bb572b6e39740783b767eb  -
+```
+
+### Break 1g
+
+Diff with trailing whitespace removed. 165-break-1g-diff.log · SHA-256 2cf78120c468af2647d7a9cbc4bf0ad17dd26fb7eb8be79e20a5e5e82efdde71
+
+```text
+diff --git a/apps/madbridge/src/tui/live/composition.ts b/apps/madbridge/src/tui/live/composition.ts
+index 0195c84..f785132 100644
+--- a/apps/madbridge/src/tui/live/composition.ts
++++ b/apps/madbridge/src/tui/live/composition.ts
+@@ -97,7 +97,7 @@ export async function composeLiveSession(start: Start): Promise<Result> {
+       return failed("activate");
+     }
+     try { await start.present(built.state.client); }
+-    catch { await close().catch(() => {}); return failed("present"); }
++    catch { await close(); return failed("present"); }
+     return { exitCode: 0, close };
+   } finally {
+     caller.removeEventListener("abort", abort);
+```
+
+Target assertions and all other test results in the same file. 169-break-1g-test.log · SHA-256 4728d059235911bbbbaac82331e8a913e1a34d0405db1d657b9333efbf923108
+
+```text
+test/phase3b/h3-composition-failures.test.ts:
+ 9 |   expect(cases).toHaveLength(2);
+10 |   for (const [index, step] of (["activate", "present"] as const).entries()) {
+11 |     const observation = cases[index];
+12 |     expect(observation.calls).toEqual(["preflight", "build", ...(step === "present" ? ["present"] : []), "snapshot", "facts"]);
+13 |     expect(observation.released).toEqual(["builder", "reviewer", "client", "ledger"]);
+14 |     expect(observation.threw).toBe(false);
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-composition-failures.test.ts:14:31)
+(fail) Activate and present report their own failures after a rejected close releases resources [116.81ms]
+
+ 0 pass
+ 1 fail
+ 10 expect() calls
+Ran 1 test across 1 file. [138.00ms]
+```
+
+Restored path and committed SHA-256 comparison. 170-break-1g-restore.log · SHA-256 e6651c87926a6fcb6615400e745daa77390719679e949968a67b2e22b4d80677
+
+```text
+Working 6f333a0bd238ae816d588d16166a88b8e1adb67b57bb572b6e39740783b767eb  tui/apps/madbridge/src/tui/live/composition.ts
+Committed 6f333a0bd238ae816d588d16166a88b8e1adb67b57bb572b6e39740783b767eb  -
+```
+
+### Break 2a
+
+Diff with trailing whitespace removed. 189-break-2a.log · SHA-256 47571282f8b20f96ea39b31b4871d8d62cc80f401b9bf2d5dddbc9a159acbcff
+
+```text
+diff --git a/packages/broker/src/in-process-client.ts b/packages/broker/src/in-process-client.ts
+index 7b87ef8..ed97b01 100644
+--- a/packages/broker/src/in-process-client.ts
++++ b/packages/broker/src/in-process-client.ts
+@@ -382,8 +382,6 @@ function bindClient(broker: RuntimeBroker, principal: ClientPrincipal, bridges?:
+       finally { if (inFlight.get(executionId) === next) inFlight.delete(executionId); }
+     }
+     switch (captured.kind) {
+-      case "pty_terminate":
+-        return { ok: false, commandId, error: "invariant_failure", detail: "pty termination unavailable" };
+       case "approval_resolve": {
+         if (!snapshot.pendingApprovals.some(approval => approval.id === captured.approvalId)) {
+           return { ok: false, commandId, error: "approval_not_pending", detail: "approval is not pending" };
+```
+
+Target assertions and all other test results in the same file. 193-target-2a.log · SHA-256 867c250d0d278afae69421f3b1169e0043b4834b63b98262a9a2db7decc9c637
+
+```text
+test/phase3b/h3-pty-terminate.test.ts:
+ 6 |   const fixture = privateFixture();
+ 7 |   try {
+ 8 |     const { legal } = await observePtyRefusal(fixture.root);
+ 9 |     expect(legal.map(row => row.id)).toEqual(["live-founder", "live-execution", "in-process-founder"]);
+10 |     for (const row of legal) {
+11 |       expect(row.result).toEqual({ ok: false, commandId: row.id, error: "invariant_failure", detail: "pty termination unavailable" });
+                              ^
+error: expect(received).toEqual(expected)
+
+  {
++   "acceptedSnapshotSeq": 3,
+    "commandId": "live-founder",
+-   "detail": "pty termination unavailable",
+-   "error": "invariant_failure",
+-   "ok": false,
++   "ok": true,
+  }
+
+- Expected  - 3
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-pty-terminate.test.ts:11:26)
+(fail) Three broker clients refuse legal PTY termination without a frame or a state change [421.73ms]
+(pass) PTY termination keeps earlier legality refusals including a closed session [390.58ms]
+
+ 1 pass
+ 1 fail
+ 10 expect() calls
+Ran 2 tests across 1 file. [834.00ms]
+```
+
+Restored path and committed SHA-256 comparison. 194-restore-2a.log · SHA-256 f90bc483919b71371428acbe535699964cd1b904d8ed37ef92f83040f58140c4
+
+```text
+Working 92788b825a891d447f7c8e7f32387e759c3a9c593eafa05e784bf9587cae67c9  tui/packages/broker/src/in-process-client.ts
+Committed 92788b825a891d447f7c8e7f32387e759c3a9c593eafa05e784bf9587cae67c9  -
+```
+
+### Break 2b
+
+Diff with trailing whitespace removed. 196-break-2b.log · SHA-256 5d5daa10b1b9349d0fb035d9ee8eb55c3f63bda6cd790bc6a29c38f3e621a948
+
+```text
+diff --git a/packages/broker/src/in-process-client.ts b/packages/broker/src/in-process-client.ts
+index 7b87ef8..bce329a 100644
+--- a/packages/broker/src/in-process-client.ts
++++ b/packages/broker/src/in-process-client.ts
+@@ -357,6 +357,9 @@ function bindClient(broker: RuntimeBroker, principal: ClientPrincipal, bridges?:
+     // Evaluate and dispatch the same values even when the caller supplies getters.
+     const captured = { ...command };
+     const commandId = captured.commandId;
++    if (captured.kind === "pty_terminate") {
++      return { ok: false, commandId, error: "invariant_failure", detail: "pty termination unavailable" };
++    }
+     const snapshot = projectSnapshot(broker.snapshotProjectionInput());
+     const legality = evaluateCommandLegality(captured, snapshot, evaluatedPrincipal);
+     if (!legality.ok) {
+@@ -382,8 +385,6 @@ function bindClient(broker: RuntimeBroker, principal: ClientPrincipal, bridges?:
+       finally { if (inFlight.get(executionId) === next) inFlight.delete(executionId); }
+     }
+     switch (captured.kind) {
+-      case "pty_terminate":
+-        return { ok: false, commandId, error: "invariant_failure", detail: "pty termination unavailable" };
+       case "approval_resolve": {
+         if (!snapshot.pendingApprovals.some(approval => approval.id === captured.approvalId)) {
+           return { ok: false, commandId, error: "approval_not_pending", detail: "approval is not pending" };
+```
+
+Target assertions and all other test results in the same file. 200-target-2b.log · SHA-256 5697b7ad624fa5f6b1c88ae8ce42a5d7a2bee410c8ba834eff25b2e30c1d4e28
+
+```text
+test/phase3b/h3-pty-terminate.test.ts:
+(pass) Three broker clients refuse legal PTY termination without a frame or a state change [404.97ms]
+19 |
+20 | test("PTY termination keeps earlier legality refusals including a closed session", async () => {
+21 |   const fixture = privateFixture();
+22 |   try {
+23 |     const { closed, mismatch } = await observePtyRefusal(fixture.root);
+24 |     expect(closed.result).toEqual({ ok: false, commandId: "closed-session", error: "session_not_writable", detail: "session is already closed" });
+                               ^
+error: expect(received).toEqual(expected)
+
+  {
+    "commandId": "closed-session",
+-   "detail": "session is already closed",
+-   "error": "session_not_writable",
++   "detail": "pty termination unavailable",
++   "error": "invariant_failure",
+    "ok": false,
+  }
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-pty-terminate.test.ts:24:27)
+(fail) PTY termination keeps earlier legality refusals including a closed session [406.68ms]
+
+ 1 pass
+ 1 fail
+ 17 expect() calls
+Ran 2 tests across 1 file. [833.00ms]
+```
+
+Restored path and committed SHA-256 comparison. 201-restore-2b.log · SHA-256 9dff7a585a58c6731bdbf4758d4de0362f89b7cb1ef38d357a7b34965d000aa6
+
+```text
+Working 92788b825a891d447f7c8e7f32387e759c3a9c593eafa05e784bf9587cae67c9  tui/packages/broker/src/in-process-client.ts
+Committed 92788b825a891d447f7c8e7f32387e759c3a9c593eafa05e784bf9587cae67c9  -
+```
+
+### Break 3a
+
+Diff with trailing whitespace removed. 231-break-3a.log · SHA-256 04817fd22c6e99de9551f17bf71fe46667698f19d9f282cb6b615c3ba84f3f00
+
+```text
+diff --git a/apps/madbridge/src/tui/panes/GovernancePane.tsx b/apps/madbridge/src/tui/panes/GovernancePane.tsx
+index 82bc115..4025177 100644
+--- a/apps/madbridge/src/tui/panes/GovernancePane.tsx
++++ b/apps/madbridge/src/tui/panes/GovernancePane.tsx
+@@ -53,7 +53,7 @@ export function GovernancePane({ active, state, controlWord }: GovernancePanePro
+     return (
+       <box flexGrow={1} flexDirection="column" borderStyle="single" borderColor={active ? POSEIDON.accent : POSEIDON.uiBorder} overflow="hidden">
+         <text>{fit(state?.connected === null ? "GOVERNANCE | UNKNOWN" : "GOVERNANCE | NOT CONNECTED")}</text>
+-        {controlWord && <text>{fit(controlWord)}</text>}
++
+         {state?.connected === false && <text>{fit("Writer / Token / Ownership: " + livenessWord(state))}</text>}
+         <text>{fit("No current permissions, verification, or review.")}</text>
+       </box>
+```
+
+Target assertions and all other test results in the same file. 235-target-3a.log · SHA-256 1f365212dfc3fdc02c5d0fc9fb1e7cfd39e3a236add0822d3bea586a14ff996f
+
+```text
+apps/madbridge/test/h3-governance.test.tsx:
+15 |     const view = await testRender(<GovernancePane active state={projection} controlWord={word} />, { width: 80, height: 10 });
+16 |     try {
+17 |       await view.flush();
+18 |       const frame = view.captureCharFrame();
+19 |       expect(frame).toContain("GOVERNANCE | " + title);
+20 |       expect(frame).toContain(word);
+                         ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "CLOSE SENT"
+Received: "┌──────────────────────────────────────────────────────────────────────────────┐\n│GOVERNANCE | NOT CONNECTED                                                    │\n│Writer / Token / Ownership: STREAM ENDED                                      │\n│No current permissions, verification, or review.                              │\n│                                                                              │\n│                                                                              │\n│                                                                              │\n│                                                                              │\n│                                                                              │\n└──────────────────────────────────────────────────────────────────────────────┘\n"
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/apps/madbridge/test/h3-governance.test.tsx:20:21)
+(fail) A disconnected governance pane displays its control word [36.02ms]
+15 |     const view = await testRender(<GovernancePane active state={projection} controlWord={word} />, { width: 80, height: 10 });
+16 |     try {
+17 |       await view.flush();
+18 |       const frame = view.captureCharFrame();
+19 |       expect(frame).toContain("GOVERNANCE | " + title);
+20 |       expect(frame).toContain(word);
+                         ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "NO RESULT"
+Received: "┌──────────────────────────────────────────────────────────────────────────────┐\n│GOVERNANCE | UNKNOWN                                                          │\n│No current permissions, verification, or review.                              │\n│                                                                              │\n│                                                                              │\n│                                                                              │\n│                                                                              │\n│                                                                              │\n│                                                                              │\n└──────────────────────────────────────────────────────────────────────────────┘\n"
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/apps/madbridge/test/h3-governance.test.tsx:20:21)
+(fail) An unknown connection displays its governance control word [18.52ms]
+(pass) A confirmed close sends the fixed operator reason [0.53ms]
+
+ 1 pass
+ 2 fail
+ 7 expect() calls
+Ran 3 tests across 1 file. [147.00ms]
+```
+
+Restored path and committed SHA-256 comparison. 236-restore-3a.log · SHA-256 3e2fb32e51dde315ba008daa8ce6ab32b02f13222314151cdfaef7e73bc32dd8
+
+```text
+Working d590ed1ba670129460cdfe080c726d2010f2a8a641a30cc0986c48d6226107b8  tui/apps/madbridge/src/tui/panes/GovernancePane.tsx
+Committed d590ed1ba670129460cdfe080c726d2010f2a8a641a30cc0986c48d6226107b8  -
+```
+
+### Break 3b
+
+Diff with trailing whitespace removed. 238-break-3b.log · SHA-256 f450d5db29a872e8d70b214a7c19f6ce73a0e852f571f93230663e01c0c9b6d7
+
+```text
+diff --git a/apps/madbridge/src/tui/live/session-control.ts b/apps/madbridge/src/tui/live/session-control.ts
+index 5ac617d..9a2dcb7 100644
+--- a/apps/madbridge/src/tui/live/session-control.ts
++++ b/apps/madbridge/src/tui/live/session-control.ts
+@@ -56,7 +56,7 @@ export class SessionControl {
+       }
+       const base = { commandId: crypto.randomUUID(), sessionId: snapshot.sessionId };
+       const command: BrokerCommand = verb === "resume" ? { ...base, kind: "session_resume" }
+-        : { ...base, kind: verb === "pause" ? "session_pause" : "session_close", reason };
++        : { ...base, kind: verb === "pause" ? "session_pause" : "session_close", reason: verb === "close" ? "" : reason };
+       this.show(verb.toUpperCase() + " SENT");
+       requested = true;
+       const result = await this.client.request(command);
+```
+
+Target assertions and all other test results in the same file. 242-target-3b.log · SHA-256 0a8dbec17a08f981b32ad08c276f22a685215af04673c3eb9d6a523e6e2d3f26
+
+```text
+apps/madbridge/test/h3-governance.test.tsx:
+(pass) A disconnected governance pane displays its control word [32.98ms]
+(pass) An unknown connection displays its governance control word [18.01ms]
+39 |     control.key("c");
+40 |     expect(fixture.commands).toHaveLength(0);
+41 |     control.key("\r");
+42 |     await received.promise;
+43 |     expect(fixture.commands).toHaveLength(1);
+44 |     expect(fixture.commands[0]).toMatchObject({ kind: "session_close", reason: "Operator confirmed session control." });
+                                     ^
+error: expect(received).toMatchObject(expected)
+
+  {
++   "commandId": "10f901cd-3f83-489b-9424-344d48eb89af",
+    "kind": "session_close",
+-   "reason": "Operator confirmed session control.",
++   "reason": "",
++   "sessionId": "offline-panes",
+  }
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/apps/madbridge/test/h3-governance.test.tsx:44:33)
+(fail) A confirmed close sends the fixed operator reason [1.31ms]
+
+ 2 pass
+ 1 fail
+ 7 expect() calls
+Ran 3 tests across 1 file. [129.00ms]
+```
+
+Restored path and committed SHA-256 comparison. 243-restore-3b.log · SHA-256 f71fdafc9066159235622e53adeb21e7e62490d92a401d7118907f7e96c860c3
+
+```text
+Working cd66673cf08c691eeb8d1921052d45873680687a029c43961106fc34649f7e4d  tui/apps/madbridge/src/tui/live/session-control.ts
+Committed cd66673cf08c691eeb8d1921052d45873680687a029c43961106fc34649f7e4d  -
+```
+
+### Break 4.6a
+
+Diff with trailing whitespace removed. 281-break-4.6a.log · SHA-256 abf4f7cae5f15c20f0d1ddd7a60287e2b53513d3e0141167eceaf923027ef058
+
+```text
+diff --git a/packages/protocol/src/capability-record.ts b/packages/protocol/src/capability-record.ts
+index 8456e7b..743f054 100644
+--- a/packages/protocol/src/capability-record.ts
++++ b/packages/protocol/src/capability-record.ts
+@@ -453,7 +453,7 @@ export function capabilityRecordFilename(record: CapabilityRecordV1): string {
+     const checked = {} as Record<(typeof LINUX_HOST_FIELDS)[number], string>;
+     for (const field of LINUX_HOST_FIELDS) {
+       const value = host[field];
+-      if (typeof value !== "string" || value.length === 0) reject("schema", "host." + field);
++      if (typeof value !== "string") reject("schema", "host." + field);
+       checked[field] = value;
+     }
+     const { os_name, os_version, kernel_release } = checked;
+```
+
+Target assertions and all other test results in the same file. 285-target-4.6a.log · SHA-256 58b6550d641117f7691f01ef8eb2ed62c6f806a2f6de668ddeefdd547c0e6d35
+
+```text
+packages/protocol/test/h3-capability-record.test.ts:
+(pass) Linux records reject a non-enumerable macOS host field [0.98ms]
+(pass) Mixed Linux and macOS observations make a macOS record stale [0.20ms]
+21 | test("Linux filenames reject empty and non-string host values", () => {
+22 |   const record = capability();
+23 |   for (const field of Object.keys(linuxHost)) {
+24 |     for (const invalid of ["", 7, null, undefined]) {
+25 |       const host = { ...linuxHost, [field]: invalid } as CapabilityRecordV1["host"];
+26 |       expect(() => capabilityRecordFilename({ ...record, host })).toThrow(CapabilityRecordError);
+                                                                       ^
+error: expect(received).toThrow(expected)
+
+Expected constructor: CapabilityRecordError
+
+Received function did not throw
+Received value: "2026-09-01T00:00:00.000Z-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-linux-fef1d3a1a2f5f905494851f66f5d580ca219726403d0c5c3d91b78f0e5dbd8ea.json"
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/packages/protocol/test/h3-capability-record.test.ts:26:67)
+(fail) Linux filenames reject empty and non-string host values [0.60ms]
+(pass) Filename construction reads record.host once [0.14ms]
+(pass) Filename construction reads each Linux host value once [0.13ms]
+(pass) Valid macOS and Linux records keep their filenames [0.15ms]
+
+ 5 pass
+ 1 fail
+ 13 expect() calls
+Ran 6 tests across 1 file. [14.00ms]
+```
+
+Restored path and committed SHA-256 comparison. 286-restore-4.6a.log · SHA-256 8e6f9da27f493e9a0d4b56cb148ac9647a18fb33019895c5e0a568f88b76ff95
+
+```text
+Working cd97e39ba94c16067e41f8f09a10faf32a7c416c716c0a33ad7a62405ccb939d  tui/packages/protocol/src/capability-record.ts
+Committed cd97e39ba94c16067e41f8f09a10faf32a7c416c716c0a33ad7a62405ccb939d  -
+```
+
+### Break 4.6b
+
+Diff with trailing whitespace removed. 288-break-4.6b.log · SHA-256 267ccde01478bc899e71cc702556a5efa00792d87b62153482765e27074b5888
+
+```text
+diff --git a/packages/protocol/src/capability-record.ts b/packages/protocol/src/capability-record.ts
+index 8456e7b..0bdc853 100644
+--- a/packages/protocol/src/capability-record.ts
++++ b/packages/protocol/src/capability-record.ts
+@@ -449,7 +449,7 @@ export function capabilityRecordFilename(record: CapabilityRecordV1): string {
+   }
+   const host = record.host;
+   if (host === null || typeof host !== "object") reject("schema", "host");
+-  if (LINUX_HOST_FIELDS.some(field => field in host)) {
++  if (LINUX_HOST_FIELDS.some(field => field in record.host)) {
+     const checked = {} as Record<(typeof LINUX_HOST_FIELDS)[number], string>;
+     for (const field of LINUX_HOST_FIELDS) {
+       const value = host[field];
+```
+
+Target assertions and all other test results in the same file. 292-target-4.6b.log · SHA-256 0cc9c1f875a7170320f7cee351820c6e140b2138fe605c6736dfb1e9d9e8b857
+
+```text
+packages/protocol/test/h3-capability-record.test.ts:
+(pass) Linux records reject a non-enumerable macOS host field [0.93ms]
+(pass) Mixed Linux and macOS observations make a macOS record stale [0.20ms]
+(pass) Linux filenames reject empty and non-string host values [0.25ms]
+30 |
+31 | test("Filename construction reads record.host once", () => {
+32 |   const record = capability();
+33 |   let reads = 0;
+34 |   const name = capabilityRecordFilename({ ...record, get host() { reads++; return linuxHost; } });
+35 |   expect(reads).toBe(1);
+                     ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 2
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/packages/protocol/test/h3-capability-record.test.ts:35:17)
+(fail) Filename construction reads record.host once [0.69ms]
+(pass) Filename construction reads each Linux host value once [0.15ms]
+(pass) Valid macOS and Linux records keep their filenames [0.09ms]
+
+ 5 pass
+ 1 fail
+ 31 expect() calls
+Ran 6 tests across 1 file. [13.00ms]
+```
+
+Restored path and committed SHA-256 comparison. 293-restore-4.6b.log · SHA-256 cdee708f5ed2d77b1d646261f2fcfe622fd72da7060de149325cf1c13b2f9208
+
+```text
+Working cd97e39ba94c16067e41f8f09a10faf32a7c416c716c0a33ad7a62405ccb939d  tui/packages/protocol/src/capability-record.ts
+Committed cd97e39ba94c16067e41f8f09a10faf32a7c416c716c0a33ad7a62405ccb939d  -
+```
+
+### Break 4.6c
+
+Diff with trailing whitespace removed. 295-break-4.6c.log · SHA-256 10e3c0366ea34c8af79295cca239666ece0d6eeaa62012327710ac8b4c2960f4
+
+```text
+diff --git a/packages/protocol/src/capability-record.ts b/packages/protocol/src/capability-record.ts
+index 8456e7b..2cad96c 100644
+--- a/packages/protocol/src/capability-record.ts
++++ b/packages/protocol/src/capability-record.ts
+@@ -454,7 +454,7 @@ export function capabilityRecordFilename(record: CapabilityRecordV1): string {
+     for (const field of LINUX_HOST_FIELDS) {
+       const value = host[field];
+       if (typeof value !== "string" || value.length === 0) reject("schema", "host." + field);
+-      checked[field] = value;
++      checked[field] = host[field]!;
+     }
+     const { os_name, os_version, kernel_release } = checked;
+     const hostHash = sha256CanonicalSync({ os_name, os_version, kernel_release });
+```
+
+Target assertions and all other test results in the same file. 299-target-4.6c.log · SHA-256 ba42606e7ff7e58543771dae502cb924e92b4f385fc674926b328e2a0c6435dd
+
+```text
+packages/protocol/test/h3-capability-record.test.ts:
+(pass) Linux records reject a non-enumerable macOS host field [0.94ms]
+(pass) Mixed Linux and macOS observations make a macOS record stale [0.20ms]
+(pass) Linux filenames reject empty and non-string host values [0.27ms]
+(pass) Filename construction reads record.host once [0.28ms]
+45 |       return value;
+46 |     } });
+47 |   }
+48 |   const record = capability();
+49 |   const name = capabilityRecordFilename({ ...record, host });
+50 |   for (const field of Object.keys(linuxHost)) expect(reads.get(field)).toBe(1);
+                                                                            ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 2
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/packages/protocol/test/h3-capability-record.test.ts:50:72)
+(fail) Filename construction reads each Linux host value once [0.39ms]
+(pass) Valid macOS and Linux records keep their filenames [0.17ms]
+
+ 5 pass
+ 1 fail
+ 27 expect() calls
+Ran 6 tests across 1 file. [15.00ms]
+```
+
+Restored path and committed SHA-256 comparison. 300-restore-4.6c.log · SHA-256 d201526947faf5d82dcee42245a56b2239c8db94ef6e3c0cd62b84684c42846a
+
+```text
+Working cd97e39ba94c16067e41f8f09a10faf32a7c416c716c0a33ad7a62405ccb939d  tui/packages/protocol/src/capability-record.ts
+Committed cd97e39ba94c16067e41f8f09a10faf32a7c416c716c0a33ad7a62405ccb939d  -
+```
+
+### Break 4.6d
+
+Diff with trailing whitespace removed. 302-break-4.6d.log · SHA-256 8fe44cd7452508abbc93bec51973d494629bbe7716f444c47b16326f0812fbf6
+
+```text
+diff --git a/packages/protocol/src/capability-record.ts b/packages/protocol/src/capability-record.ts
+index 8456e7b..88b1eea 100644
+--- a/packages/protocol/src/capability-record.ts
++++ b/packages/protocol/src/capability-record.ts
+@@ -460,5 +460,5 @@ export function capabilityRecordFilename(record: CapabilityRecordV1): string {
+     const hostHash = sha256CanonicalSync({ os_name, os_version, kernel_release });
+     return `${evaluatedAt}-${binarySha256}-linux-${hostHash}.json`;
+   }
+-  return `${evaluatedAt}-${binarySha256.slice(0, 12)}.json`;
++  return `${evaluatedAt}-${binarySha256.slice(0, 12)}.txt`;
+ }
+```
+
+Target assertions and all other test results in the same file. 306-target-4.6d.log · SHA-256 9139a0d3b701736ae867cb76e9666daff1776624afbecb961f43e01b17fb66ec
+
+```text
+packages/protocol/test/h3-capability-record.test.ts:
+(pass) Linux records reject a non-enumerable macOS host field [1.04ms]
+(pass) Mixed Linux and macOS observations make a macOS record stale [0.23ms]
+(pass) Linux filenames reject empty and non-string host values [0.27ms]
+(pass) Filename construction reads record.host once [0.34ms]
+(pass) Filename construction reads each Linux host value once [0.18ms]
+52 | });
+53 |
+54 | test("Valid macOS and Linux records keep their filenames", () => {
+55 |   const record = capability();
+56 |   const mac = capability({ host: macHost });
+57 |   expect(capabilityRecordFilename(mac)).toBe("2026-09-01T00:00:00.000Z-aaaaaaaaaaaa.json");
+                                             ^
+error: expect(received).toBe(expected)
+
+Expected: "2026-09-01T00:00:00.000Z-aaaaaaaaaaaa.json"
+Received: "2026-09-01T00:00:00.000Z-aaaaaaaaaaaa.txt"
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/packages/protocol/test/h3-capability-record.test.ts:57:41)
+(fail) Valid macOS and Linux records keep their filenames [0.37ms]
+
+ 5 pass
+ 1 fail
+ 31 expect() calls
+Ran 6 tests across 1 file. [15.00ms]
+```
+
+Restored path and committed SHA-256 comparison. 307-restore-4.6d.log · SHA-256 1149ffaa7db2a2fc4bbff784f15c4a9c3bc3bee5ac6bf562d3a4175945bedd4d
+
+```text
+Working cd97e39ba94c16067e41f8f09a10faf32a7c416c716c0a33ad7a62405ccb939d  tui/packages/protocol/src/capability-record.ts
+Committed cd97e39ba94c16067e41f8f09a10faf32a7c416c716c0a33ad7a62405ccb939d  -
+```
+
+### Breaks assigned to the Founder
+
+1a declined under B15: it would reproduce premature closure in the real supervisor by selecting the base callback at build.ts:743. The B27 item 1 test in test/phase3b/h3-founder-close.test.ts, Founder close records session_closed after both hosts and their children and groups are gone, targets line 11. Assigned to the Founder under B16 item 2.
+1b declined under B15: it would make the live supervisor accept unconfirmed containment at build.ts:601. Its four B27 item 2 tests in packages/supervisor/test/h3-termination.test.ts target line 17: The live terminator rejects a host without a completed fact stream at the outer bound; Founder close leaves durable closing and shows NO RESULT on incomplete containment; Interruption leaves durable closing on incomplete containment; A published incident leaves durable closing on incomplete containment. Assigned to the Founder under B16 item 2.
+4.1 declined under B15 because the mutation would reproduce a production import-isolation bypass in commands/doctor.ts. B27 item 7 targets Phase 3A merge gate > merge gate item 13: production start is structurally unable to reach the runtime or harness, test/phase3a/architecture-phase3a.test.ts:2491, by exposing a PTY-host file through a runtime loader in the CLI module set. Assigned to the Founder under B16 item 2.
+4.2 declined under B15 because the mutation would reproduce a harness import-isolation bypass in test/phase3a/runtime-harness.ts. B27 item 7 targets Phase 3A merge gate > merge gate item 15: no production or harness path creates broker.sock, test/phase3a/architecture-phase3a.test.ts:2582, by adding the lazy socket-module load. Assigned to the Founder under B16 item 2.
+4.3 declined under B15 because the mutation would weaken host-shape admission for hidden fields. B27 item 7 targets Linux records reject a non-enumerable macOS host field, packages/protocol/test/h3-capability-record.test.ts:11, by changing the key enumeration of packages/protocol/src/capability-record.ts:233. Assigned to the Founder under B16 item 2.
+4.4 declined under B15 because the mutation would accept a mixed host identity as fresh. B27 item 7 targets Mixed Linux and macOS observations make a macOS record stale, packages/protocol/test/h3-capability-record.test.ts:18, by removing the observed operating-system guard at packages/protocol/src/capability-record.ts:423. Assigned to the Founder under B16 item 2.
+4.5 declined under B15 because the mutation would weaken binary identity selection in the capability store. B27 item 7 targets Linux selection distinguishes two binary hashes sharing 63 digits, packages/storage/test/h3-capability-store.test.ts:16, by shortening the digest comparison at packages/storage/src/capability-store.ts:149. Assigned to the Founder under B16 item 2.
+
+### Source transcripts and dependencies
+
+Corrected script SHA-256 b297d9b676cd20ec3c7bb13637cf753a2592d95fbc3a03801ae0fc4b02f13e79. Packet SHA-256 eb40b6a16906cadadb9ac5c43339b2bac0927ea06d05442281616f1ee213871c. Evidence SHA256.txt ff933a4b63bf64e02c179fcd105a3255bb6324b824705dcad3a8f174b88144d3.
+
+```text
+ca5474ef2d9f3b2f32b07a9d2323c19e39d09a566c66f0f248d6809dbe0c939a  founder-close.json
+2fac16c10734d1fdb617853ec9327d3222ffef59fcf4ceb9169e3e9072d221db  pty-refusal.json
+44aeb4f95ad17de3d97b0b2207dd35cd2594435df0c47c19044cebfb3dfac1ba  rejection-founder.json
+ff070054638788ab76eb2ebdd85b351b042e20a4b10a2a6b615954de02a455e9  rejection-interrupt.json
+50087770a0da4b808ad22b5bdd08bc2572ad255d002ccf8d0b859c74effe9831  corrected/founder-close.json
+2fac16c10734d1fdb617853ec9327d3222ffef59fcf4ceb9169e3e9072d221db  corrected/pty-refusal.json
+0a622fef0ecad67e9c65368c31503606c27ea2672bb49bd867b245cc4d017afa  corrected/rejection-founder.json
+6e03f8c8adfdfc50b3ae02579f5b6bc9d2e85211dfdce94ad0d6f40e1ac632be  corrected/rejection-interrupt.json
+```
+
+
+
+The application has source dependencies without corresponding package declarations. H3 adds no dependency declaration. M4 carried these relative imports under plan §2D item 5.
+
+The application package does not declare the source dependencies imported by relative path. The base includes supervisor source imports in `apps/madbridge/src/tui/live/composition.ts`, `apps/madbridge/src/tui/live/subscribe.ts` and `apps/madbridge/src/commands/export-evidence.ts`. Composition also imports `packages/adapter-madv-surface/src`. The M3 files below reference package sources by relative path.
+
+- `apps/madbridge/src/tui/live/line-buffer.ts` — `packages/adapter-claude-code/src/live`, `packages/adapter-madv-surface/src/index`.
+- `test/phase3b/dispatch-observation.ts` — `packages/adapter-claude-code/src/live`, `packages/adapter-madv-surface/src/index`, `packages/broker/src/pty-host-supervisor`.
+- `test/phase3b/dispatch.test.ts` — `packages/broker/src/pty-host-supervisor`.
+- `test/phase3b/line-input.test.tsx` — `packages/broker/src/client`.
+- `test/phase3b/malformed-observation.ts` — `packages/adapter-madv-surface/src/live.ts`, `packages/broker/src/pty-host-protocol`, `packages/broker/src/pty-host-supervisor`, `packages/supervisor/src/index`.
+- `test/phase3b/pacing-settlement.test.ts` — `packages/supervisor/src/index`, `packages/supervisor/src/snapshot-timer`.
+- `test/phase3b/producer.test.ts` — `packages/broker/src/in-process-client`.
+- `test/phase3b/transport.ts` — `packages/supervisor/src/index`.
+- `test/phase3b/unbridged.ts` — `packages/supervisor/src/build`.
+
+- test/phase3b/m4-finding-helpers.ts imports ../../packages/broker/src/pty-host-supervisor.
+- test/phase3b/m4-runtime.ts imports ../../packages/supervisor/src/index.
+
+The following H3 files add or retain relative package-source imports, including imports within each package.
+
+- apps/madbridge/src/tui/live/composition.ts — ../../../../../packages/adapter-madv-surface/src/index, ../../../../../packages/supervisor/src/index.
+- packages/broker/src/in-process-client.ts — ./client, ./command-legality, ./publish-legality, ./runtime-broker, ./snapshot.
+- packages/broker/test/in-process-client.test.ts — ../src/client, ../src/in-process-client, ../src/index, ../src/runtime-broker.
+- packages/protocol/src/capability-record.ts — ./adapter-registry, ./canonical-json, ./surface-id, ./task-envelope.
+- packages/protocol/test/h3-capability-record.test.ts — ../src/capability-record.
+- packages/storage/test/h3-capability-store.test.ts — ../src/capability-store.
+- packages/supervisor/src/build.ts — ../../broker/src/client, ../../broker/src/fencing, ../../broker/src/in-process-client, ../../broker/src/pty-host-supervisor, ../../broker/src/runtime-broker, ../../broker/src/snapshot, ../../pty-host/src/signals, ./preflight.
+- test/phase3a/architecture-phase3a.test.ts — ../../packages/protocol/src/adapter-registry.
+- test/phase3b/h3-broker.ts — ../../packages/broker/src/in-process-client, ../../packages/broker/src/runtime-broker.
+- test/phase3b/h3-close-active.ts — ../../packages/broker/src/pty-host-supervisor, ../../packages/supervisor/src/build.
+- test/phase3b/h3-pty-observation.ts — ../../packages/broker/src/in-process-client.
+- test/phase3b/h3-rejection.ts — ../../packages/broker/src/pty-host-supervisor, ../../packages/supervisor/src/build.
+
+The ruling 2 child, test/phase3b/h3-composition-child.ts, also addresses ../../packages/supervisor/src/index for its isolated stand-in. The evidence script imports application composition and the H3 test observers by relative path.
+
+### Full run
+
+The frozen lockfile digest matched the baseline, the executable bit was restored, and the TypeScript compiler exited zero with empty output. The complete suite and comparison follow. 419-full-suite.log · SHA-256 308568c5742c50dc7b6d989eb4bdcb7a36d9bb787dd52e22b11a8395b4b6f913
+
+```text
+ 2219 pass
+ 0 fail
+ 29256 expect() calls
+Ran 2219 tests across 198 files. [390.58s]
+```
+
+424-full-comparison.log · SHA-256 b953b2c9ffa95e1fc57f4944d1045cbb913d206475490a6146628dbe3c683758
+
+```text
+apps/madbridge/test/h3-governance.test.tsx	A confirmed close sends the fixed operator reason	pass
+apps/madbridge/test/h3-governance.test.tsx	A disconnected governance pane displays its control word	pass
+apps/madbridge/test/h3-governance.test.tsx	An unknown connection displays its governance control word	pass
+packages/protocol/test/h3-capability-record.test.ts	Filename construction reads each Linux host value once	pass
+packages/protocol/test/h3-capability-record.test.ts	Filename construction reads record.host once	pass
+packages/protocol/test/h3-capability-record.test.ts	Linux filenames reject empty and non-string host values	pass
+packages/protocol/test/h3-capability-record.test.ts	Linux records reject a non-enumerable macOS host field	pass
+packages/protocol/test/h3-capability-record.test.ts	Mixed Linux and macOS observations make a macOS record stale	pass
+packages/protocol/test/h3-capability-record.test.ts	Valid macOS and Linux records keep their filenames	pass
+packages/storage/test/h3-capability-store.test.ts	Linux selection distinguishes two binary hashes sharing 63 digits	pass
+packages/supervisor/test/h3-termination.test.ts	A published incident leaves durable closing on incomplete containment	pass
+packages/supervisor/test/h3-termination.test.ts	Founder close leaves durable closing and shows NO RESULT on incomplete containment	pass
+packages/supervisor/test/h3-termination.test.ts	Interruption leaves durable closing on incomplete containment	pass
+packages/supervisor/test/h3-termination.test.ts	The live terminator rejects a host without a completed fact stream at the outer bound	pass
+test/phase3b/h3-close-active.test.ts	A rejected close bounds the fact drain and releases every resource	pass
+test/phase3b/h3-close-active.test.ts	A returning close bounds the fact drain and releases every resource	pass
+test/phase3b/h3-close-active.test.ts	A settled fact stream immediately cancels the close deadline in a child runtime	pass
+test/phase3b/h3-close-active.test.ts	An interrupted closing session bounds the fact drain and releases every resource	pass
+test/phase3b/h3-composition-failures.test.ts	Activate and present report their own failures after a rejected close releases resources	pass
+test/phase3b/h3-founder-close.test.ts	Founder close records session_closed after both hosts and their children and groups are gone	pass
+test/phase3b/h3-pty-terminate.test.ts	PTY termination keeps earlier legality refusals including a closed session	pass
+test/phase3b/h3-pty-terminate.test.ts	Three broker clients refuse legal PTY termination without a frame or a state change	pass
+2197 base + 22 added = 2219 passed
+190 base + 8 added = 198 files
+Every base file and full test name passed with the same multiplicity. Zero skips and zero todos.
+```
+
+### Correction, deviations and standing rulings
+
+The first full run stopped in the compiler. 330-full-types.log · SHA-256 ff01295e87db76b3bb6d99d542c1e6f0045d08b37c0a4d9f0ad160a80429752c
+
+```text
+scripts/phase3b/h3-evidence.ts(27,26): error TS18047: 'snapshot.executions' is possibly 'null'.
+```
+
+The active snapshot interface permits null executions. The evidence script now requires a non-null list before probing IDs. The failed type check was deterministic. The correction preserved every assertion and deadline and touched no break target. 337-corrected-types.log · SHA-256 e5a7b949aeea183e8596bbb3270aa45db442ef486e18b94bee909778adde3d31 records a successful compiler run. 341-corrected-evidence-run.log · SHA-256 511100ce4404aefc201d7430fd8f9b5457198aff3fbefd9ec4e9265f28586cc4 records new transcripts. 362-full-suite.log · SHA-256 6f3b916b479d0df64d30eb202a26037c6c655d2dce51305310c6dfd1e1132106 records the repeated full run that halted in dispatch cleanup. Correction commit f257369bb25dac654892b9bcac8ce26e5f507ca2.
+
+B15’s standing load ruling admitted the runtime only after the logged wait. The second wait was needed only when indicated by a recorded second wait. One command joined each admitted wait and its target while writing separate logs. B15’s own-defect ruling governed the compiler correction. B15’s break ruling assigned the seven declined breaks above. Its record-correction provision preserves every original log. The early inspection failures in 075, 086 and 122 are recorded at their original statuses. Corrected source lookups appear in 076, 087 and the R2 implementation review. Log 105 printed the correct paths and digest together. Log 267 caught a 73-character draft message line before commit. Log 270 passed after rewording. The frozen installer set the founder-act entry’s execute bit at the baseline and full installs; each restore was recorded. The R1 and R5–R6 break assignments, the evidence routing and two source sets, and the compiler and resumed cleanup corrections are the changes to the opening’s plan.
+
+Verification tooling initially treated a binary-marked TypeScript source as a line-numbered match in log 440. Log 443 then revealed a non-portable word-boundary expression. Log 445 indexes the corrected text-mode, POSIX identifier scan; it found the live terminator only in its definition and selection and the designated test observer. No repository change was required. Log 446 verified the eight modified paths and the line-77-only replacement.
+
+### First B32 halt and the Founder’s amendment
+
+The Founder upheld the B32 halt at f257369bb25dac654892b9bcac8ce26e5f507ca2 and recorded no review round. The prior suite had 2,217 passes and two cleanup failures in test/phase3b/dispatch.test.ts. Both raised ReducerError: session_closing requires phase active, found closing. The interruption was already awaiting containment when the unchanged helper requested a second founder close. The preserved halt report, pr/h3-halt-1-report.md, has SHA-256 29fe3a207676fd4846779ddc8fe28630e425eeba16cb81cad350af688c5391eb. First resume ruling, prompt/resume-h3-1-cleanup-wait.md, SHA-256 285581fa4b594e79b3e8e54ed0b105d5bd62b63c46d7704038730d0422c29c2b, item 2a amends B28, EXISTING TESTS and the full-run path checks solely for the close decision in test/phase3b/offline.ts. Commit d81ed2eba02140a012fb7598b1e7a8cf3f223200 replaces line 77 alone. A closing snapshot starts a monotonic 10,000 ms wait for closed, with reads at intervals of up to 10 ms. Expiry raises an error naming the bound. Other phases retain their original close behavior. The fact drain and all resource releases retain the original bytes. The helper retains its pre-existing relative import of ../../packages/supervisor/src/index. Item 2b prescribes twenty consecutive dispatch-file passes after this correction. Both original prompt rulings and all seven B16 break assignments stand.
+
+362-full-suite.log · SHA-256 6f3b916b479d0df64d30eb202a26037c6c655d2dce51305310c6dfd1e1132106
+
+```text
+ 2217 pass
+ 2 fail
+ 29248 expect() calls
+Ran 2219 tests across 198 files. [430.00s]
+```
+
+The first dispatch failure.
+
+```text
+ReducerError: session_closing requires phase active, found closing
+ kind: "invalid_phase_precondition",
+
+      at requirePhase (/Users/michaeldaley/builds/h3-r1/tui/packages/ledger/src/rebuild.ts:106:11)
+      at reduceLedgerEvent (/Users/michaeldaley/builds/h3-r1/tui/packages/ledger/src/rebuild.ts:249:9)
+      at persist (/Users/michaeldaley/builds/h3-r1/tui/packages/broker/src/runtime-broker.ts:385:5)
+      at founderClose (/Users/michaeldaley/builds/h3-r1/tui/packages/broker/src/runtime-broker.ts:371:10)
+      at closeOfflineBuild (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/offline.ts:77:83)
+      at async close (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/transport.ts:67:19)
+      at async <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/dispatch.test.ts:64:17)
+(fail) a missed acknowledgement contains the stopped host and interrupts the session [694.72ms]
+```
+
+The second dispatch failure.
+
+```text
+ReducerError: session_closing requires phase active, found closing
+ kind: "invalid_phase_precondition",
+
+      at requirePhase (/Users/michaeldaley/builds/h3-r1/tui/packages/ledger/src/rebuild.ts:106:11)
+      at reduceLedgerEvent (/Users/michaeldaley/builds/h3-r1/tui/packages/ledger/src/rebuild.ts:249:9)
+      at persist (/Users/michaeldaley/builds/h3-r1/tui/packages/broker/src/runtime-broker.ts:385:5)
+      at founderClose (/Users/michaeldaley/builds/h3-r1/tui/packages/broker/src/runtime-broker.ts:371:10)
+      at closeOfflineBuild (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/offline.ts:77:83)
+      at async close (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/transport.ts:67:19)
+      at async <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/dispatch.test.ts:124:23)
+(fail) the madv byte sender begins a checked request and refuses a closed monitor [400.68ms]
+```
+
+Both tests passed at the baseline. 070-baseline-suite.log · SHA-256 b4014b4e413a3405c6cd0240073f3d54fa8cb77c60c75f3b7c522451b27c5183. The complete original traces and the cleanup source are in 372-full-failure-evidence.log · SHA-256 f5416dc1e89940edc836bb609170fee470004829f020a7754ec051772f1f63e1, 373-close-failure-path.log · SHA-256 ce4a911aa5b0c73b0ebedc6bf047343e8181fdd08d9cce7b4ed757653b1a0d73, 374-close-order.log · SHA-256 bb1ad31bf37d56ea4a551e22a83825237a36cf2db41284b5ac04cedcb665ec0b, 375-base-caller-proof.log · SHA-256 2fe4a78223e337ccf6d0935992076fc6279edae802ece250c2ada3433380d3c9.
+
+On resumption, the prompt checks, governed CLI, branch, HEAD, clean status, empty stash, prior report, log inventory and evidence manifest passed in logs 380–393. The MacBook reported the same harness, model family, sandbox and loaded-server state. The exact model identifier, effort and separate approval-mode field were not shown. The Founder supplied on-request. 395-cleanup-change.log · SHA-256 34ae0dafedc1b7ac2d862220f73936cfa904d1eba071fd0ecefd7f20761d7274 records the authorized diff.
+
+Twenty dispatch runs at the correction commit. Each summary is transcribed from 404-cleanup-twenty.log · SHA-256 edfc080f4eeb67ede0468ad2539612756b77da8caec59d71f1a9f60a5ef22d3f.
+
+Run 1: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.97s]
+Run 2: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.60s]
+Run 3: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.64s]
+Run 4: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.65s]
+Run 5: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.63s]
+Run 6: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.66s]
+Run 7: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.65s]
+Run 8: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.72s]
+Run 9: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.64s]
+Run 10: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.69s]
+Run 11: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.67s]
+Run 12: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.63s]
+Run 13: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.64s]
+Run 14: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.66s]
+Run 15: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.67s]
+Run 16: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.66s]
+Run 17: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.67s]
+Run 18: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.65s]
+Run 19: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.66s]
+Run 20: 4 pass | 0 fail | 68 expect() calls | Ran 4 tests across 1 file. [4.67s]
+
+### Declarations
+
+No live call, production start, real surface, real key, configuration-folder read or process listing was used by the builder or H3 test code. The base suite exercised its isolated constant refusal at the CLI gate. Tests used signal 0 for liveness. Test cleanup could signal only its own child PID. The supervisor’s terminate frames, lifeline closes, SIGTERM/SIGKILL escalation, group containment, rollback and close operations were actions of the code under test. H3 wrote capability records only to private disposable storage roots and introduced no approval source. No request left the host except any frozen-install downloads. The Founder’s session-record check, pending breaks, push, draft PR, two-host certification, transfer and review under B31 remain with the Founder. No live run belongs to this slice.
+
+### Command receipts
+
+Each entry gives command, uptime, UTC start and end for a Bun command, exit status and full SHA-256. The logged wait immediately preceding each target is its admission. In the number series ending at 452, the following unoccupied numbers reserved unnecessary second waits, except 331–334, reserved for steps that stopped before the first full suite on the failed compiler check: 69, 107, 112, 128, 140, 147, 154, 161, 168, 176, 192, 199, 208, 234, 241, 248, 263, 284, 291, 298, 305, 313, 331, 332, 333, 334, 340, 361, 403, 418. Log numbers were allocated in blocks when a pre-admitted command was still waiting. The apparatus, recording and final gates after this inventory are indexed in the final report.
+
+- 091-open-build-log.log · h3_open · 6:57  2 users, load averages: 2.24 2.34 2.32 · — · Exit status: 0 · 1427fd503967f27c9d4d75860a069043ccf15cccf7f14ae8f5d9cc96127e4c7c
+- 092-stage-opening.log · git -C tui add docs/verification/phase-3b-h3-build-log.md · 6:57  2 users, load averages: 2.12 2.31 2.31 · — · Exit status: 0 · 0823348246698d929b76c669e7152af6871deb4a7623ed3c1ffe7da00409687b
+- 093-opening-message.log · h3_message opening · 6:57  2 users, load averages: 2.12 2.31 2.31 · — · Exit status: 0 · 4f78ffdca940836d6f55f26f4f1e9ef43cdf953de309dfc581136bc63c9592a9
+- 094-opening-check.log · h3_check_message opening · 6:57  2 users, load averages: 1.95 2.27 2.30 · — · Exit status: 0 · 9046d8fafbf44d5e629e936a50bb539182ace46c257fed6e718189f5a7bac33e
+- 095-opening-content.log · sed -n 72,108p tui/docs/verification/phase-3b-h3-build-log.md · 6:57  2 users, load averages: 1.95 2.27 2.30 · — · Exit status: 0 · a89163224beec332a22cb466a55899c5bf97f7010f2eaec7d6ded4efbdc9b305
+- 096-commit-opening.log · git -C tui commit -F /private/tmp/h3-builder.gQ5RzhNk/opening.txt · 6:57  2 users, load averages: 1.87 2.25 2.29 · — · Exit status: 0 · 8f81b32e96299430c9ccd1d9ff0757897a1a317aae710657af266d8725f71f5c
+- 097-opening-head.log · git -C tui log -1 --format=%H\ %P\ %s · 6:57  2 users, load averages: 1.87 2.25 2.29 · — · Exit status: 0 · 5ce3f19de19ec96f039bbc8dd2cc21b2def8532388763cfc24425f47a81c9169
+- 098-r1-interfaces.log · h3_r1_interfaces · 6:57  2 users, load averages: 2.05 2.28 2.30 · — · }Exit status: 0 · 76a46d89d566f9d4414ca2fa252be660bcdd2faaa6e9f3f8295918aa9b34f9a5
+- 099-r1-terminator.log · h3_r1_code · 6:58  2 users, load averages: 2.13 2.28 2.30 · — · Exit status: 0 · 5a8ead3debee903805ca97ceeabc37a30b4cedc5b3c17adc6fe038e85defc684
+- 100-r1-fixtures.log · h3_shared · 6:59  2 users, load averages: 2.78 2.43 2.35 · — · Exit status: 0 · 9110f9f74c050ac384f4ebb87ca436661b2033ff11b96ee3739dc58bf7e58e4e
+- 101-row-type.log · sed -n 8,22p tui/packages/ledger/src/ledger.ts · 6:59  2 users, load averages: 3.01 2.50 2.37 · — · Exit status: 0 · 73b51a567f54c9a399a1fd7b70f46dce96f68143227cf216cd88540c27774aaf
+- 102-export-context.log · sed -n 543,570p tui/packages/supervisor/src/build.ts · 6:59  2 users, load averages: 2.93 2.49 2.37 · — · Exit status: 0 · 8a1da2a2038b94d9ca45d4ef808d4582fcdb9d15538ad7302de3d8d5d27b01ec
+- 103-r1-tests.log · h3_r1_cases · 7:00  2 users, load averages: 2.05 2.33 2.32 · — · Exit status: 0 · 4e0460946549cb7eb7288cf2a14b8a6044e0920574f5013924a5fb78906503bc
+- 104-wait-helper.log · h3_wait_helper · 7:00  2 users, load averages: 1.89 2.28 2.30 · — · Exit status: 0 · 55b2bfe47647544630ed6129c7c6d1700ae91dee64043c233c9ac631eafd5be5
+- 105-r1-runtime.log · h3_timed h3_runtime_check · 7:16  up 9 days, 22:44, 2 users, load averages: 2.01 2.31 2.24 · Tue Dec  1 12:16:44 UTC 2026 to Tue Dec  1 12:16:45 UTC 2026 · Exit status: 0 · 665b3051ee0b8d274757af61739f31246b7d364967065f4dc51666fcdef3df8a
+- 106-r1-wait.log · h3_wait_for_load · 7:16  up 9 days, 22:44, 2 users, load averages: 2.01 2.31 2.24 · — · Exit status: 0 · bd132d29c36dcb63dcf7f50d72fad1f1516a90a79b7de00ad997464a3c81efc3
+- 108-r1-targets.log · h3_timed h3_pinned bun test test/phase3b/h3-founder-close.test.ts packages/supervisor/test/h3-termination.test.ts test/phase3a/harness-separation.test.ts · 7:17  up 9 days, 22:45, 1 user, load averages: 1.73 2.17 2.19 · Tue Dec  1 12:17:45 UTC 2026 to Tue Dec  1 12:18:09 UTC 2026 · Exit status: 0 · 2129d2f828946367815a6914ea00705d8c494b9eb63b0a69ed56e28189ce1c10
+- 109-r1-types.log · h3_timed bunx tsc --noEmit · 7:18  up 9 days, 22:45, 1 user, load averages: 2.67 2.34 2.25 · Tue Dec  1 12:18:22 UTC 2026 to Tue Dec  1 12:18:26 UTC 2026 · Exit status: 0 · 6fdb0da56ce443350ee15893ce9ecddf45412ee4a352012be59fe4df52a925ee
+- 110-r1-review.log · h3_r1_review · 7:18  1 user, load averages: 2.70 2.36 2.26 · — · Exit status: 0 · 1face4378b80f4b5a3e72fdf2bd8074e795d64cf6ea91901f1ac262663ae6182
+- 111-r1-existing-wait.log · h3_wait_for_load · 7:18  up 9 days, 22:46, 1 user, load averages: 2.82 2.41 2.28 · — · Exit status: 0 · 1f2e0030808e728ca00ebf82c3c2fbc4e2059b62dbbaecda36cad4296bcbee70
+- 113-r1-existing.log · h3_timed bun test test/phase3b/child-end.test.ts test/phase3b/malformed-host.test.ts test/phase3b/producer.test.ts · 7:22  up 9 days, 22:50, 1 user, load averages: 1.66 2.15 2.19 · Tue Dec  1 12:22:28 UTC 2026 to Tue Dec  1 12:22:39 UTC 2026 · Exit status: 0 · 8c15b1c67dd1dfb693b639dfd9b997b11044f38893e75ad8e9a66ff4db2ac071
+- 114-r1-message.log · h3_message r1 · 7:19  1 user, load averages: 2.62 2.38 2.27 · — · Exit status: 0 · 1799cb34fa1b5bbb5ed8a5e06b596a0a078763739ba5d51c781f05a5faaae1d3
+- 115-r1-stage.log · Full command at the head of this log · 7:19  1 user, load averages: 2.89 2.45 2.29 · — · Exit status: 0 · bdb51fd56701ecb50043c2c607a9b881b9d5fb2733c0ed97c51b5c3e7b11e5a5
+- 116-r1-check.log · h3_check_message r1 · 7:19  1 user, load averages: 2.89 2.45 2.29 · — · Exit status: 0 · c0c83941da1ab228b0de9e3759d8a557e415c7f63a5766b2369febc6ebc9b908
+- 117-break-helpers.log · h3_break_helpers · 7:19  1 user, load averages: 2.63 2.41 2.28 · — · Exit status: 0 · bf91dc3997151d321972edec65080f41aa9255f27ad212303d818b01ab534d2c
+- 118-r1-commit.log · git -C tui commit -F /private/tmp/h3-builder.gQ5RzhNk/r1.txt · 7:22  1 user, load averages: 1.97 2.18 2.20 · — · Exit status: 0 · 6bf7ba86e384bc45a5594c569c6dc62f50c610650ca1edbada4d3d1237a3c032
+- 119-r1-head.log · git -C tui log -1 --format=%H\ %P\ %s · 7:22  1 user, load averages: 1.97 2.18 2.20 · — · Exit status: 0 · 8b522c5a877a943be7515a67c358768622d35414b7e361b0e05f3de0e5c2391a
+- 120-r1-assertions.log · Full command at the head of this log · 7:22  1 user, load averages: 1.97 2.18 2.20 · — · Exit status: 0 · 4ef227b7bc149e324b6ea569dab9eaf92959eda548f5d25054c1c097e2656d5b
+- 121-r1-break-dispositions.log · h3_r1_disposition · 7:23  1 user, load averages: 1.91 2.16 2.19 · — · Exit status: 0 · 87ac126653ecffeba842c17d23361b13fa4b10f372f51eb2f5c800f14bcc50ea
+- 122-r2-interfaces.log · h3_r2_setup · 7:23  1 user, load averages: 2.58 2.30 2.24 · — · Exit status: 1 · 9aa3ecc91cb196430e78dcf370fe20daa8658d1f33e408588918c7a0911179be
+- 123-r2-composition.log · h3_r2_code · 7:24  1 user, load averages: 2.27 2.25 2.23 · — · Exit status: 0 · d4cd34c73a865b51ff1070a3fd9e9d88b59d14c78459f19e63bd0b6194267587
+- 124-r2-direct-tests.log · h3_r2_direct · 7:24  1 user, load averages: 1.86 2.15 2.19 · — · Exit status: 0 · fca3d2725a949aba0974e2934cc6f1a6896be37c90e58e444ba1eb82f25910ef
+- 125-r2-child-stand-in.log · h3_r2_failures · 7:25  1 user, load averages: 2.54 2.31 2.25 · — · Exit status: 0 · 894944f298132c456c0fa4677767b6958035c59d0b30ddfaaecdcbd9f6bff04a
+- 126-r2-runtime.log · h3_timed h3_runtime_check · 7:26  up 9 days, 22:53, 1 user, load averages: 1.66 2.06 2.16 · Tue Dec  1 12:26:18 UTC 2026 to Tue Dec  1 12:26:18 UTC 2026 · Exit status: 0 · 52ad5df42cb1887412867da9c40844c092797b8cdb79bcf5b5aafdf0ba57bf4b
+- 127-r2-wait.log · h3_wait_for_load · 7:26  up 9 days, 22:53, 1 user, load averages: 1.66 2.06 2.16 · — · Exit status: 0 · 8fb6a41265225579806675f52ca5a4820563983dfe40ac61b05a637c6d0854c4
+- 129-r2-targets.log · h3_timed h3_pinned bun test test/phase3b/h3-composition-failures.test.ts test/phase3b/h3-close-active.test.ts · 7:26  up 9 days, 22:53, 1 user, load averages: 1.66 2.06 2.16 · Tue Dec  1 12:26:18 UTC 2026 to Tue Dec  1 12:26:34 UTC 2026 · Exit status: 0 · 8fb99cdc781deadf37b5a96990f214555adf260f9f2b77270b6a11897eb783b9
+- 130-r2-types.log · h3_timed bunx tsc --noEmit · 7:32  up 9 days, 22:59, 1 user, load averages: 2.54 2.09 2.11 · Tue Dec  1 12:32:04 UTC 2026 to Tue Dec  1 12:32:08 UTC 2026 · Exit status: 0 · 3db4046e715b39827407f7a65892107e2554aa0e514f792634e2288e4d263566
+- 131-r2-stage.log · Full command at the head of this log · 7:32  1 user, load averages: 2.49 2.11 2.12 · — · Exit status: 0 · 0a8e84478bcbcd03e63bb64ab138dbad5b9eca994fd55732909367e46ecda1bc
+- 132-r2-message.log · h3_message r2 · 7:32  1 user, load averages: 2.49 2.11 2.12 · — · Exit status: 0 · fc7554d6a30948d9065f36f80defdd29bad22c61d562507b714fa55dd8adcd11
+- 133-r2-check.log · h3_check_message r2 · 7:32  1 user, load averages: 2.49 2.11 2.12 · — · Exit status: 0 · a1788b44e0360dad2945fdf55ddae65c753888f502a9ff9c861c7cb983b24292
+- 134-r2-commit.log · git -C tui commit -F /private/tmp/h3-builder.gQ5RzhNk/r2.txt · 7:32  1 user, load averages: 2.45 2.11 2.12 · — · Exit status: 0 · 4c9436c0a9b2298ef4a8c644a0d9cd696627e26178aa1f6b7f346e08b2da747d
+- 135-r2-head.log · git -C tui log -1 --format=%H\ %P\ %s · 7:32  1 user, load averages: 2.45 2.11 2.12 · — · Exit status: 0 · 1c9d5f54745b748f46f224c23efa22f33092561aa4c5f59bb2089ea8df010db8
+- 136-r2-break-setup.log · h3_setup_r2_breaks · 7:33  1 user, load averages: 2.39 2.15 2.13 · — · Exit status: 0 · d7b8de976035bee9fa7330f0fd521130010ede012168f8763ad8185b63e24f81
+- 137-break-1c-diff.log · python3 /private/tmp/h3-builder.gQ5RzhNk/r2-break.py 1c · 7:33  1 user, load averages: 2.09 2.10 2.12 · — · Exit status: 0 · 90f018192514fdc3770b18755d1f95a245a8245080827b577335e484d505d5cb
+- 138-break-1c-runtime.log · h3_timed h3_runtime_check · 7:33  up 9 days, 23:01, 1 user, load averages: 1.85 2.05 2.10 · Tue Dec  1 12:33:57 UTC 2026 to Tue Dec  1 12:33:57 UTC 2026 · Exit status: 0 · 698ca08401424f592566331e15ab17fc90777d7bae2933c7cd20f8032578be64
+- 139-break-1c-wait.log · h3_wait_for_load · 7:33  up 9 days, 23:01, 1 user, load averages: 1.85 2.05 2.10 · — · Exit status: 0 · 972f24f51efbaea0771a0c2b30b552ecb07e68d1962c09ce6f05292d5b833825
+- 141-break-1c-test.log · h3_timed h3_pinned bun test test/phase3b/h3-close-active.test.ts · 7:33  up 9 days, 23:01, 1 user, load averages: 1.85 2.05 2.10 · Tue Dec  1 12:33:58 UTC 2026 to Tue Dec  1 12:34:13 UTC 2026 · Exit status: 1 · 92c076e094ffb2a92f3b4d0094fec271fdb90e4a6109a883b4e64096f94e9905
+- 142-break-1c-restore.log · h3_restore apps/madbridge/src/tui/live/composition.ts · 7:34  1 user, load averages: 1.60 1.98 2.07 · — · Exit status: 0 · 92a247d4dccd5bfce877dc172cc3f1e6f6dd8965dec491fdbd0f4e2cf35a4f82
+- 143-break-1c-assertion.log · h3_confirm · 7:34  1 user, load averages: 1.60 1.98 2.07 · — · Exit status: 0 · 1cd60894f2ab8815e1166c88ad74917d483dc146a372fccda451c37b54efaf85
+- 144-break-1d-diff.log · python3 /private/tmp/h3-builder.gQ5RzhNk/r2-break.py 1d · 7:34  1 user, load averages: 1.60 1.98 2.07 · — · Exit status: 0 · 09a4ea176af0a14228d53230272d14fc4b1ab7955e12c9db2f25cf6423371d33
+- 145-break-1d-runtime.log · h3_timed h3_runtime_check · 7:34  up 9 days, 23:01, 1 user, load averages: 1.60 1.98 2.07 · Tue Dec  1 12:34:15 UTC 2026 to Tue Dec  1 12:34:16 UTC 2026 · Exit status: 0 · faa2d502d6ce935f788b5a13a6982f97a417b14b1c8735698761e5e31906334d
+- 146-break-1d-wait.log · h3_wait_for_load · 7:34  up 9 days, 23:01, 1 user, load averages: 1.60 1.98 2.07 · — · Exit status: 0 · 7bf4e6e3355579c46347445c491493aa3fec347d88d679c1f05483859d561cde
+- 148-break-1d-test.log · h3_timed h3_pinned bun test test/phase3b/h3-close-active.test.ts · 7:34  up 9 days, 23:01, 1 user, load averages: 1.60 1.98 2.07 · Tue Dec  1 12:34:16 UTC 2026 to Tue Dec  1 12:34:36 UTC 2026 · Exit status: 1 · 6bf476d89ffe83c1843ee70bfcc8df80b68943cfdfef6f9b70a2d5a8456e4552
+- 149-break-1d-restore.log · h3_restore apps/madbridge/src/tui/live/composition.ts · 7:34  1 user, load averages: 1.67 1.97 2.06 · — · Exit status: 0 · 2da7d2e0d0aa453374640156ca85c3fa9c81f6239f4ab43106207ebec2a48d85
+- 150-break-1d-assertion.log · h3_confirm · 7:34  1 user, load averages: 1.67 1.97 2.06 · — · Exit status: 0 · f8460bf465b8c8624e3f363bc416ddfb96ad4b6779af026cd1da571fe3d806a1
+- 151-break-1e-diff.log · python3 /private/tmp/h3-builder.gQ5RzhNk/r2-break.py 1e · 7:34  1 user, load averages: 1.67 1.97 2.06 · — · Exit status: 0 · 2a2d3bf776dfbac8df52bd464df0c5046f219cb96c02681f57394fe529a6916b
+- 152-break-1e-runtime.log · h3_timed h3_runtime_check · 7:34  up 9 days, 23:02, 1 user, load averages: 1.61 1.95 2.06 · Tue Dec  1 12:34:39 UTC 2026 to Tue Dec  1 12:34:39 UTC 2026 · Exit status: 0 · 742fcc25591a4d812d4ccc706af22404778d636162ab652b57b07c23307c4ee7
+- 153-break-1e-wait.log · h3_wait_for_load · 7:34  up 9 days, 23:02, 1 user, load averages: 1.61 1.95 2.06 · — · Exit status: 0 · b19ab274b6dafc0e2c51e2a3b1a1749a8b99459ed64cee8bb72eb0a3008c5734
+- 155-break-1e-test.log · h3_timed h3_pinned bun test test/phase3b/h3-close-active.test.ts · 7:34  up 9 days, 23:02, 1 user, load averages: 1.61 1.95 2.06 · Tue Dec  1 12:34:39 UTC 2026 to Tue Dec  1 12:35:00 UTC 2026 · Exit status: 1 · b0bc9b251837edbed339134215fdfdfab9811e62b1159127c0f73c9b8f5f88fe
+- 156-break-1e-restore.log · h3_restore apps/madbridge/src/tui/live/composition.ts · 7:35  1 user, load averages: 1.80 1.98 2.07 · — · Exit status: 0 · c5cb0b556208528d385fd014941d1e5c2bfbfc8fe7938cf25f8243098a4cb339
+- 157-break-1e-assertion.log · h3_confirm · 7:35  1 user, load averages: 1.80 1.98 2.07 · — · Exit status: 0 · d6a62c5184706113a3d24de999623a97b0f0174d6ef9b356775c7299bd6ce2fb
+- 158-break-1f-diff.log · python3 /private/tmp/h3-builder.gQ5RzhNk/r2-break.py 1f · 7:35  1 user, load averages: 1.80 1.98 2.07 · — · Exit status: 0 · 56d2b2bcf44eb7398c3fa91d96be8ea23e27f8dc476a354c87e178de48bf72cd
+- 159-break-1f-runtime.log · h3_timed h3_runtime_check · 7:35  up 9 days, 23:02, 1 user, load averages: 1.68 1.95 2.05 · Tue Dec  1 12:35:11 UTC 2026 to Tue Dec  1 12:35:11 UTC 2026 · Exit status: 0 · f1624f4bfe53401820d67f4f5a2494b915d1905da9b6e7638effce310d208a49
+- 160-break-1f-wait.log · h3_wait_for_load · 7:35  up 9 days, 23:02, 1 user, load averages: 1.68 1.95 2.05 · — · Exit status: 0 · c080566273081e650e41062b4be0838beb0084f4500628bbe368111f6b96df69
+- 162-break-1f-test.log · h3_timed h3_pinned bun test test/phase3b/h3-composition-failures.test.ts · 7:35  up 9 days, 23:02, 1 user, load averages: 1.68 1.95 2.05 · Tue Dec  1 12:35:11 UTC 2026 to Tue Dec  1 12:35:12 UTC 2026 · Exit status: 1 · 7877ea67cf65e332959c1b257054e1403711d5f24d3639a73a412e866786e442
+- 163-break-1f-restore.log · h3_restore apps/madbridge/src/tui/live/composition.ts · 7:35  1 user, load averages: 1.68 1.95 2.05 · — · Exit status: 0 · f9c3fd021a6720828d6f7181913ad01b04fbfdbf3681c227e790850f75e63763
+- 164-break-1f-assertion.log · h3_confirm · 7:35  1 user, load averages: 1.68 1.95 2.05 · — · Exit status: 0 · fa2d3a546e67466cb356d1cef0a34693b62bb67775f84453bb42d6e0581b82c9
+- 165-break-1g-diff.log · python3 /private/tmp/h3-builder.gQ5RzhNk/r2-break.py 1g · 7:35  1 user, load averages: 1.68 1.95 2.05 · — · Exit status: 0 · 2cf78120c468af2647d7a9cbc4bf0ad17dd26fb7eb8be79e20a5e5e82efdde71
+- 166-break-1g-runtime.log · h3_timed h3_runtime_check · 7:35  up 9 days, 23:02, 1 user, load averages: 1.63 1.93 2.05 · Tue Dec  1 12:35:15 UTC 2026 to Tue Dec  1 12:35:15 UTC 2026 · Exit status: 0 · 5a872e17422a7b1c32f5c8445876261d46ee3f0f92b8a3478787696e471ecef1
+- 167-break-1g-wait.log · h3_wait_for_load · 7:35  up 9 days, 23:02, 1 user, load averages: 1.63 1.93 2.05 · — · Exit status: 0 · 595a53b1c02f68f343daffde439714e599d5445e5d47aa97af66540406013446
+- 169-break-1g-test.log · h3_timed h3_pinned bun test test/phase3b/h3-composition-failures.test.ts · 7:35  up 9 days, 23:02, 1 user, load averages: 1.63 1.93 2.05 · Tue Dec  1 12:35:15 UTC 2026 to Tue Dec  1 12:35:16 UTC 2026 · Exit status: 1 · 4728d059235911bbbbaac82331e8a913e1a34d0405db1d657b9333efbf923108
+- 170-break-1g-restore.log · h3_restore apps/madbridge/src/tui/live/composition.ts · 7:35  1 user, load averages: 1.63 1.93 2.05 · — · Exit status: 0 · e6651c87926a6fcb6615400e745daa77390719679e949968a67b2e22b4d80677
+- 171-break-1g-assertion.log · h3_confirm · 7:35  1 user, load averages: 1.63 1.93 2.05 · — · Exit status: 0 · e349585d54561644714e3b619ee436cff614913ffac86c8b86df776912dbe430
+- 172-r3-client-shape.log · sed -n 700,720p tui/packages/broker/test/in-process-client.test.ts · 7:34  1 user, load averages: 1.71 2.01 2.08 · — · Exit status: 0 · fbc9de236cdfc97f4fdc2e76b1fb511dc20c66ce82c73765717dfea21787588c
+- 173-r3-refusal.log · h3_pty_changes · 7:35  1 user, load averages: 1.88 1.96 2.05 · — · Exit status: 0 · 1d9bee4670bd435bf8ccb679dc8a46d2d8544b0c5ddd12417ce98cf43f6cb473
+- 174-r3-runtime.log · h3_timed h3_runtime_check · 7:41  up 9 days, 23:09, 1 user, load averages: 2.71 2.47 2.26 · Tue Dec  1 12:41:26 UTC 2026 to Tue Dec  1 12:41:27 UTC 2026 · Exit status: 0 · dcc867d8d641805e75798b494f4c1bd8f7cd1661b7da6d019b46db20a3dc2674
+- 175-r3-wait.log · h3_wait_for_load · 7:41  up 9 days, 23:09, 1 user, load averages: 2.71 2.47 2.26 · — · Exit status: 0 · e1ec338d2b616242faacb3fd4ab9601a9154ff8974e1564e301d710155fdcbf2
+- 177-r3-targets.log · h3_timed h3_pinned bun test test/phase3b/h3-pty-terminate.test.ts packages/broker/test/in-process-client.test.ts · 7:48  up 9 days, 23:16, 1 user, load averages: 1.96 2.74 2.56 · Tue Dec  1 12:48:57 UTC 2026 to Tue Dec  1 12:48:59 UTC 2026 · Exit status: 0 · b7c4497f3ec151d258524366e8ce51b380edb0de22d5cb34579b8fb7666c4822
+- 178-r3-stage.log · Full command at the head of this log · 7:41  1 user, load averages: 2.89 2.53 2.28 · — · Exit status: 0 · 1521d2ecc5a22cfb54889ed29f9a5f27eb98f2f8c3c61a9c312600a9c054921c
+- 179-r3-message.log · h3_message r3 · 7:41  1 user, load averages: 2.89 2.53 2.28 · — · Exit status: 0 · c8e521547aec0e9ca6beb543ddc328afec20aa4d0e1b7e6fbe8d24ed8c976319
+- 180-r3-check.log · h3_check_message r3 · 7:41  1 user, load averages: 2.89 2.53 2.28 · — · Exit status: 0 · fc081e48ee8ad8e250ac7bde5c591658c2cd6fe2319c0f57d981b72fc68588ec
+- 181-prbody-interface.log · rg -n -A18 prbody\\\)\|MODE.\*prbody\|Usage:.\*prbody tui/.github/scripts/attribution-shape-check.sh · 7:42  1 user, load averages: 5.27 3.17 2.53 · — · Exit status: 0 · 4800804c123f0b3eb5a5f195297f8d72f77e3ede58f25d5cd9cde8e6899a8749
+- 182-stage-diff.log · git -C tui diff --cached -- packages/broker/src/in-process-client.ts packages/broker/test/in-process-client.test.ts · 7:43  1 user, load averages: 4.74 3.26 2.58 · — · Exit status: 0 · 18c42ec43080c2ca68b8d81a5d8a82abd5e7921d2dc334dcf6afa04fc3347e61
+- 183-render-interfaces.log · h3_view_interfaces · 7:43  1 user, load averages: 4.11 3.21 2.58 · — · Exit status: 0 · 652a9fb9132bbea2e6257e4a2dc4a718efbb4c23bfe01f8f3087bf46f9b98c36
+- 184-path-verifier.log · h3_verify_tool · 7:44  1 user, load averages: 2.28 2.89 2.52 · — · Exit status: 0 · 23b7592bc0d9eb68c0be831f1dea069478dea9fb2434b347db7f16edc5a8e110
+- 185-r3-break-setup.log · h3_setup_r3_breaks · 7:46  1 user, load averages: 2.98 2.92 2.56 · — · Exit status: 0 · 25eee9a08af1233fd8d01624b18c2b128c391ff6dfe5efd7e5e0db1b073b9992
+- 186-task-detail.log · h3_review · 7:48  1 user, load averages: 1.96 2.74 2.56 · — · Exit status: 0 · 47e09c9cff1723cdcb1d060ccb488dadd02b28f32586d3c06d22f7ddc5ff6644
+- 187-r3-commit.log · git -C tui commit -F /private/tmp/h3-builder.gQ5RzhNk/r3.txt · 7:49  1 user, load averages: 1.98 2.70 2.55 · — · Exit status: 0 · 3c9f0bdb12ab460e001e388b39890ab7f4e61285bbf83468430d536fecef5640
+- 188-r3-head.log · git -C tui log -1 --format=%H\ %P\ %s · 7:49  1 user, load averages: 1.98 2.70 2.55 · — · Exit status: 0 · b0607de97be03615f443aab45e6d4ecccb84683c383edb3d3e1e08dca0413c2a
+- 189-break-2a.log · python3 /private/tmp/h3-builder.gQ5RzhNk/r3-break.py 2a · 7:49  1 user, load averages: 1.61 2.59 2.51 · — · Exit status: 0 · 47571282f8b20f96ea39b31b4871d8d62cc80f401b9bf2d5dddbc9a159acbcff
+- 190-runtime-2a.log · h3_timed h3_runtime_check · 7:49  up 9 days, 23:17, 1 user, load averages: 1.56 2.56 2.50 · Tue Dec  1 12:49:31 UTC 2026 to Tue Dec  1 12:49:32 UTC 2026 · Exit status: 0 · 7ad04b0afc59d72e88069d0c3722eea0f9ca7c06655b9dc6a88585d416acd13a
+- 191-wait-2a.log · h3_wait_for_load · 7:49  up 9 days, 23:17, 1 user, load averages: 1.56 2.56 2.50 · — · Exit status: 0 · fb8aceb4f10b9b0633aad1fdeeb80860ad0c3553b4b8ab1bd00189bf0a5c3f8e
+- 193-target-2a.log · h3_timed h3_pinned bun test test/phase3b/h3-pty-terminate.test.ts · 7:49  up 9 days, 23:17, 1 user, load averages: 1.56 2.56 2.50 · Tue Dec  1 12:49:32 UTC 2026 to Tue Dec  1 12:49:33 UTC 2026 · Exit status: 1 · 867c250d0d278afae69421f3b1169e0043b4834b63b98262a9a2db7decc9c637
+- 194-restore-2a.log · h3_restore packages/broker/src/in-process-client.ts · 7:49  1 user, load averages: 1.56 2.56 2.50 · — · Exit status: 0 · f90bc483919b71371428acbe535699964cd1b904d8ed37ef92f83040f58140c4
+- 195-verify-2a.log · rg -n -e \^\\\(pass\\\) -e \^\\\(fail\\\) -e expect\\\(.\*\\.result\\\) -e Expect.\*Equal logs/193-target-2a.log · 7:49  1 user, load averages: 1.56 2.56 2.50 · — · Exit status: 0 · 179b0a856777a708bfb8f09374e04643ab2ab5fdd4aee70be51648f6fb5619f9
+- 196-break-2b.log · python3 /private/tmp/h3-builder.gQ5RzhNk/r3-break.py 2b · 7:49  1 user, load averages: 1.56 2.56 2.50 · — · Exit status: 0 · 5d5daa10b1b9349d0fb035d9ee8eb55c3f63bda6cd790bc6a29c38f3e621a948
+- 197-runtime-2b.log · h3_timed h3_runtime_check · 7:49  up 9 days, 23:17, 1 user, load averages: 1.51 2.54 2.49 · Tue Dec  1 12:49:36 UTC 2026 to Tue Dec  1 12:49:36 UTC 2026 · Exit status: 0 · 487f1c8829e0b796a4783a90de26e7b33d84e27e08c7c9be16584449edbe1c5e
+- 198-wait-2b.log · h3_wait_for_load · 7:49  up 9 days, 23:17, 1 user, load averages: 1.51 2.54 2.49 · — · Exit status: 0 · 80104a889154573ff30d7c6d435931e1603e65bffccaad392fe72b89c61da401
+- 200-target-2b.log · h3_timed h3_pinned bun test test/phase3b/h3-pty-terminate.test.ts · 7:49  up 9 days, 23:17, 1 user, load averages: 1.51 2.54 2.49 · Tue Dec  1 12:49:36 UTC 2026 to Tue Dec  1 12:49:37 UTC 2026 · Exit status: 1 · 5697b7ad624fa5f6b1c88ae8ce42a5d7a2bee410c8ba834eff25b2e30c1d4e28
+- 201-restore-2b.log · h3_restore packages/broker/src/in-process-client.ts · 7:49  1 user, load averages: 1.51 2.54 2.49 · — · Exit status: 0 · 9dff7a585a58c6731bdbf4758d4de0362f89b7cb1ef38d357a7b34965d000aa6
+- 202-verify-2b.log · rg -n -e \^\\\(pass\\\) -e \^\\\(fail\\\) -e expect\\\(.\*\\.result\\\) -e Expect.\*Equal logs/200-target-2b.log · 7:49  1 user, load averages: 1.51 2.54 2.49 · — · Exit status: 0 · a70dfd3fd972b2f50946d1072caeef9354e81a35624aba3d38b6d59f8f4e6909
+- 203-r4-inputs.log · h3_inputs · 7:49  1 user, load averages: 1.51 2.54 2.49 · — · Exit status: 0 · bc096d01ef3969b0610d6c7ad02fdfa36170184e8d1db8b6df8a6f9dc43c12b8
+- 204-render-input.log · h3_render_input · 7:49  1 user, load averages: 1.98 2.59 2.51 · — · Exit status: 0 · bb1131383d9ab60edce4ad8fa3580a0fa4642911d8a7fb33a48b903a37f782a0
+- 205-r4-test-file.log · h3_write_r4 · 7:50  1 user, load averages: 2.11 2.58 2.51 · — · Exit status: 0 · 344688ad9d1dffdd76e7e1d283272c7632fe99b3c040ecb74f9ca454fbfa5013
+- 206-r4-runtime.log · h3_timed h3_runtime_check · 7:53  up 9 days, 23:20, 1 user, load averages: 3.17 2.62 2.52 · Tue Dec  1 12:53:22 UTC 2026 to Tue Dec  1 12:53:23 UTC 2026 · Exit status: 0 · 1a8199604f6fa3eec05f8f525e8f454b1d59d557099ab479412616faf39a2a5c
+- 207-r4-wait.log · h3_wait_for_load · 7:53  up 9 days, 23:20, 1 user, load averages: 3.17 2.62 2.52 · — · Exit status: 0 · d01a872da369691a94e12e2ee452602aa8690884f44e84150d09d0702d7fa153
+- 209-r4-targets.log · h3_timed h3_pinned bun test apps/madbridge/test/h3-governance.test.tsx · 7:58  up 9 days, 23:25, 1 user, load averages: 1.96 2.57 2.55 · Tue Dec  1 12:58:23 UTC 2026 to Tue Dec  1 12:58:23 UTC 2026 · Exit status: 0 · 4355b174c33ff6d484bf1046410ccce93b6661424c04110d9ffc439ef1e0491d
+- 210-stage-r4.log · git -C tui add apps/madbridge/test/h3-governance.test.tsx · 7:53  1 user, load averages: 2.83 2.56 2.50 · — · Exit status: 0 · 2d0c2157a67ac1adbe18ef9f2ac3211fc3dab716d8213f2e7ed1a89620a7fec0
+- 211-message-r4.log · h3_message r4 · 7:53  1 user, load averages: 2.83 2.56 2.50 · — · Exit status: 0 · 117f378caa580f9a7ad19de4f5007ec77ece7da0e01a0a824a4e6f8cabb968ac
+- 212-trailers-r4.log · h3_check_message r4 · 7:53  1 user, load averages: 2.83 2.56 2.50 · — · Exit status: 0 · 2edeceb2818f2de3ce87f7a8499c0de6033528edb8b592c317a43edba6c28cd3
+- 213-r5-r6-source.log · h3_arch_inputs · 7:53  1 user, load averages: 3.10 2.65 2.53 · — · Exit status: 0 · 8141cfd20e224c60f044968644ec638013d36427b47bcbd36c48f10a7299d4b7
+- 214-entry-review.log · h3_entry_review · 7:53  1 user, load averages: 3.32 2.71 2.55 · — · Exit status: 0 · bf6af2c718f0e9e2f50cd6c192ccbbf5d909ec3c9340acf3fdd9cf670b7f1fdf
+- 215-r6-fixture-inputs.log · h3_more_r6 · 7:54  1 user, load averages: 3.27 2.72 2.56 · — · Exit status: 0 · 252a36c04f39ab051663c18b227138b342029adc22a79726fd82aa9bd51130ad
+- 216-record-inputs.log · h3_docs_inputs · 7:54  1 user, load averages: 3.39 2.76 2.58 · — · Exit status: 0 · 769e35e387436b1412f601ace896c2d409578977e14b048c604b67b6147c5da1
+- 217-containment-review.log · h3_inspect_close · 7:54  1 user, load averages: 3.44 2.78 2.58 · — · Exit status: 0 · 61e2f334dfad2770ac0057e4ddef2577b5e48f9ef3d542dee030792ff7ccb358
+- 218-ladder-timing.log · h3_ladder_timing · 7:54  1 user, load averages: 3.48 2.80 2.59 · — · Exit status: 0 · cc09e108d595705e6451a8ca183e12a5573575599db4271337e5cb7e3f6689c4
+- 219-fixture-scope.log · h3_scope_check · 7:54  1 user, load averages: 3.66 2.86 2.61 · — · Exit status: 0 · 23a50d88238141ab54cbb2a18d12e09776eee7830a36a7bdc07f17480e36ceed
+- 220-bypass-timing.log · sed -n 1040,1264p tui/packages/broker/src/pty-host-supervisor.ts · 7:54  1 user, load averages: 3.76 2.89 2.63 · — · Exit status: 0 · 5851aeec57347b1eaf68337f8d76d9f2cb8ee109d87fc59d3a227f2f16e24305
+- 221-comparison-input.log · h3_list_format · 7:55  1 user, load averages: 3.24 2.83 2.61 · — · Exit status: 0 · cefe165f16b3ef9e0b5641b09fe4d075ef54be014a0cada1a62e29a85ced4fa4
+- 222-comparison-tool.log · h3_compare_tool · 7:55  1 user, load averages: 2.95 2.79 2.60 · — · Exit status: 0 · 7f1509151f9ac23376ca2d163e66306293023babdad44f692b4df70dfab3828f
+- 223-importer-patterns.log · h3_scan_review · 7:55  1 user, load averages: 3.15 2.86 2.63 · — · Exit status: 0 · c63d3fb69011740cc1ed964c2e6a25e95cce952751446057cb02a2c7458114e9
+- 224-importer-check-tool.log · h3_import_tool · 7:56  1 user, load averages: 3.23 2.91 2.66 · — · Exit status: 0 · f483ff8efcc6f9584646ed3046007b82f1483c0a21796f396a0d5bc17e7491f7
+- 225-render-runtime.log · h3_r4_compare_jsx · 7:56  1 user, load averages: 2.82 2.83 2.63 · — · Exit status: 0 · a97cde8421f495f52427a8fe3940a38c19f6e21d2c028aa94398610fe5b94bb2
+- 226-closing-input.log · h3_record_layout · 7:56  1 user, load averages: 2.83 2.84 2.64 · — · Exit status: 0 · d9d00e8718d25fc92a5981b22db42879e263f414bb33b30c3d5649def26556fa
+- 227-quotation-tool.log · h3_quote_tool · 7:57  1 user, load averages: 2.38 2.71 2.60 · — · Exit status: 0 · a3e20aa3ca9186ed4e5a7a589ff571f1b6769b07d78254bdd1133348ab4b7513
+- 228-hardening-terms.log · h3_requirement_text · 7:58  1 user, load averages: 1.96 2.57 2.55 · — · Exit status: 0 · af3face4fc24629e31b57cfa7fc10ebe7156a20c743e9370102cdf69a7e2b27f
+- 229-r4-commit.log · git -C tui commit -F /private/tmp/h3-builder.gQ5RzhNk/r4.txt · 7:58  1 user, load averages: 1.81 2.52 2.54 · — · Exit status: 0 · 4538b05a319b1369fc0cc7074d0aa33316fb163c10b3b731977017aa7972732c
+- 230-r4-head.log · git -C tui log -1 --format=%H\ %P\ %s · 7:58  1 user, load averages: 1.81 2.52 2.54 · — · Exit status: 0 · e9403848f2eb8a0695d3d2458b0c7777ac646fa8e382f6e87a50d732e93ec5b2
+- 231-break-3a.log · Full command at the head of this log · 7:58  1 user, load averages: 1.92 2.49 2.52 · — · Exit status: 0 · 04817fd22c6e99de9551f17bf71fe46667698f19d9f282cb6b615c3ba84f3f00
+- 232-runtime-3a.log · h3_timed h3_runtime_check · 7:59  up 9 days, 23:26, 1 user, load averages: 1.85 2.47 2.52 · Tue Dec  1 12:59:05 UTC 2026 to Tue Dec  1 12:59:06 UTC 2026 · Exit status: 0 · 5410f79f9f35b00ce7f989af2482befecb28cfa6f16e7cedf4ac95ff074f7604
+- 233-wait-3a.log · h3_wait_for_load · 7:59  up 9 days, 23:26, 1 user, load averages: 1.94 2.48 2.52 · — · Exit status: 0 · 250d31c4296b3e3312f8d8e86860d9779808793f632500b4ab9ab5bf8f5d839e
+- 235-target-3a.log · h3_timed h3_pinned bun test apps/madbridge/test/h3-governance.test.tsx · 7:59  up 9 days, 23:26, 1 user, load averages: 1.94 2.48 2.52 · Tue Dec  1 12:59:06 UTC 2026 to Tue Dec  1 12:59:06 UTC 2026 · Exit status: 1 · 1f365212dfc3fdc02c5d0fc9fb1e7cfd39e3a236add0822d3bea586a14ff996f
+- 236-restore-3a.log · h3_restore apps/madbridge/src/tui/panes/GovernancePane.tsx · 7:59  1 user, load averages: 1.94 2.48 2.52 · — · Exit status: 0 · 3e2fb32e51dde315ba008daa8ce6ab32b02f13222314151cdfaef7e73bc32dd8
+- 237-verify-3a.log · h3_verify · 7:59  1 user, load averages: 1.94 2.48 2.52 · — · Exit status: 0 · ca8507283f5fd5368b732043689074d57bd1c1462fbb67c722f29aff989247ad
+- 238-break-3b.log · Full command at the head of this log · 7:59  1 user, load averages: 1.94 2.48 2.52 · — · Exit status: 0 · f450d5db29a872e8d70b214a7c19f6ce73a0e852f571f93230663e01c0c9b6d7
+- 239-runtime-3b.log · h3_timed h3_runtime_check · 8:00  up 9 days, 23:27, 1 user, load averages: 1.87 2.38 2.48 · Tue Dec  1 13:00:01 UTC 2026 to Tue Dec  1 13:00:01 UTC 2026 · Exit status: 0 · 6d491e57c514905c94d9deed5749747abc0d68ebf936a6d4d726fa18368d53d2
+- 240-wait-3b.log · h3_wait_for_load · 8:00  up 9 days, 23:27, 1 user, load averages: 1.88 2.38 2.48 · — · Exit status: 0 · 0ec9197a4741fb1aa35038ea113283d28ba6b757d4821bbb4b8d4a4933c01e66
+- 242-target-3b.log · h3_timed h3_pinned bun test apps/madbridge/test/h3-governance.test.tsx · 8:00  up 9 days, 23:27, 1 user, load averages: 1.88 2.38 2.48 · Tue Dec  1 13:00:01 UTC 2026 to Tue Dec  1 13:00:02 UTC 2026 · Exit status: 1 · 0a8dbec17a08f981b32ad08c276f22a685215af04673c3eb9d6a523e6e2d3f26
+- 243-restore-3b.log · h3_restore apps/madbridge/src/tui/live/session-control.ts · 8:00  1 user, load averages: 1.88 2.38 2.48 · — · Exit status: 0 · f71fdafc9066159235622e53adeb21e7e62490d92a401d7118907f7e96c860c3
+- 244-verify-3b.log · h3_verify · 8:00  1 user, load averages: 1.88 2.38 2.48 · — · Exit status: 0 · ed6505810017f9767c5f62d938ea600d1f60366e8f41f91a0d42a90e3372dad6
+- 245-r5-architecture.log · h3_arch_change · 8:00  1 user, load averages: 1.71 2.30 2.44 · — · Exit status: 0 · 2109627aaead2081711ec96a1d2ff025a723e65c0e5f024ade04cff20c5514f8
+- 246-r5-runtime.log · h3_timed h3_runtime_check · 8:00  up 9 days, 23:28, 1 user, load averages: 1.99 2.32 2.45 · Tue Dec  1 13:00:49 UTC 2026 to Tue Dec  1 13:00:49 UTC 2026 · Exit status: 0 · 765d96572ba8a015bae64e7aaa43c920d9b98812e1e54ede610b678705c2f007
+- 247-r5-wait.log · h3_wait_for_load · 8:00  up 9 days, 23:28, 1 user, load averages: 1.99 2.32 2.45 · — · Exit status: 0 · 41c182fda48f3c4a27ddf61db6036db731c801cc415d51866707e5984ab2f6c7
+- 249-r5-targets.log · h3_timed h3_pinned bun test test/phase3a/architecture-phase3a.test.ts · 8:00  up 9 days, 23:28, 1 user, load averages: 1.99 2.32 2.45 · Tue Dec  1 13:00:49 UTC 2026 to Tue Dec  1 13:01:01 UTC 2026 · Exit status: 0 · 991ba61261a5592044349fabf78940bd54468f94b0d8ba35d0a6ff65146b9e36
+- 250-stage-r5.log · git -C tui add test/phase3a/architecture-phase3a.test.ts · 8:01  1 user, load averages: 1.92 2.30 2.44 · — · Exit status: 0 · 8dcb8de13613a3f7fad4c0e4624fa5e6c6aebc2ebabc94609103c3c2505de9b8
+- 251-message-r5.log · h3_message r5 · 8:01  1 user, load averages: 1.92 2.30 2.44 · — · Exit status: 0 · fa3d2344ee172343c932a3159825601ea85222147b7926d39a0227fa5551be3a
+- 252-trailers-r5.log · h3_check_message r5 · 8:01  1 user, load averages: 1.92 2.30 2.44 · — · Exit status: 0 · 3e59bb6dd0379ae2d6c5e0aa79cd2b99cb2901dc221892f37f8ce8f1b8498b44
+- 253-r5-assertions.log · Full command at the head of this log · 8:01  1 user, load averages: 1.92 2.30 2.44 · — · Exit status: 0 · 658933632c668f82d0e2b3e80b8f3051fa54e087621fcdb55714fdb8181f0af8
+- 254-r5-commit.log · git -C tui commit -F /private/tmp/h3-builder.gQ5RzhNk/r5.txt · 8:01  1 user, load averages: 1.83 2.26 2.42 · — · Exit status: 0 · 2a247d26e57ded0ce3cf4e8d5c31ad01d20061ea23e1ad4fde5733ca574736f4
+- 255-r5-head.log · git -C tui log -1 --format=%H\ %P\ %s · 8:01  1 user, load averages: 1.83 2.26 2.42 · — · Exit status: 0 · f59778890e3991e32161b7859f654b6bc04f2342d7e7b007055b676aa70dc42d
+- 256-r5-break-dispositions.log · h3_r5_disposition · 8:01  1 user, load averages: 1.93 2.27 2.42 · — · Exit status: 0 · 0b0246740830623c61ecb7bbf4a760bcb2ca89f598e47711733301df3babefd6
+- 257-r6-record-interface.log · h3_record_runtime · 8:01  1 user, load averages: 1.86 2.24 2.41 · — · }Exit status: 0 · 9d90f93e8ea27d3cd1262f0dc8b30cfd08a526b461e3b57a86f33b9bde7d2bfc
+- 258-r6-filename.log · h3_r6_filename · 8:01  1 user, load averages: 1.83 2.22 2.40 · — · Exit status: 0 · 3c96ddaa7e03b9d762738828ae93eb947b88416b6b03373971c59e6e27f6c216
+- 259-linux-name-vector.log · h3_fixture_digest · 8:01  1 user, load averages: 1.83 2.22 2.40 · — · Exit status: 0 · 3c0944f82788353090122c6a0b2c28071d2071aa5d5a8d46e42eb1a3513ad975
+- 260-r6-tests.log · h3_r6_tests · 8:02  1 user, load averages: 2.86 2.45 2.48 · — · Exit status: 0 · f2fd1c411f2349e64f753c395e8dd116bdf56e432ce8bb21cbe3a17e9d72b21f
+- 261-r6-runtime.log · h3_timed h3_runtime_check · 8:02  up 9 days, 23:30, 1 user, load averages: 3.07 2.51 2.50 · Tue Dec  1 13:02:43 UTC 2026 to Tue Dec  1 13:02:44 UTC 2026 · Exit status: 0 · 7e103668759707e29a7ec7d4e9d1fc51d1465264a4661a3b3005fd0b14c56784
+- 262-r6-wait.log · h3_wait_for_load · 8:02  up 9 days, 23:30, 1 user, load averages: 3.07 2.51 2.50 · — · Exit status: 0 · c2bb443dd024c44279d12182c5d98054aa3a7444b628d8739b4074de62cad475
+- 264-r6-targets.log · h3_timed h3_pinned bun test packages/protocol/test/h3-capability-record.test.ts packages/storage/test/h3-capability-store.test.ts · 8:04  up 9 days, 23:31, 1 user, load averages: 1.90 2.33 2.43 · Tue Dec  1 13:04:14 UTC 2026 to Tue Dec  1 13:04:14 UTC 2026 · Exit status: 0 · 29c6b1a8cee2ee6af5f6f7a3f3c339e7ef125e3b2ff61ab7e90885b0e270a06e
+- 265-stage-r6.log · Full command at the head of this log · 8:02  1 user, load averages: 2.75 2.46 2.48 · — · Exit status: 0 · bd307bb8f23c2fbbd4521d4e9740b36482656e8dd7fb1c3f4a7d578314fde2a3
+- 266-message-r6.log · h3_message r6 · 8:02  1 user, load averages: 2.75 2.46 2.48 · — · Exit status: 0 · b3e71349147f29808e0a687e3b26633dfbc8ad45909c377e96cb517ae2cace27
+- 267-trailers-r6.log · h3_check_message r6 · 8:02  1 user, load averages: 2.75 2.46 2.48 · — · Exit status: 1 · 989919b3703ad5a7789167b428b3c030cd0eaa33b06878d37776f31d2fe328ce
+- 268-r6-assertions.log · rg -n test\\\(\"\|expect\\\( tui/packages/protocol/test/h3-capability-record.test.ts tui/packages/storage/test/h3-capability-store.test.ts · 8:02  1 user, load averages: 2.75 2.46 2.48 · — · Exit status: 0 · 7a05d283801bad4f1c6ec7d766fe41278d43c4a47b0e9b40835abb30164df731
+- 269-message-r6-width.log · h3_message r6-final · 8:03  1 user, load averages: 3.01 2.52 2.50 · — · Exit status: 0 · c4be788cb074be4e6cecb1e7bc9dccbe1bbd5c2efe6fe379cebd5823883fe664
+- 270-trailers-r6-width.log · h3_check_message r6-final · 8:03  1 user, load averages: 3.01 2.52 2.50 · — · Exit status: 0 · 42d3eddecf9f1554757f507cbf19d4def91f26dc2713883d03f0bb5c1c8b59a3
+- 271-transcript-requirements.log · h3_evidence_terms · 8:03  1 user, load averages: 2.87 2.52 2.50 · — · Exit status: 0 · efff1ab4a179a0f056459731a742f60bf2917d902e69455b389e005f1fdabaff
+- 272-composed-entry.log · h3_composed_evidence · 8:03  1 user, load averages: 2.72 2.50 2.50 · — · Exit status: 0 · 5cb920f2fecd9fc6af7f6e4d369b9affa5cbd327869955e83972a78182cc4378
+- 273-composed-process-facts.log · h3_composed_facts · 8:03  1 user, load averages: 2.77 2.52 2.50 · — · Exit status: 0 · 7ec1b65097c1ea8697450a65bdbd24d1f113b5f00f37809889ebadb40e67da9b
+- 274-snapshot-identities.log · rg -n -C 2 hostPid:\|processGroupId: tui/packages/broker/src · 8:03  1 user, load averages: 2.54 2.48 2.49 · — · Exit status: 0 · 97bc33a7fcd4812e6996730fd27c73356eaaf06086d786eb6ddbb7b156665652
+- 275-snapshot-provenance.log · h3_evidence_ids · 8:03  1 user, load averages: 2.15 2.40 2.46 · — · Exit status: 0 · 680a67a3514b312211530306f856152d2de1e06bced8165849ec0e6f43d30ffe
+- 276-r6-break-setup.log · h3_extra_record_tools · 8:04  1 user, load averages: 1.61 2.24 2.40 · — · Exit status: 0 · 72535f26b7d692d48413b657fcca9e6bad287008867c15b705ddd228ad946bc5
+- 277-r6-types.log · h3_timed h3_types · 8:05  up 9 days, 23:32, 1 user, load averages: 2.25 2.33 2.42 · Tue Dec  1 13:05:04 UTC 2026 to Tue Dec  1 13:05:07 UTC 2026 · Exit status: 0 · c127d251e24fec60fb428774ea47373c0795acab79a4d733aab7d41b99ca03d7
+- 278-r6-commit.log · git -C tui commit -F /private/tmp/h3-builder.gQ5RzhNk/r6-final.txt · 8:05  1 user, load averages: 2.18 2.31 2.41 · — · Exit status: 0 · 0ca12fe2f9dd2deca3e3cf7aeb528bd36235ff6f373c268d920a18ea4266a792
+- 279-r6-head.log · git -C tui log -1 --format=%H\ %P\ %s · 8:05  1 user, load averages: 2.18 2.31 2.41 · — · Exit status: 0 · dd8f5951b7d56a6f69f577c9dd5d16dd9e09cff12518487423a7f0ac5f57c2d6
+- 280-r6-break-dispositions.log · h3_r6_disposition · 8:05  1 user, load averages: 2.18 2.31 2.41 · — · Exit status: 0 · 9da7726d587ab2fcedac216337d29f5f530ddeffa345752ac85bff63199d9b48
+- 281-break-4.6a.log · python3 /private/tmp/h3-builder.gQ5RzhNk/r6-break.py 4.6a · 8:05  1 user, load averages: 1.70 2.19 2.37 · — · Exit status: 0 · abf4f7cae5f15c20f0d1ddd7a60287e2b53513d3e0141167eceaf923027ef058
+- 282-runtime-4.6a.log · h3_timed h3_runtime_check · 8:05  up 9 days, 23:33, 1 user, load averages: 1.70 2.19 2.37 · Tue Dec  1 13:05:55 UTC 2026 to Tue Dec  1 13:05:55 UTC 2026 · Exit status: 0 · 34342557d640085eec074121fa2cf8400cfa6a698a9c6377b464a76f08ebeba7
+- 283-wait-4.6a.log · h3_wait_for_load · 8:05  up 9 days, 23:33, 1 user, load averages: 1.70 2.19 2.37 · — · Exit status: 0 · d3e93c5f6936a8088ed35bb029b0cf7bb077f7cf90397f558f7302e8aa77870d
+- 285-target-4.6a.log · h3_timed h3_pinned bun test packages/protocol/test/h3-capability-record.test.ts · 8:05  up 9 days, 23:33, 1 user, load averages: 1.70 2.19 2.37 · Tue Dec  1 13:05:55 UTC 2026 to Tue Dec  1 13:05:56 UTC 2026 · Exit status: 1 · 58b6550d641117f7691f01ef8eb2ed62c6f806a2f6de668ddeefdd547c0e6d35
+- 286-restore-4.6a.log · h3_restore packages/protocol/src/capability-record.ts · 8:05  1 user, load averages: 1.70 2.19 2.37 · — · Exit status: 0 · 8e6f9da27f493e9a0d4b56cb148ac9647a18fb33019895c5e0a568f88b76ff95
+- 287-verify-4.6a.log · h3_verify · 8:05  1 user, load averages: 1.70 2.19 2.37 · — · Exit status: 0 · 933416876fa0cbb40ce48565fb1242fd83d937cbecc4e47f586bb048560296bb
+- 288-break-4.6b.log · python3 /private/tmp/h3-builder.gQ5RzhNk/r6-break.py 4.6b · 8:05  1 user, load averages: 1.70 2.19 2.37 · — · Exit status: 0 · 267ccde01478bc899e71cc702556a5efa00792d87b62153482765e27074b5888
+- 289-runtime-4.6b.log · h3_timed h3_runtime_check · 8:05  up 9 days, 23:33, 1 user, load averages: 1.64 2.17 2.36 · Tue Dec  1 13:05:58 UTC 2026 to Tue Dec  1 13:05:58 UTC 2026 · Exit status: 0 · dd00995639a4a744b4b3f85735550999689ae2264e9058580343576f5ba1ddc3
+- 290-wait-4.6b.log · h3_wait_for_load · 8:05  up 9 days, 23:33, 1 user, load averages: 1.64 2.17 2.36 · — · Exit status: 0 · 327aa5c9fe6cb86100d0073b82307a4f64393aa52bc3fa41a285d9ccc6f8607f
+- 292-target-4.6b.log · h3_timed h3_pinned bun test packages/protocol/test/h3-capability-record.test.ts · 8:05  up 9 days, 23:33, 1 user, load averages: 1.64 2.17 2.36 · Tue Dec  1 13:05:58 UTC 2026 to Tue Dec  1 13:05:59 UTC 2026 · Exit status: 1 · 0cc9c1f875a7170320f7cee351820c6e140b2138fe605c6736dfb1e9d9e8b857
+- 293-restore-4.6b.log · h3_restore packages/protocol/src/capability-record.ts · 8:05  1 user, load averages: 1.64 2.17 2.36 · — · Exit status: 0 · cdee708f5ed2d77b1d646261f2fcfe622fd72da7060de149325cf1c13b2f9208
+- 294-verify-4.6b.log · h3_verify · 8:05  1 user, load averages: 1.64 2.17 2.36 · — · Exit status: 0 · 0b9d6bf60f691795db120d7db15b9e94ab14dd351a1e745251ee6bfa86f76d4f
+- 295-break-4.6c.log · python3 /private/tmp/h3-builder.gQ5RzhNk/r6-break.py 4.6c · 8:05  1 user, load averages: 1.64 2.17 2.36 · — · Exit status: 0 · 10e3c0366ea34c8af79295cca239666ece0d6eeaa62012327710ac8b4c2960f4
+- 296-runtime-4.6c.log · h3_timed h3_runtime_check · 8:06  up 9 days, 23:33, 1 user, load averages: 1.64 2.17 2.36 · Tue Dec  1 13:06:01 UTC 2026 to Tue Dec  1 13:06:01 UTC 2026 · Exit status: 0 · 2d70cf22fe4600aad6e269eb77303784171dbdd05a4c3a307f5844587c7311a3
+- 297-wait-4.6c.log · h3_wait_for_load · 8:06  up 9 days, 23:33, 1 user, load averages: 1.64 2.17 2.36 · — · Exit status: 0 · a43712e9140d8294e6a1fd5f9e88a29a7f74d370da117ab7508dc2852ca59060
+- 299-target-4.6c.log · h3_timed h3_pinned bun test packages/protocol/test/h3-capability-record.test.ts · 8:06  up 9 days, 23:33, 1 user, load averages: 1.64 2.17 2.36 · Tue Dec  1 13:06:01 UTC 2026 to Tue Dec  1 13:06:01 UTC 2026 · Exit status: 1 · ba42606e7ff7e58543771dae502cb924e92b4f385fc674926b328e2a0c6435dd
+- 300-restore-4.6c.log · h3_restore packages/protocol/src/capability-record.ts · 8:06  1 user, load averages: 1.64 2.17 2.36 · — · Exit status: 0 · d201526947faf5d82dcee42245a56b2239c8db94ef6e3c0cd62b84684c42846a
+- 301-verify-4.6c.log · h3_verify · 8:06  1 user, load averages: 1.64 2.17 2.36 · — · Exit status: 0 · e31c242f61717a13a261977f19a5976db5c7a9bccff0933e5413ca099a6472fe
+- 302-break-4.6d.log · python3 /private/tmp/h3-builder.gQ5RzhNk/r6-break.py 4.6d · 8:06  1 user, load averages: 1.64 2.17 2.36 · — · Exit status: 0 · 8fe44cd7452508abbc93bec51973d494629bbe7716f444c47b16326f0812fbf6
+- 303-runtime-4.6d.log · h3_timed h3_runtime_check · 8:06  up 9 days, 23:33, 1 user, load averages: 1.51 2.13 2.34 · Tue Dec  1 13:06:04 UTC 2026 to Tue Dec  1 13:06:05 UTC 2026 · Exit status: 0 · e69f370dfc2f9b797ea98087d9f1966c714ee08246990e5049d5bb7a9e272329
+- 304-wait-4.6d.log · h3_wait_for_load · 8:06  up 9 days, 23:33, 1 user, load averages: 1.51 2.13 2.34 · — · Exit status: 0 · de08786bfab6f784780f309bb5b54d5686cc403ab235e6f5b5a7f1326d5d6297
+- 306-target-4.6d.log · h3_timed h3_pinned bun test packages/protocol/test/h3-capability-record.test.ts · 8:06  up 9 days, 23:33, 1 user, load averages: 1.51 2.13 2.34 · Tue Dec  1 13:06:05 UTC 2026 to Tue Dec  1 13:06:05 UTC 2026 · Exit status: 1 · 9139a0d3b701736ae867cb76e9666daff1776624afbecb961f43e01b17fb66ec
+- 307-restore-4.6d.log · h3_restore packages/protocol/src/capability-record.ts · 8:06  1 user, load averages: 1.51 2.13 2.34 · — · Exit status: 0 · 1149ffaa7db2a2fc4bbff784f15c4a9c3bc3bee5ac6bf562d3a4175945bedd4d
+- 308-verify-4.6d.log · h3_verify · 8:06  1 user, load averages: 1.51 2.13 2.34 · — · Exit status: 0 · a462dce0076f2e3ec4e0b2d93d8daabf55f6341d477d15bcb04137c14cd51248
+- 309-full-check-setup.log · h3_full_check_setup · 8:06  1 user, load averages: 1.49 2.09 2.33 · — · Exit status: 0 · ac9b7809ee3746337e56ede5c01c4a050544dfc4e8021431fe1f8e006fb6b332
+- 310-r7-script.log · h3_evidence_code · 8:06  1 user, load averages: 1.60 2.07 2.31 · — · Exit status: 0 · 2ce76b685e950ff04008a5e8a864399d7b3adf70f538e4eaf9f09cbb62134e1a
+- 311-evidence-runtime.log · h3_timed h3_runtime_check · 8:07  up 9 days, 23:34, 1 user, load averages: 1.60 2.05 2.30 · Tue Dec  1 13:07:06 UTC 2026 to Tue Dec  1 13:07:06 UTC 2026 · Exit status: 0 · 5db07ab0600e22b956a79378479a52656e6920c5c3223411e0c3d75c6323541f
+- 312-evidence-wait.log · h3_wait_for_load · 8:07  up 9 days, 23:34, 1 user, load averages: 1.60 2.05 2.30 · — · Exit status: 0 · ab2a9327e85b96a5f05320db14748e6306dbedeed32798bb8aa9098c50fc88c2
+- 314-evidence-run.log · h3_timed h3_pinned bun --no-env-file scripts/phase3b/h3-evidence.ts /Users/michaeldaley/builds/h3-r1/evidence · 8:07  up 9 days, 23:34, 1 user, load averages: 1.60 2.05 2.30 · Tue Dec  1 13:07:06 UTC 2026 to Tue Dec  1 13:07:18 UTC 2026 · Exit status: 0 · f7bf6973af3930d24b400afce23a5ec84075482a2c55306fba537ad5cd706312
+- 315-relative-dependencies.log · h3_new_sources · 8:07  1 user, load averages: 1.66 2.04 2.29 · — · Exit status: 0 · 0980e3fb774a29574afdddff9c51108725db758813c5a07a839c5b58d27f96aa
+- 316-evidence-manifest.log · h3_evidence_manifest · 8:07  1 user, load averages: 1.53 1.99 2.27 · — · Exit status: 0 · 60f3976eede0ca69aa68bf5e859bbdb505eaa6839c9e891096d3782dc33ecc5c
+- 317-evidence-transcripts.log · cat evidence/founder-close.json evidence/rejection-founder.json evidence/rejection-interrupt.json evidence/pty-refusal.json · 8:07  1 user, load averages: 1.53 1.99 2.27 · — · Exit status: 0 · 4c3876f0b9538b8d8d7d04a265da44581202e27f6d80f460f8b83d7504a2b187
+- 318-r7-packet.log · h3_packet · 8:08  1 user, load averages: 1.65 1.96 2.24 · — · Exit status: 0 · 8c2102cfc11fac7fe9325ba58d042e97e9a25834b8c63aa8c4e594ecc6fb0502
+- 319-packet-review.log · h3_review_packet · 8:08  1 user, load averages: 1.98 2.02 2.26 · — · Exit status: 0 · eafd6db911e09fc8652c59ecf7e8c955577f3ac0e61c3d578d575d399abf705b
+- 320-stage-r7.log · git -C tui add scripts/phase3b/h3-evidence.ts docs/verification/phase-3b-h3-evidence.md · 8:08  1 user, load averages: 1.98 2.02 2.26 · — · Exit status: 0 · 85741f28b7046787a0371d7345c82f0f02677421abdb010e9f5e6a0a13f98dcf
+- 321-message-r7.log · h3_message r7 · 8:08  1 user, load averages: 1.98 2.02 2.26 · — · Exit status: 0 · 9eea6b38cc23348e53aa57e9f2b6a48c8763db001969be16fe38e915c1d4d973
+- 322-trailers-r7.log · h3_check_message r7 · 8:08  1 user, load averages: 1.98 2.02 2.26 · — · Exit status: 0 · 8b5359a75cf0c9e6a3f9696b65de8a1002db191e46b065a010e129a6555f878c
+- 323-r7-commit.log · git -C tui commit -F /private/tmp/h3-builder.gQ5RzhNk/r7.txt · 8:08  1 user, load averages: 1.82 1.99 2.25 · — · Exit status: 0 · 01b777788e1cd1d84706c9fe2c4b32f7316268c80f6a4c9c4292cb26abf327cc
+- 324-r7-head.log · git -C tui log -1 --format=%H\ %P\ %s · 8:08  1 user, load averages: 1.82 1.99 2.25 · — · Exit status: 0 · ec672beada42b883edd5a276610f786cd822c4c53fedeb9432a1ecb3128460b2
+- 325-full-lock-before.log · shasum -a 256 tui/bun.lock · 8:08  1 user, load averages: 1.82 1.99 2.25 · — · Exit status: 0 · 014ec6d0c0ff985370c8546e773ef584a644febdec80bd0e857513e2ea19bd75
+- 326-full-runtime.log · h3_timed h3_runtime_check · 8:09  up 9 days, 23:37, 1 user, load averages: 3.08 2.32 2.34 · Tue Dec  1 13:09:53 UTC 2026 to Tue Dec  1 13:09:53 UTC 2026 · Exit status: 0 · 75da03ec97aed1ed14ef9af50283349c03262fbf1019c6c661a19dab6bd95060
+- 327-full-install.log · h3_timed h3_pinned bun install --frozen-lockfile · 8:09  up 9 days, 23:37, 1 user, load averages: 3.08 2.32 2.34 · Tue Dec  1 13:09:55 UTC 2026 to Tue Dec  1 13:09:55 UTC 2026 · Exit status: 0 · 631a7c7adc3a776201ff319aed483940b4099496bfaedc5318f8e39772e178a6
+- 328-full-lock-mode.log · h3_mode · 8:09  1 user, load averages: 3.08 2.32 2.34 · — · Exit status: 0 · c355ee038a1f659ff4b0d57f8b524d1ad245ed97d03601ca19eb5d74ea9199e8
+- 329-full-clean.log · h3_clean · 8:09  1 user, load averages: 3.08 2.32 2.34 · — · Exit status: 0 · 0ecca87b172e61422a9138bb33ec4dfb689b80eb9565e308fec42a0d692db67e
+- 330-full-types.log · h3_timed h3_pinned bunx tsc --noEmit · 8:09  up 9 days, 23:37, 1 user, load averages: 2.99 2.31 2.34 · Tue Dec  1 13:09:58 UTC 2026 to Tue Dec  1 13:10:02 UTC 2026 · Exit status: 2 · ff01295e87db76b3bb6d99d542c1e6f0045d08b37c0a4d9f0ad160a80429752c
+- 335-report-identity.log · h3_attribution_record · 8:10  1 user, load averages: 2.83 2.29 2.33 · Tue Dec  1 12:26:34 UTC 2026 · Exit status: 0 · 3f0f01749aed39eed280dccf379adbfd212a1ca61c891c5d1ad18308a04e57ff
+- 336-evidence-correction.log · h3_correct_evidence · 8:10  1 user, load averages: 3.07 2.41 2.37 · — · Exit status: 0 · bdc57204b9b7fe7123d84d2090edab54bb0bf2388d05db8dc33a961eb954ff77
+- 337-corrected-types.log · h3_timed h3_pinned bunx tsc --noEmit · 8:12  up 9 days, 23:40, 1 user, load averages: 3.06 2.59 2.45 · Tue Dec  1 13:12:40 UTC 2026 to Tue Dec  1 13:12:43 UTC 2026 · Exit status: 0 · e5a7b949aeea183e8596bbb3270aa45db442ef486e18b94bee909778adde3d31
+- 338-corrected-evidence-runtime.log · h3_timed h3_runtime_check · 8:12  up 9 days, 23:40, 1 user, load averages: 3.18 2.64 2.47 · Tue Dec  1 13:12:48 UTC 2026 to Tue Dec  1 13:12:49 UTC 2026 · Exit status: 0 · 7facb25fa651a2b35a9ad1a52c86602109e873c66556104d0eae82c301e9f365
+- 339-corrected-evidence-wait.log · h3_wait_for_load · 8:12  up 9 days, 23:40, 1 user, load averages: 3.18 2.64 2.47 · — · Exit status: 0 · b510b4c525d5d34ddb54cd915dfae1e61cd03b72e3c386afdd1a25e20df7e374
+- 341-corrected-evidence-run.log · h3_timed h3_pinned bun --no-env-file scripts/phase3b/h3-evidence.ts /Users/michaeldaley/builds/h3-r1/evidence/corrected · 8:14  up 9 days, 23:41, 1 user, load averages: 1.98 2.38 2.38 · Tue Dec  1 13:14:19 UTC 2026 to Tue Dec  1 13:14:30 UTC 2026 · Exit status: 0 · 511100ce4404aefc201d7430fd8f9b5457198aff3fbefd9ec4e9265f28586cc4
+- 342-close-counts.log · h3_record_data · 8:12  1 user, load averages: 3.09 2.62 2.46 · Tue Dec  1 12:18:09 UTC 2026 to Tue Dec  1 12:22:39 UTC 2026 to Tue Dec  1 11:40:43 UTC 2026 to Tue Dec  1 11:40:43 UTC 2026 · Exit status: 0 · 29cca9410c0727b7da4900ca993e89f27eaa31dd805afca0877b16b3ed59fa66
+- 343-closing-record-tool.log · h3_closing_helpers · 8:14  1 user, load averages: 2.07 2.41 2.39 · — · Exit status: 0 · a42c4e262d15e937ae73b8ca18e34e39fa27ee569d403a61b6437a482cb47c6d
+- 344-delivery-format.log · h3_expected_receipts · 8:14  1 user, load averages: 1.98 2.37 2.38 · — · Exit status: 0 · 4ce8b5b2674b09fa437dcd1f11d9a1a5806e2679d96ae79c4c6061436e6e18fb
+- 345-both-manifest.log · h3_corrected_manifest · 8:14  1 user, load averages: 2.18 2.37 2.38 · — · Exit status: 0 · 40b56a0f947b1519f3ffae174270cff9afbb555358413f541db1212465633624
+- 346-refreshed-packet.log · h3_packet_update · 8:14  1 user, load averages: 2.18 2.37 2.38 · — · Exit status: 0 · 322edab3ac826a9a9032f8f9905f01482356e5712b5fddeacb134deca70b9b86
+- 347-corrected-transcripts.log · Full command at the head of this log · 8:14  1 user, load averages: 2.18 2.37 2.38 · — · Exit status: 0 · 6ad492ae7272ffc070f35525090a2d101f757b57092efdcb2d4af9f1d3d273fe
+- 348-stage-correction.log · git -C tui add scripts/phase3b/h3-evidence.ts docs/verification/phase-3b-h3-evidence.md · 8:15  1 user, load averages: 2.17 2.36 2.37 · — · Exit status: 0 · 08f0d2ebd6ac2c7b0db15c2ea85c823d78a5ca7c4b8a2882be0cf5f8cc771961
+- 349-message-correction.log · h3_message correction · 8:15  1 user, load averages: 2.17 2.36 2.37 · — · Exit status: 0 · 7b0f1458fe0836cdf44ac8ecb5074d6a1c345edf62c9215e32cbe5580ec81fc0
+- 350-trailers-correction.log · h3_check_message correction · 8:15  1 user, load averages: 2.17 2.36 2.37 · — · Exit status: 0 · 4ee71ec577dab91a5b1a1f70189fea3aac1f55a2a5da8144e53d576ac62c48b1
+- 351-commit-correction.log · git -C tui commit -F /private/tmp/h3-builder.gQ5RzhNk/correction.txt · 8:15  1 user, load averages: 2.07 2.34 2.36 · — · Exit status: 0 · 387fb07925325f09704b2c32509b309b5f6b6a29400ab982453b894e5e12d5ed
+- 352-correction-head.log · git -C tui log -1 --format=%H\ %P\ %s · 8:15  1 user, load averages: 2.07 2.34 2.36 · — · Exit status: 0 · 7a260332762b0542064fd86f5a6d81cbc2b2f6bba742801cd528223d16f0a264
+- 353-repeated-lock-before.log · shasum -a 256 tui/bun.lock · 8:15  1 user, load averages: 2.07 2.34 2.36 · — · Exit status: 0 · bd80611f9813072a114c5bf5aef25ae25ea3650f5c518341274bc0ada9639bf1
+- 354-repeated-runtime.log · h3_timed h3_runtime_check · 8:16  up 9 days, 23:43, 1 user, load averages: 2.90 2.52 2.43 · Tue Dec  1 13:16:13 UTC 2026 to Tue Dec  1 13:16:13 UTC 2026 · Exit status: 0 · ebc5daa76d6e8b8058c5c550e8b758f62d187f7bba2f0e68c3be6b113a1c7e9b
+- 355-repeated-install.log · h3_timed h3_pinned bun install --frozen-lockfile · 8:16  up 9 days, 23:43, 1 user, load averages: 2.91 2.53 2.43 · Tue Dec  1 13:16:16 UTC 2026 to Tue Dec  1 13:16:16 UTC 2026 · Exit status: 0 · bda3616c6c595a05797fefc3dd7e9882b4b9ade0a5ac21374025e697878a7725
+- 356-repeated-lock-mode.log · h3_mode · 8:16  1 user, load averages: 2.91 2.53 2.43 · — · Exit status: 0 · 6ce6c50bdbeb8d0d2a1ab752b755441302593083fd7d960dfa3a5c5f26862e9a
+- 357-repeated-clean.log · h3_clean · 8:16  1 user, load averages: 2.91 2.53 2.43 · — · Exit status: 0 · 1128d6afd5f49bbb2bee09e83767777ccd54b24317b1ee7cacf01324e6d054b2
+- 358-repeated-types.log · h3_timed h3_pinned bunx tsc --noEmit · 8:16  up 9 days, 23:43, 1 user, load averages: 2.91 2.53 2.43 · Tue Dec  1 13:16:18 UTC 2026 to Tue Dec  1 13:16:21 UTC 2026 · Exit status: 0 · 81e8edea595dd92dea5c339816acda1853dfc884ad859d5f81306dbfeef9e58b
+- 359-repeated-suite-runtime.log · h3_timed h3_runtime_check · 8:16  up 9 days, 23:44, 1 user, load averages: 4.65 3.03 2.62 · Tue Dec  1 13:16:59 UTC 2026 to Tue Dec  1 13:16:59 UTC 2026 · Exit status: 0 · d862fab90884cfae03438b431ff92d8375bd76ea98c3b6bed1db9470543d5c6e
+- 360-repeated-wait.log · h3_wait_for_load · 8:16  up 9 days, 23:44, 1 user, load averages: 4.65 3.03 2.62 · — · Exit status: 0 · 7c487b7a20ce4d91ddf596802af8b20ca09d4dd35c2673dd65108170b3ab9a06
+- 362-full-suite.log · h3_timed h3_pinned bun test · 8:23  up 9 days, 23:50, 1 user, load averages: 1.80 2.64 2.60 · Tue Dec  1 13:23:00 UTC 2026 to Tue Dec  1 13:30:10 UTC 2026 · Exit status: 1 · 6f3b916b479d0df64d30eb202a26037c6c655d2dce51305310c6dfd1e1132106
+- 363-delivery-writer.log · h3_report_tool · 8:17  1 user, load averages: 4.63 3.17 2.68 · — · Exit status: 0 · 56a9f67156b4613a94d51a28ff6e50a25079c3802067e679d43b18b46c066f22
+- 364-record-writer-check.log · h3_record_checks · 8:17  1 user, load averages: 4.32 3.19 2.69 · — · Exit status: 0 · 9086a0b8f3a6f5549dc3e6cfca32f7b53382bbe0601ea15ad39ef95068f6f06f
+- 365-status-account.log · h3_receipt_audit · 8:18  1 user, load averages: 3.75 3.11 2.68 · — · Exit status: 0 · 4552c53eb4df1dc1ea9a56cebbd9955d4e8d584c22f3905b65574d9d60ebb0d4
+- 366-manifest-report.log · h3_receipt_extensions · 8:18  1 user, load averages: 3.22 3.04 2.66 · — · Exit status: 0 · f138673b55fca120ffcb959fc7512d0844e8fe1c21e917576c856c6d1fa42ab5
+- 367-head-audit-input.log · h3_full_inputs · 8:18  1 user, load averages: 2.52 2.89 2.62 · — · Exit status: 0 · 743e0f30ae1da86d83f098d1e1ede6c811d870aaa5d816f8a854c6ec8b9d8149
+- 368-authority-manifest.log · h3_authority_manifest · 8:19  1 user, load averages: 3.07 2.98 2.65 · — · Exit status: 0 · 7e37acfa0fdd7e09ceac01dfaad076248948e851609d96c47a0c22562f9fd2f0
+- 369-complete-authority-receipt.log · h3_report_manifest_link · 8:19  1 user, load averages: 2.99 2.96 2.65 · — · Exit status: 0 · a132f7ed4c1a2df6c6fca1c54cf27a835fd4c3f78e9d8aeee6e155855650fbb2
+- 370-gate-review.log · h3_delivery_review · 8:20  1 user, load averages: 3.05 3.00 2.70 · — · Exit status: 0 · de15a12d5e917720340a8579c1ca8d810b2622c296c7ffe8530ee8687292e08a
+- 371-full-progress.log · h3_full_progress · 8:25  1 user, load averages: 3.01 2.83 2.67 · Tue Dec  1 13:23:00 UTC 2026 · Exit status: 0 · e973f5e6bd05a447d059be026580dd093e36911f62824f33f3ace7d6a7aad7c6
+- 372-full-failure-evidence.log · rg -n -B27 -A2 \^\\\(fail\\\) logs/362-full-suite.log · 8:25  1 user, load averages: 3.17 2.86 2.69 · — · Exit status: 0 · f5416dc1e89940edc836bb609170fee470004829f020a7754ec051772f1f63e1
+- 373-close-failure-path.log · h3_close_failure · 8:25  1 user, load averages: 2.91 2.82 2.67 · — · Exit status: 0 · ce4a911aa5b0c73b0ebedc6bf047343e8181fdd08d9cce7b4ed757653b1a0d73
+- 374-close-order.log · h3_pending_close · 8:25  1 user, load averages: 2.84 2.80 2.67 · — · Exit status: 0 · bb1ad31bf37d56ea4a551e22a83825237a36cf2db41284b5ac04cedcb665ec0b
+- 375-base-caller-proof.log · h3_race_boundaries · 8:25  1 user, load averages: 2.66 2.77 2.66 · — · Exit status: 0 · 2fe4a78223e337ccf6d0935992076fc6279edae802ece250c2ada3433380d3c9
+- 376-halt-state.log · h3_halt_record · 8:30  1 user, load averages: 2.17 2.70 2.67 · Tue Dec  1 13:30:10 UTC 2026 · Exit status: 0 · 4244392f40bff5b149b3959e8596531586f5b70e0e33828798dfc25f3f77a36c
+- 377-halt-report-diff.log · h3_report_diff · 8:30  1 user, load averages: 1.82 2.60 2.64 · — · Exit status: 0 · 650228c04f3ffae899a84b22d53a4bdabb9fac73bb95db3853d627c3f79979d0
+- 378-halt-report.log · h3_write_halt · 8:31  1 user, load averages: 2.23 2.55 2.61 · — · Exit status: 0 · a86b81b2e37e854aed8e54cb600a1c4f2342cd0011d88629b1b04471bd7bdaa1
+- 379-halt-verification.log · h3_check_halt · 8:32  1 user, load averages: 2.18 2.52 2.60 · — · Exit status: 0 · 3648675a2e1d4dca8298467145a4a65852810fce0165d5a16209dab5383f0ba8
+- 380-resume-digests.log · h3_resume_digests · 11:12  1 user, load averages: 2.82 2.93 2.44 · — · Exit status: 0 · 03b8662657df222017bb6af261b3ebab654552b65f3875f998b7af8560a7d499
+- 381-resume-prompt-inventory.log · h3_prompt_inventory · 11:12  1 user, load averages: 2.54 2.87 2.42 · — · Exit status: 0 · 332ccdb6633c9e9e012a83570d9ac9201bf3595eae042fc7f23bf44560f43b56
+- 382-resume-cli.log · /Users/michaeldaley/builds/codex-governed-0.167.0/node_modules/.bin/codex --version · 11:12  1 user, load averages: 2.45 2.84 2.41 · — · Exit status: 0 · 1b9bbce8da06755dbb16af4c2945568f5e9f8756986bfd6ebfecd23fb7e5450d
+- 383-resume-head.log · h3_match f257369bb25dac654892b9bcac8ce26e5f507ca2 git -C tui rev-parse HEAD · 11:12  1 user, load averages: 2.30 2.79 2.40 · — · Exit status: 0 · de010d057e45e908e4cefd1cec47bbe2ede190fffe49016c9b6baf35dad79aff
+- 384-resume-branch.log · h3_match build/3b-h3-r1 git -C tui branch --show-current · 11:12  1 user, load averages: 2.30 2.79 2.40 · — · Exit status: 0 · a448e7da35ce0da27c312ff44fd9a2f87e84f22efb16e243463a9b4781216d60
+- 385-resume-status.log · h3_match '' git -C tui status --porcelain --untracked-files=all · 11:12  1 user, load averages: 2.30 2.79 2.40 · — · Exit status: 0 · 527fead5e257291ee30741b06a82950c0e8e7cc61de655d7020dd57b3e085795
+- 386-resume-stash.log · h3_match '' git -C tui stash list · 11:12  1 user, load averages: 2.30 2.79 2.40 · — · Exit status: 0 · 09bcc71920251cde68ebae1d602f78a7ebf2235e9dded4e25547ae6907b7c20b
+- 387-resume-pr.log · h3_match h3-halt-1-report.md ls -A pr · 11:12  1 user, load averages: 2.30 2.79 2.40 · — · Exit status: 0 · 23d3827b6113f53af46785a347729b867edfdda4bf9a0199bc7f037f7af28cf6
+- 388-resume-report-digest.log · h3_match 29fe3a207676fd4846779ddc8fe28630e425eeba16cb81cad350af688c5391eb\ \ pr/h3-halt-1-report.md shasum -a 256 pr/h3-halt-1-report.md · 11:12  1 user, load averages: 2.30 2.79 2.40 · — · Exit status: 0 · aa6889400a3c6e1c59b761d3cc32ccb60f67305b0219bc1d7c6d4830fd88871c
+- 389-resume-log-inventory.log · h3_resume_logs · 11:12  1 user, load averages: 2.32 2.78 2.40 · — · Exit status: 0 · c57c796bc6684b156a3a16ab6329c0b939f151c7255b4af5f8affc62a91cdf52
+- 390-resume-last-log.log · h3_match 3648675a2e1d4dca8298467145a4a65852810fce0165d5a16209dab5383f0ba8\ \ logs/379-halt-verification.log shasum -a 256 logs/379-halt-verification.log · 11:13  1 user, load averages: 2.69 2.85 2.43 · — · Exit status: 0 · d17642c7c42dd879dc1c969a1a851af19bb958941efacf7284566f834d7883f1
+- 391-resume-evidence.log · h3_match SHA256.txt$'\n'corrected$'\n'founder-close.json$'\n'pty-refusal.json$'\n'rejection-founder.json$'\n'rejection-interrupt.json ls -A evidence · 11:13  1 user, load averages: 2.69 2.85 2.43 · — · Exit status: 0 · 4363c4d670d24222275946cb36a560c36ab9f47806fc44bd2431ec59ccf5ebb2
+- 392-resume-evidence-hashes.log · h3_evidence_check · 11:13  1 user, load averages: 2.69 2.85 2.43 · — · Exit status: 0 · c787260717173593731264eec60468a4c1865cafbff7d71d6142d78651975b8b
+- 393-resume-prompt-hashes.log · cat prompt/SHA256.txt · 11:13  1 user, load averages: 2.69 2.85 2.43 · — · Exit status: 0 · e0d60845e0f355eaf2c433524996e1dacfd20b1b8ca77f776b91e4c127cb3f9a
+- 394-resume-inputs.log · h3_inputs · 11:13  1 user, load averages: 2.67 2.84 2.43 · — · Exit status: 0 · e9b6f8d015289770fea6804d2b20771e5e97960b1a741e7ea1a98a425b89e2cd
+- 395-cleanup-change.log · h3_cleanup_change · 11:13  1 user, load averages: 2.62 2.82 2.43 · — · Exit status: 0 · 34ae0dafedc1b7ac2d862220f73936cfa904d1eba071fd0ecefd7f20761d7274
+- 396-stage-cleanup.log · git -C tui add test/phase3b/offline.ts · 11:13  1 user, load averages: 3.00 2.89 2.46 · — · Exit status: 0 · e3e05e6a4567f401ca35a384f0f3c43fa99dcaddf16c2b547a6bfeab3c194ff5
+- 397-message-cleanup.log · h3_message resumed-cleanup · 11:13  1 user, load averages: 3.00 2.89 2.46 · — · Exit status: 0 · 37db0c69c89e52f3bb224d1042f4e766b49d08499373f50e6a141fcedd82b957
+- 398-trailers-cleanup.log · h3_check_message resumed-cleanup · 11:13  1 user, load averages: 3.00 2.89 2.46 · — · Exit status: 0 · e18f35657b9a1d015fac58c0252112e07cd2ea6104a7e09b0c7d8e8307f6a054
+- 399-commit-cleanup.log · git -C tui commit -F /private/tmp/h3-builder.gQ5RzhNk/resumed-cleanup.txt · 11:13  1 user, load averages: 2.92 2.87 2.45 · — · Exit status: 0 · 178b7cd53d6af4a8bd463560194eebb50ffbf7654212fda3b9835a366c96163a
+- 400-cleanup-head.log · git -C tui log -1 --format=%H\ %P\ %s · 11:13  1 user, load averages: 2.92 2.87 2.45 · — · Exit status: 0 · 192c9eb37a547f0a20f4560c4491b4fa9ee1ddfdfc01a73389d813d175ed4bea
+- 401-cleanup-runtime.log · h3_timed h3_runtime_check · 11:18  up 10 days,  2:45, 1 user, load averages: 3.83 2.57 2.38 · Tue Dec  1 16:18:01 UTC 2026 to Tue Dec  1 16:18:02 UTC 2026 · Exit status: 0 · c0f53ee2a717a40105c82df0ee0e07fc89b127855445ea837f1ceec33a07bf22
+- 402-cleanup-wait.log · h3_wait_for_load · 11:18  up 10 days,  2:45, 1 user, load averages: 3.83 2.57 2.38 · — · Exit status: 0 · 4c01b7440ec7befcac5c0c83ca654d9f8966e1a89062eabcb8396a99703971b5
+- 404-cleanup-twenty.log · h3_timed h3_dispatch_twenty · 11:21  up 10 days,  2:49, 1 user, load averages: 1.97 2.54 2.43 · Tue Dec  1 16:21:32 UTC 2026 to Tue Dec  1 16:21:32 UTC 2026 to Tue Dec  1 16:21:37 UTC 2026 to Tue Dec  1 16:21:37 UTC 2026 to Tue Dec  1 16:21:42 UTC 2026 to Tue Dec  1 16:21:42 UTC 2026 to Tue Dec  1 16:21:47 UTC 2026 to Tue Dec  1 16:21:47 UTC 2026 to Tue Dec  1 16:21:52 UTC 2026 to Tue Dec  1 16:21:52 UTC 2026 to Tue Dec  1 16:21:57 UTC 2026 to Tue Dec  1 16:21:57 UTC 2026 to Tue Dec  1 16:22:02 UTC 2026 to Tue Dec  1 16:22:02 UTC 2026 to Tue Dec  1 16:22:07 UTC 2026 to Tue Dec  1 16:22:07 UTC 2026 to Tue Dec  1 16:22:12 UTC 2026 to Tue Dec  1 16:22:12 UTC 2026 to Tue Dec  1 16:22:17 UTC 2026 to Tue Dec  1 16:22:17 UTC 2026 to Tue Dec  1 16:22:22 UTC 2026 to Tue Dec  1 16:22:22 UTC 2026 to Tue Dec  1 16:22:27 UTC 2026 to Tue Dec  1 16:22:27 UTC 2026 to Tue Dec  1 16:22:32 UTC 2026 to Tue Dec  1 16:22:32 UTC 2026 to Tue Dec  1 16:22:36 UTC 2026 to Tue Dec  1 16:22:37 UTC 2026 to Tue Dec  1 16:22:41 UTC 2026 to Tue Dec  1 16:22:42 UTC 2026 to Tue Dec  1 16:22:46 UTC 2026 to Tue Dec  1 16:22:47 UTC 2026 to Tue Dec  1 16:22:51 UTC 2026 to Tue Dec  1 16:22:52 UTC 2026 to Tue Dec  1 16:22:56 UTC 2026 to Tue Dec  1 16:22:57 UTC 2026 to Tue Dec  1 16:23:01 UTC 2026 to Tue Dec  1 16:23:02 UTC 2026 to Tue Dec  1 16:23:06 UTC 2026 to Tue Dec  1 16:23:07 UTC 2026 to Tue Dec  1 16:23:11 UTC 2026 to Tue Dec  1 16:23:11 UTC 2026 · Exit status: 0 · edfc080f4eeb67ede0468ad2539612756b77da8caec59d71f1a9f60a5ef22d3f
+- 405-resume-record-input.log · h3_receipt_inputs · 11:18  1 user, load averages: 4.33 2.72 2.43 · — · Exit status: 0 · 57fdacccc2c431fa1fedd6d0892292be676994612591dec41f382a342247e9b8
+- 406-resume-report-input.log · h3_document_inputs · 11:18  1 user, load averages: 4.63 2.80 2.46 · — · Exit status: 0 · d38aaf9f38df7d7372e1372207372c2f67c7d1e5a99577cbbab05f82b45d3ec0
+- 407-amended-path-checks.log · h3_extend_checks · 11:18  1 user, load averages: 4.12 2.78 2.46 · — · Exit status: 0 · 675a9e3f7c1f845a13b4642ef7b09ac2f4e9a95229c6dd87b626da631d0dda71
+- 408-resumed-record-writers.log · h3_resume_record_writers · 11:19  1 user, load averages: 3.12 2.73 2.46 · — · Exit status: 0 · 3adfcb99af6398d382f5336dd32008307e88e60cdee05a7e8c941f63629a9b34
+- 409-twenty-summary.log · h3_dispatch_receipt · 11:23  1 user, load averages: 2.95 2.67 2.48 · — · Exit status: 0 · 59a260dd51009118f3355f082859afbf5b859355ec5ee3107e386553f6910143
+- 410-resumed-lock-before.log · shasum -a 256 tui/bun.lock · 11:23  1 user, load averages: 2.95 2.67 2.48 · — · Exit status: 0 · 6504833cfbbc1ef4811b88ed0dccfba723fc9d9c506efbae822478c1840b892c
+- 411-resumed-runtime.log · h3_timed h3_runtime_check · 11:37  up 10 days,  3:04, 1 user, load averages: 3.29 3.38 2.91 · Tue Dec  1 16:37:15 UTC 2026 to Tue Dec  1 16:37:15 UTC 2026 · Exit status: 0 · e8b7a9abcf106c9ac81d9c45a27fc19be87ef3edf3c8041d587c5d1640cabc5b
+- 412-resumed-install.log · h3_timed h3_pinned bun install --frozen-lockfile · 11:37  up 10 days,  3:04, 1 user, load averages: 3.29 3.38 2.91 · Tue Dec  1 16:37:17 UTC 2026 to Tue Dec  1 16:37:17 UTC 2026 · Exit status: 0 · 763ca2fb2a095f3978548acb6361215ed54c930ff5f3496b5e797964cb1e7141
+- 413-resumed-lock-mode.log · h3_mode · 11:37  1 user, load averages: 3.29 3.38 2.91 · — · Exit status: 0 · f2d5d24740e5e6de51fa9391f678ea6d21c304e2757f4153eb8205617059f611
+- 414-resumed-clean.log · h3_clean · 11:37  1 user, load averages: 3.29 3.38 2.91 · — · Exit status: 0 · 6ec0baf441afd8f68fd84faddb533c42726ce09386ca3676cc0b40e43167dac3
+- 415-resumed-types.log · h3_timed h3_pinned bunx tsc --noEmit · 11:37  up 10 days,  3:04, 1 user, load averages: 3.29 3.38 2.91 · Tue Dec  1 16:37:18 UTC 2026 to Tue Dec  1 16:37:22 UTC 2026 · Exit status: 0 · 2aab2b6b7a933ea1093f337e64df04051c3df4730e533d3b885c30f66ad5f2b3
+- 416-resumed-suite-runtime.log · h3_timed h3_runtime_check · 11:37  up 10 days,  3:05, 1 user, load averages: 3.22 3.35 2.91 · Tue Dec  1 16:37:41 UTC 2026 to Tue Dec  1 16:37:42 UTC 2026 · Exit status: 0 · 593806a38f0f408bb0e665ee699a2f0da24b4b888e17662212a0d68fdc35a1f8
+- 417-resumed-wait.log · h3_wait_for_load · 11:37  up 10 days,  3:05, 1 user, load averages: 3.22 3.35 2.91 · — · Exit status: 0 · b6f4b1164c6f499e1e0c7faa0c65483f0a6e72aa3f29ae22bfcaa6796a58f700
+- 419-full-suite.log · h3_timed h3_pinned bun test · 11:41  up 10 days,  3:08, 1 user, load averages: 1.87 2.82 2.80 · Tue Dec  1 16:41:12 UTC 2026 to Tue Dec  1 16:47:43 UTC 2026 · Exit status: 0 · 308568c5742c50dc7b6d989eb4bdcb7a36d9bb787dd52e22b11a8395b4b6f913
+- 420-resumed-progress.log · h3_resumed_progress · 11:42  1 user, load averages: 2.70 2.88 2.82 · Tue Dec  1 16:41:12 UTC 2026 · Exit status: 0 · 2abe8fd511fc35ad3c5c3f16d1f50fed14af7c40cdca5d1dffaa8cfd1e655286
+- 421-comparison-inputs.log · h3_inventory_inputs · 11:44  1 user, load averages: 2.00 2.58 2.71 · — · Exit status: 0 · 838c94a6f52c0dca80991fd088014b248d1894485f4f94c835b16ed0c19a029d
+- 422-head-import-coverage.log · h3_importer_receipt_check · 11:44  1 user, load averages: 2.00 2.55 2.70 · — · Exit status: 0 · cf23ae5fe00c6f5a41cefa8331eab21b1972a87be7291db99db1614d4e27782c
+- 423-full-list.log · python3 /private/tmp/h3-builder.gQ5RzhNk/test-list.py logs/419-full-suite.log · 11:47  1 user, load averages: 2.58 2.53 2.66 · — · Exit status: 0 · aad986b4f8588a242e2800cb767d7508cf6290a2206bb271a1e5ea1254370d44
+- 424-full-comparison.log · python3 /private/tmp/h3-builder.gQ5RzhNk/compare.py logs/089-base-list.log logs/423-full-list.log · 11:47  1 user, load averages: 2.58 2.53 2.66 · — · Exit status: 0 · b953b2c9ffa95e1fc57f4944d1045cbb913d206475490a6146628dbe3c683758
+- 425-diff-check.log · git -C tui diff --check af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD · 11:47  1 user, load averages: 2.45 2.51 2.65 · — · Exit status: 0 · 8da4574ab4c7ad497b915e2293ab87f5da845b67bdde2674d9a9baa165f72467
+- 426-name-status.log · git -C tui diff --name-status af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD · 11:47  1 user, load averages: 2.45 2.51 2.65 · — · Exit status: 0 · db26793b5d6d7d57b9ece5b76efba4cc06965a009ddd5f36ef5712e2d12091ec
+- 427-outside-modifications.log · Full command at the head of this log · 11:47  1 user, load averages: 2.45 2.51 2.65 · — · Exit status: 0 · 1caa9a90d57cccfe117cd1e0c393af84ce0d11d3e6e84b81f91e33f323185dd2
+- 428-manifests.log · git -C tui diff --stat af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD -- \*package.json \*tsconfig\* bun.lock · 11:47  1 user, load averages: 2.45 2.51 2.65 · — · Exit status: 0 · 427807673da7baebf34bbdcaa541e8871a5a9bfff8ac3d51ea24979b0060491e
+- 429-app-source-additions.log · git -C tui diff --name-only --diff-filter=A af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD -- apps/madbridge/src · 11:47  1 user, load averages: 2.45 2.51 2.65 · — · Exit status: 0 · 40a7dc5ac3dad98df55dc5bef05316815c67b8e10631643d030e419ae68881db
+- 430-package-additions.log · git -C tui diff --name-only --diff-filter=A af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD -- packages · 11:47  1 user, load averages: 2.45 2.51 2.65 · — · Exit status: 0 · 4fd1fca58e2bf605582d41af8ba6c27a1461eb9dee872d199f4764ddc7ed01f8
+- 431-modified-tests.log · git -C tui diff --name-only --diff-filter=M af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD -- \*.test.ts \*.test.tsx · 11:47  1 user, load averages: 2.45 2.51 2.65 · — · Exit status: 0 · 7e582a4c37dceab92ac94e63d4799b6a7094fcf39f1d1431e35ab3b82b03d5b7
+- 432-source-diff.log · git -C tui diff af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD -- packages/supervisor/src/build.ts · 11:47  1 user, load averages: 2.45 2.51 2.65 · — · Exit status: 0 · cb33dd7a07842c05128815f13a8988a6ecd198b2204aa9af96c3638265b570fb
+- 433-source-diff.log · git -C tui diff af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD -- apps/madbridge/src/tui/live/composition.ts · 11:47  1 user, load averages: 2.45 2.51 2.65 · — · Exit status: 0 · 35ea09d72831a178d528fce52ba9e09535c55421f8c2cb9476bbb7106b2e39cb
+- 434-source-diff.log · git -C tui diff af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD -- packages/broker/src/in-process-client.ts · 11:47  1 user, load averages: 2.45 2.51 2.65 · — · Exit status: 0 · b39d451cd23a26e62b08c16b0142bf7e198c537403b1c9663b89380d0328f3ec
+- 435-source-diff.log · git -C tui diff af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD -- packages/protocol/src/capability-record.ts · 11:47  1 user, load averages: 2.45 2.51 2.65 · — · Exit status: 0 · 3c8c1d644665f726f5074aba7fb51ba894a35dc40803a2fd7ee32659f52ee514
+- 436-source-diff.log · git -C tui diff af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD -- test/phase3a/harness-separation.test.ts · 11:47  1 user, load averages: 2.45 2.51 2.65 · — · Exit status: 0 · 9497cefc1b79d47bc74019186ebedd736b82e930161d1e3963ae638e8c49ed5c
+- 437-source-diff.log · git -C tui diff af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD -- test/phase3a/architecture-phase3a.test.ts · 11:47  1 user, load averages: 2.45 2.51 2.65 · — · Exit status: 0 · 37155b815f970a488afb439ad778040e6843755092b5d3671b83bf36a077a7c9
+- 438-source-diff.log · git -C tui diff af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD -- packages/broker/test/in-process-client.test.ts · 11:47  1 user, load averages: 2.45 2.51 2.65 · — · Exit status: 0 · 5611bdf573ecbd1090fb5367ded35783273da027f61321222fd627cff618073b
+- 439-source-diff.log · git -C tui diff af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD -- test/phase3b/offline.ts · 11:47  1 user, load averages: 2.45 2.51 2.65 · — · Exit status: 0 · 5a020b6757335e99e62c8e6619ca18f34cbb9589f0d24b98ff838c0bfd3c20f3
+- 440-head-importers.log · python3 /private/tmp/h3-builder.gQ5RzhNk/imports.py · 11:47  1 user, load averages: 2.45 2.51 2.65 · — · Exit status: 1 · 3b939dea7dfec19d2fe6c026d70aa3b7535e8d26ab4b1b83d9741906fe08620d
+- 441-importer-diagnosis.log · h3_diagnose_import_lines · 11:48  1 user, load averages: 2.36 2.48 2.64 · — · Exit status: 0 · c00ca03fa236903be64398bf14851e4c0c91d7ec63ae3b7394f9b2b4d4c7cfbc
+- 442-importer-text-receipt.log · h3_fix_import_receipt · 11:48  1 user, load averages: 2.61 2.53 2.65 · — · Exit status: 0 · a531491abdbc1cd3bc934880cfdd499c277d598055bc7077e461381e582644b2
+- 443-head-importers.log · python3 /private/tmp/h3-builder.gQ5RzhNk/imports.py · 11:48  1 user, load averages: 2.61 2.53 2.65 · — · Exit status: 0 · 12745b58c651ba811716beef8c17e4582d88e5f919b1b91298e3977a05328ca8
+- 444-import-boundary-fix.log · h3_posix_boundaries · 11:48  1 user, load averages: 2.43 2.50 2.64 · — · Exit status: 0 · 1f0a24b6f788c99732c313f11399329c483f8606b38f115883b42d49bf6e0505
+- 445-head-importers.log · python3 /private/tmp/h3-builder.gQ5RzhNk/imports.py · 11:48  1 user, load averages: 2.43 2.50 2.64 · — · Exit status: 0 · 58aa3e6a03cacb07d5f40a38c6ac50cfda0f0d72449ec00cfaafec6205192c0c
+- 446-path-verification.log · python3 /private/tmp/h3-builder.gQ5RzhNk/verify-paths.py · 11:48  1 user, load averages: 2.78 2.57 2.66 · — · Exit status: 0 · 33d5f71b03631af41b6bbffaba989c3b3bee545ffc6c174d543cb7386ebfa5f1
+- 447-branch-status.log · git -C tui status -sb · 11:48  1 user, load averages: 2.78 2.57 2.66 · — · Exit status: 0 · c7d9e22bd8a1d155a94741c892ab6abd452e2f05ee83f4acc72698acc99eb517
+- 448-untracked.log · git -C tui ls-files --others --exclude-standard · 11:48  1 user, load averages: 2.78 2.57 2.66 · — · Exit status: 0 · 664c3ecca2bd792789193cc2445b01f5920648f1a7ea4e24ebafed5d2de2db15
+- 449-aggregate-stat.log · git -C tui diff --stat af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD · 11:48  1 user, load averages: 2.78 2.57 2.66 · — · Exit status: 0 · 36e4125a12ddab37aa13c7ad6d64a0cb57ee2e8609eda7bebab2dfe74c145ae0
+- 450-implementation-diff.log · Full command at the head of this log · 11:48  1 user, load averages: 2.78 2.57 2.66 · — · Exit status: 0 · 0abc4c99b9caa0cbbcbd2ce2543b50ac0ebb66c40e9ae139abbffa7b18c54d53
+- 451-commits.log · git -C tui log --reverse --format=%H\ %P\ %s af3099e187e8f87b9e751eade18f8641fd5ffd3c..HEAD · 11:48  1 user, load averages: 2.78 2.57 2.66 · — · Exit status: 0 · 55719ba5fea56e5892279e6467ec2f63736099dde551356c8ce480fdbd2736f5
+- 452-document-scan-deviations.log · h3_finalize_records · 11:49  1 user, load averages: 3.51 2.76 2.73 · — · Exit status: 0 · a0dc6ebc403285b8220ebe60ddf1854e7325985fae1f802133987ce0a9322c0e
