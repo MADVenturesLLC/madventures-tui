@@ -1,0 +1,157 @@
+19c35fb4b0d98184f00aba3423e066f78e8b72a9 af3099e187e8f87b9e751eade18f8641fd5ffd3c
+docs(verification): open the H3 build log with its task detail
+Record the binding base, D1, R1 through R7 and B27 breaks under
+DEC-20261201-01 B14, B19 and B21 through B30. Include the timer
+and child module stand-in rulings of the signed H3 prompt.
+
+Add docs/verification/phase-3b-h3-build-log.md.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-h3-r1
+Execution-Surface: codex
+
+-- files:
+
+A	docs/verification/phase-3b-h3-build-log.md
+47d49a1cfcdd7d4412543b2b0125518b92f0aeaa 19c35fb4b0d98184f00aba3423e066f78e8b72a9
+fix(supervisor): await live process containment before session closure
+Implement R1 under DEC-20261201-01 B21 items 1 to 3 and 6 and B27
+items 1 and 2. The two prompt rulings apply to R2.
+
+Update packages/supervisor/src/build.ts and its digest in
+test/phase3a/harness-separation.test.ts. Add
+packages/supervisor/test/h3-termination.test.ts and these files in
+test/phase3b: h3-broker.ts, h3-close-observation.ts, h3-fixture.ts,
+h3-founder-close.test.ts, h3-process.ts and h3-rejection.ts.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-h3-r1
+Execution-Surface: codex
+
+-- files:
+
+M	packages/supervisor/src/build.ts
+A	packages/supervisor/test/h3-termination.test.ts
+M	test/phase3a/harness-separation.test.ts
+A	test/phase3b/h3-broker.ts
+A	test/phase3b/h3-close-observation.ts
+A	test/phase3b/h3-fixture.ts
+A	test/phase3b/h3-founder-close.test.ts
+A	test/phase3b/h3-process.ts
+A	test/phase3b/h3-rejection.ts
+4bd0a0ccea0efaa39f96c111ba6f9e53d61e2382 47d49a1cfcdd7d4412543b2b0125518b92f0aeaa
+fix(tui): bound host draining and release failed compositions
+R2 implements DEC-20261201-01 B21 items 4 and 5 and B27 items 3
+and 4. Apply the prompt's cancellable timer and isolated module
+stand-in rulings in apps/madbridge/src/tui/live/composition.ts and
+test/phase3b/h3-close-active.ts, h3-close-active.test.ts,
+h3-drain-child.ts, h3-composition-child.ts and
+h3-composition-failures.test.ts.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-h3-r1
+Execution-Surface: codex
+
+-- files:
+
+M	apps/madbridge/src/tui/live/composition.ts
+A	test/phase3b/h3-close-active.test.ts
+A	test/phase3b/h3-close-active.ts
+A	test/phase3b/h3-composition-child.ts
+A	test/phase3b/h3-composition-failures.test.ts
+A	test/phase3b/h3-drain-child.ts
+e7b04c1d338d388e9c24820314a39227f33e4dfa 4bd0a0ccea0efaa39f96c111ba6f9e53d61e2382
+fix(broker): refuse unavailable PTY termination after authorization
+R3 implements DEC-20261201-01 B22 and B27 item 5. The two H3 prompt
+rulings concern composition only.
+
+Change packages/broker/src/in-process-client.ts and the authorized
+assertion in packages/broker/test/in-process-client.test.ts.
+Add test/phase3b/h3-pty-observation.ts and h3-pty-terminate.test.ts.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-h3-r1
+Execution-Surface: codex
+
+-- files:
+
+M	packages/broker/src/in-process-client.ts
+M	packages/broker/test/in-process-client.test.ts
+A	test/phase3b/h3-pty-observation.ts
+A	test/phase3b/h3-pty-terminate.test.ts
+fcca244bbe330dbc2e9b669fb51ca6291dfef08e e7b04c1d338d388e9c24820314a39227f33e4dfa
+test(tui): verify disconnected controls and the confirmed close reason
+Cover R4, DEC-20261201-01 B23 and B27 item 6, for both connection
+states and the confirmed close command. The two prompt rulings apply
+to R2. Add apps/madbridge/test/h3-governance.test.tsx.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-h3-r1
+Execution-Surface: codex
+
+-- files:
+
+A	apps/madbridge/test/h3-governance.test.tsx
+00e60f5bb4554f9b116e80c78fa138bd707247fc fcca244bbe330dbc2e9b669fb51ca6291dfef08e
+test(architecture): cover runtime loaders and lazy module imports
+Apply R5 under DEC-20261201-01 B24 items 1, 2 and 7 and B27 item 7.
+Extend moduleReach and findModuleSpecifierImporters in
+test/phase3a/architecture-phase3a.test.ts. The existing runtime walk
+collects the loader findings. Both prompt rulings apply to R2.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-h3-r1
+Execution-Surface: codex
+
+-- files:
+
+M	test/phase3a/architecture-phase3a.test.ts
+2f9f2db8683771cc8e1ae6add24f4565a5454f04 00e60f5bb4554f9b116e80c78fa138bd707247fc
+fix(protocol): validate captured Linux capability filename fields
+Implement R6 under DEC-20261201-01 B24 items 3 to 6 and B27 item 7.
+Capture host values in packages/protocol/src/capability-record.ts.
+Cover names, invalid fields, host shape, freshness and hash selection in
+packages/protocol/test/h3-capability-record.test.ts and
+packages/storage/test/h3-capability-store.test.ts. Share synthetic
+records in test/phase3b/h3-capability.ts. Both prompt rulings cover R2.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-h3-r1
+Execution-Surface: codex
+
+-- files:
+
+M	packages/protocol/src/capability-record.ts
+A	packages/protocol/test/h3-capability-record.test.ts
+A	packages/storage/test/h3-capability-store.test.ts
+A	test/phase3b/h3-capability.ts
+ff36fe9577744f3639326566a487ea389dd00309 2f9f2db8683771cc8e1ae6add24f4565a5454f04
+docs(verification): capture offline H3 close and refusal evidence
+Fulfill R7 under DEC-20261201-01 B29. Observe the composed session
+and both closing prefixes in scripts/phase3b/h3-evidence.ts. Record
+the transcripts and limitations of prompt rulings 1 and 2 in
+docs/verification/phase-3b-h3-evidence.md.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-h3-r1
+Execution-Surface: codex
+
+-- files:
+
+A	docs/verification/phase-3b-h3-evidence.md
+A	scripts/phase3b/h3-evidence.ts
+f257369bb25dac654892b9bcac8ce26e5f507ca2 ff36fe9577744f3639326566a487ea389dd00309
+fix(evidence): require execution identities before probing the close
+Correct R7 under DEC-20261201-01 B15 and B29. Require the execution
+list in scripts/phase3b/h3-evidence.ts and cite the repeated run in
+docs/verification/phase-3b-h3-evidence.md. Preserve the limitations
+of prompt rulings 1 and 2.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-h3-r1
+Execution-Surface: codex
+
+-- files:
+
+M	docs/verification/phase-3b-h3-evidence.md
+M	scripts/phase3b/h3-evidence.ts
