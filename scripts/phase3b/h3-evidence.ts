@@ -23,6 +23,7 @@ async function composedClose(directory: string) {
     const session = await composeLiveSession({ ...fixture.start, async present(client) {
       const snapshot = await client.getSnapshot();
       assert.equal(snapshot.phase, "active");
+      assert(snapshot.executions !== null, "Active snapshot must contain its executions");
       // The live build projects these IDs from the two real hosts' launched facts.
       const identities = snapshot.executions.map(execution => {
         const { hostPid: host, childPid: child, processGroupId: group } = execution;

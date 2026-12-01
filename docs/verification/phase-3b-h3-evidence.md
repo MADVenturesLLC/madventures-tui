@@ -1,10 +1,10 @@
 # H3 offline evidence
 
-DEC-20261201-01 B29. Bun 1.4.2 on Darwin arm64. The real broker, ledger and session controls handled the requests. The four source transcripts live in the builder’s evidence directory. Its SHA256.txt has SHA-256 0908bddd8b564af127b4461676251fdf9e297b756239e773573d5f8fe38ecb4d.
+DEC-20261201-01 B29. Bun 1.4.2 on Darwin arm64. The real broker, ledger and session controls handled the requests. The four cited transcripts are in the corrected subdirectory of the builder’s evidence directory. The original run is retained at its root. Its SHA256.txt has SHA-256 ff933a4b63bf64e02c179fcd105a3255bb6324b824705dcad3a8f174b88144d3.
 
 ## Offline · Founder close
 
-composeLiveSession launched the M2 end-stand-ins through two real PTY hosts. The founder client supplied their launched identities through its active snapshot. Signal 0 probed both hosts, both children and both groups immediately before the original session_closed append. Source founder-close.json, SHA-256 ca5474ef2d9f3b2f32b07a9d2323c19e39d09a566c66f0f248d6809dbe0c939a.
+composeLiveSession launched the M2 end-stand-ins through two real PTY hosts. The founder client supplied their launched identities through its active snapshot. Signal 0 probed both hosts, both children and both groups immediately before the original session_closed append. Source corrected/founder-close.json, SHA-256 50087770a0da4b808ad22b5bdd08bc2572ad255d002ccf8d0b859c74effe9831.
 
 Both probe arrays omit the numeric host, child and group identifiers. Rows contains the final three entries. The initial hint and the intermediate words array are omitted. All displayed values are verbatim.
 
@@ -14,27 +14,27 @@ Both probe arrays omit the numeric host, child and group identifiers. Rows conta
 
 ## Offline · Rejected founder close
 
-A stand-in handle over a private child withheld the end of its fact stream. SessionControl used the in-process founder client of a real RuntimeBroker. Source rejection-founder.json, SHA-256 44aeb4f95ad17de3d97b0b2207dd35cd2594435df0c47c19044cebfb3dfac1ba.
+A stand-in handle over a private child withheld the end of its fact stream. SessionControl used the in-process founder client of a real RuntimeBroker. Source corrected/rejection-founder.json, SHA-256 0a622fef0ecad67e9c65368c31503606c27ea2672bb49bd867b245cc4d017afa.
 
 Elapsed is monotonic milliseconds. The excerpt keeps the last two words and the last two rows. It omits calls and propagated. All other fields and values are verbatim.
 
 ```json
-{"operation":"founder","elapsed":5000.674167,"rejected":true,"phase":"closing","words":["CLOSE SENT","NO RESULT"],"rows":[{"sequence":4,"event":"session_closing"},{"sequence":5,"event":"fencing_token_invalidated"}]}
+{"operation":"founder","elapsed":5001.2862079999995,"rejected":true,"phase":"closing","words":["CLOSE SENT","NO RESULT"],"rows":[{"sequence":4,"event":"session_closing"},{"sequence":5,"event":"fencing_token_invalidated"}]}
 ```
 
 ## Offline · Rejected interruption
 
-A separate owned process and stand-in handle supplied the same incomplete containment to RuntimeBroker.interrupt. Source rejection-interrupt.json, SHA-256 ff070054638788ab76eb2ebdd85b351b042e20a4b10a2a6b615954de02a455e9.
+A separate owned process and stand-in handle supplied the same incomplete containment to RuntimeBroker.interrupt. Source corrected/rejection-interrupt.json, SHA-256 6e03f8c8adfdfc50b3ae02579f5b6bc9d2e85211dfdce94ad0d6f40e1ac632be.
 
 Elapsed is monotonic milliseconds. Rows contains the last three entries. The excerpt omits calls and the empty words array. All other fields and values are verbatim.
 
 ```json
-{"operation":"interrupt","elapsed":5001.24425,"rejected":true,"propagated":true,"phase":"closing","rows":[{"sequence":4,"event":"session_interrupted"},{"sequence":5,"event":"fencing_token_invalidated"},{"sequence":6,"event":"session_closing"}]}
+{"operation":"interrupt","elapsed":5000.179665999999,"rejected":true,"propagated":true,"phase":"closing","rows":[{"sequence":4,"event":"session_interrupted"},{"sequence":5,"event":"fencing_token_invalidated"},{"sequence":6,"event":"session_closing"}]}
 ```
 
 ## Offline · PTY termination refusal
 
-The live founder client, its execution adapter’s client and an in-process founder client used the private transport stand-ins. Observers forwarded each host send and compared the ledger before and after dispatch. Source pty-refusal.json, SHA-256 2fac16c10734d1fdb617853ec9327d3222ffef59fcf4ceb9169e3e9072d221db.
+The live founder client, its execution adapter’s client and an in-process founder client used the private transport stand-ins. Observers forwarded each host send and compared the ledger before and after dispatch. Source corrected/pty-refusal.json, SHA-256 2fac16c10734d1fdb617853ec9327d3222ffef59fcf4ceb9169e3e9072d221db.
 
 The excerpt includes the entire legal array and omits the mismatch and closed cases. All displayed fields and values are verbatim.
 
