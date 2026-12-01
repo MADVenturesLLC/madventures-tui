@@ -2309,3 +2309,145 @@ Round 2's resolution, recorded above as pending, is now closed:
 - **M4 (`DEC-20261129-01` B8 and B15 to B17):** `DEC-20261108-04` B4 item 4 is confirmed for M4's base.
   `DEC-20261129-01` is M4's act: M4's binding base is the merge commit of the pull request that files
   it, and its builder is `session:codex/3b-m4-r1` and its reviewer `antigravity`.
+
+## M4 review verdict PASS and M4 merged (rubric milestones 7 and 10, no round, count 0)
+
+- **Recorded:** 2026-12-01, under `DEC-20261201-01` B1 to B10, B14 to B26 and C1.
+- **Plan milestone:** Phase 3B slice M4, session controls, approval commands that fail closed and the
+  negative controls, with tests of seven findings of M3's review and the fixture's execution id, offline
+  (`DEC-20261129-01` B10 to B27). **Rubric milestones:** 7 and 10 (`DEC-20261108-01` B9 item 2, as
+  `DEC-20261129-01` B10 amends it), in M4's own count (`DEC-20261129-01` B10 and B17 item 3).
+- **Head reviewed:** `6ac5b5eb8633deb02230935b5190f2f7229b40d8` on PR #260 (`build/3b-m4-r1`), ten
+  commits built by `session:codex/3b-m4-r1` from binding base `97b8b4c67a4170c942dc1c3db96379783f718773`
+  under `DEC-20261129-01`, the builder prompt with SHA-256
+  `2bd27a317100d9b73dbf874657ea0b40d33e2272880a63032e460f3ce41b175c` and two resume messages, SHA-256
+  `94847e7ca805178e09f6d5b34487f105493098f9a30c401316938147e8ea0acb` and
+  `f7f03c24aeed1bcdefff6a11fa98dabd45674ab132faeb7fd9ca0eba7e0b1e5f`.
+- **Halts:** two, each upheld by the resume message that answered it (`DEC-20261201-01` A3 items 1 and 2
+  and B1): after its baseline, 2159 pass and 0 fail across 178 files, and before its first commit, when
+  the session declined breaks 6.9a and 6.11, which `DEC-20261129-01` B11 item 4 made a halt; and after
+  R1, at `7ec47abee9d517d8ad8537650fbdf356561b850d`, because `DEC-20261129-01` B18 item 3 required a
+  close to await its result until the governed processes are gone, which the broker at the binding base
+  does not do and which the paths of `DEC-20261129-01` B23 cannot change.
+- **Amendments, each for M4 alone (`DEC-20261201-01` B9):** the first resume message, item 2d, amended
+  the second sentence of `DEC-20261129-01` B11 item 4, "Declining one is a halt, not a deviation", and
+  the words "a break is declined" of its B27, so that a builder that would decline another break did not
+  halt but recorded the break with its reason, the change, the test it targets and the line of its
+  assertion, and went on, and the break fell to the Founder under `DEC-20261129-01` B12 item 2; a break
+  that stayed inconclusive still halted. The second resume message, item 2a, amended the sentence of
+  `DEC-20261129-01` B18 item 3 "A close awaits its result until the governed processes are gone." to
+  read "A close, as a pause or a resume, shows the verb as sent until its request returns; the pane
+  makes no claim about the governed processes.", and its item 2b had the evidence packet state the order
+  of `session_closed` as a limitation.
+- **The declined breaks and the Founder's breaks (`DEC-20261201-01` A3 item 3, A5 and B3):** the builder
+  made and restored the 39 breaks its build log lists and declined fourteen: 6.9a and 6.11 at its first
+  halt, and, under the first resume message, item 2d, without a halt, 6.5, 6.7d, 6.7e, 6.8, 6.12, 5b,
+  6.1, 6.2, 7.1, 7.4, 7.6 and 7.7. Each fell to the Founder, whose delivery command made each at the
+  head, before any push, in a disposable clone under Bun 1.4.2, from the patches of
+  `transfer/m4/founder-breaks/`, transfer commit `76414822fd1889ffda6b55ceb91a53219f5d68fa`, each
+  checked against its SHA-256. Thirteen were caught at their target lines; 7.6 timed out before its
+  assertion and was made again within the file it touches as 7.6b, which caught the same test at line 63
+  of `test/phase3b/m4-findings.test.tsx`; each restored file passed. Break record SHA-256
+  `ab35af642a5ccff47eb09da1b6afd603f0546e61165e435a858e2c76f3d40d5f`.
+- **Reviewer:** `antigravity`, a fresh Gemini session in Antigravity on the Founder's MacBook; the
+  report records the model as Gemini 4 Hydrogen (Medium), as the harness showed it. Review prompt
+  SHA-256 `7ae17c9f96620f9cd1b6adac6135ee6aa386219df23c88096a3f910a3b268e8f`.
+- **Verdict text SHA-256:** `1902dae2fbe9c19a96885ad42cf76d7080fed3f7b0134784d6a4464d9de8bb90`, 25,801
+  bytes, 213 lines, saved at `/Users/michaeldaley/builds/review-m4-r1.md`, posted on PR #260 in one part
+  as comment 7294641914 by `decivantiq`.
+- **Result:** PASS, items 1 to 18, no SUBSTANTIVE finding, and seven findings the reviewer classifies
+  ADVISORY, each a change to the code at the head that the tests M4 adds do not catch, drawn from the
+  four of its 29 deliberate mutations that no test caught and from its six attempts: a chosen control no
+  longer confirmed by a line feed, which `apps/madbridge/src/tui/live/session-control.ts` accepts beside
+  a carriage return (Finding 1); the control word removed from the governance pane of a projection that
+  is not connected (2); the `reason` of a close emptied, where the tests assert the `reason` of a pause
+  alone (3); the branch of the approval check for an approval that is pending, which Phase 3B does not
+  reach, changed (4); the profile check of the `madv-surface` identity removed (5); the sixth condition
+  of the approval guard removed (6); and a carriage return followed by a line feed counted as two line
+  ends in the retention buffer (7). The Founder rules all seven limits of the tests M4 adds, not defects
+  of the code: H3 answers Findings 2 and 3, which the merge authorization had carried to M6, with tests,
+  and Findings 1 and 4 to 7 are recorded, and none of them is carried (`DEC-20261201-01` B4). The one
+  disagreement of section 9 of the report concerns the wording of the review prompt, not M4, and changes
+  nothing. **Counted:** no round. The two halts, the two resume messages, the builder's corrections of
+  its own work, the Founder's first setup command for the review, the follow-ups of the delivery command
+  and Copilot's review add no round. M4's count under rubric milestones 7 and 10 closes at **0**
+  (`DEC-20261201-01` B6).
+- **Checks at the head:** in run 46465469247, Verify passed with 2197 pass, 0 fail, across 190 files,
+  and Verify (macOS) passed both suites, each with 2197 pass, 0 fail, across 190 files; tui-chaos on
+  both hosts, attribution-shape, validate-code-review, code-review, CodeQL and every Analyze job
+  succeeded. The builder's gates at the head gave the same count, with every one of the 2159 tests of
+  the binding base passing under its original file and name and 38 tests in 12 files added. The
+  Founder's runs of `DEC-20261129-01` B25 passed at the head from fresh clones on the MacBook under Bun
+  1.4.2 and on the Ubuntu PC under the custodied Bun 1.4.1, the second over ssh from the MacBook by the
+  second follow-up of the Founder's delivery command: 2197 pass, 0 fail, across 190 files on each, none
+  skipped, log manifests SHA-256 `5553c386ba29b29585adc80aa25ba0cd4e44d8a37b939fd8070261c6e5558a97` and
+  `fc611d2500ef4dd3ebb8413889110c223725b454d662fbb6814a5626b6e8a946`. The earlier attempts to reach the
+  Ubuntu PC started nothing there and count for nothing (`DEC-20261201-01` A3, A6 to A8 and B3).
+- **Merged:** PR #260 was opened as a draft by the Founder's delivery command and marked ready at the
+  head on 2026-11-30, after the PASS was posted, and Copilot's review was then requested. Copilot's
+  review 6122206665 opened one thread, rated low, on the approval excerpt at line 25 of
+  `docs/verification/phase-3b-m4-evidence.md`, which does not match the output of the observer that
+  produced it. The Founder's note on that review, comment 7295424447, SHA-256
+  `ae45f7989a39e3beeb54f594c6637c624519ed0e15df81b2a192fcfec1408f06`, stands as signed
+  (`DEC-20261201-01` A2 item 5 and B5). As signed, it found the comment right: the excerpt condenses
+  into one field the three ledger heads the observer returns and does not say so, a defect of the packet
+  that breaches no ruling and calls for no correction commit; and it carried its point to
+  `DEC-20261201-01` (A1 and A12). The Founder's command resolved the thread and re-ran the two held
+  code-review runs to success. Under the Founder's merge authorization in comment 7295673490, SHA-256
+  `f0419c7c4bebb0d1a0a24ccb32cb952d32094b0663f8bef99300124dd72b32f6`, it merged at
+  `cc5452c637f212931b3c369e738069fab73f13d5`, with parents `97b8b4c67a4170c942dc1c3db96379783f718773`
+  and `6ac5b5eb8633deb02230935b5190f2f7229b40d8`, changing exactly 32 paths, 28 added and 4 modified.
+  Every run on the merge commit succeeded.
+- **Harness:** one builder session under Codex 0.167.0, the governed build of `DEC-20261108-03` Addendum
+  11, in one session record across the Founder's two resumptions. All six turns of that record name the
+  model `gpt-6.2-astra` and the effort `ultra`; the harness showed the model as OpenAI GPT-6 and showed
+  neither its exact identifier nor the effort, which the builder reported as not shown
+  (`DEC-20261201-01` B2).
+- **What an excerpt states of its source (`DEC-20261201-01` B7):** the evidence packet of H3, and of
+  every slice after it, states beside each excerpt every condensation or substitution it makes of its
+  source, naming the source field and what replaced it. This answers item 2 of the Founder's note.
+- **`DEC-20261129-01` A13 item 3 corrected (`DEC-20261201-01` A13 item 1 and B8):** as the second resume
+  message, item 2a, ruled, the Founder struck its words "and a close returns only after the governed
+  processes are gone". At the binding base and at M4's merge, the broker's `founderClose` records
+  `session_closing` and the invalidation of the fencing token, awaits the live build's terminator, which
+  closes each host's input and signals its process group without waiting for any process to exit, and
+  then records `session_closed`. `DEC-20261129-01` B18 item 3 stands as that resume message amended it
+  for M4.
+- **The items M4 carries (`DEC-20261201-01` A13, B10 and B21 to B23):** the order of `session_closed`,
+  which the second resume message made a limitation of M4 and carried to the act that commissions M6,
+  and a legal `pty_terminate` through the in-process client, which returns success and does nothing and
+  which `DEC-20261129-01` B19 item 4 carried to that act, stand at M4's merge and come to H3. In H3 the
+  live build's terminator resolves only once every governed host, child PID and child process group the
+  build launched is gone, within the outer bound of 5,000 ms, and otherwise rejects, so that a founder
+  close, an interruption and `publishIncident` append `session_closed` only after the governed processes
+  are gone and, when it rejects, end at durable `session_closing`, with `runtime-broker.ts` unchanged;
+  the composition's close waits on each host no longer than that bound and always releases the adapters,
+  the client and the ledger; and every client that `bindClient` makes refuses a legal `pty_terminate`
+  with `invariant_failure` and the detail "pty termination unavailable", for which one assertion of an
+  existing test, line 713 of `packages/broker/test/in-process-client.test.ts`, changes. Findings 2 and 3
+  become tests H3 adds.
+- **The three failures of process timing (`DEC-20261201-01` B25 and B26):**
+  `packages/broker/test/pty-host-supervisor.test.ts:631`,
+  `test/phase3a/adversarial/supervisor-death.test.ts:115` and
+  `test/phase3a/adversarial/ledger-failure.test.ts:50` each failed once on macOS: in Verify (macOS) at
+  H1's head, in Verify (macOS) at the head of pull request 237, and in H2's bare `bun test`, log 187.
+  `DEC-20261112-01` B6, `DEC-20261112-03` Addendum 2 B6, `DEC-20261113-01` B9 and the Founder's merge
+  authorization of pull request 237, item 2, carried them to the hardening act before M6. Since the last
+  of them, the acts that record H2 to M4 record at least 36 full-suite runs of bare `bun test` on macOS,
+  each with 0 fail. The Founder rules each a single occurrence with no defect shown, closed without a
+  named cause; if any of them fails in a later slice, that failure is a halt of that slice.
+- **H3 commissioned (`DEC-20261201-01` B14 to B24):** `DEC-20261201-01` is H3's act, for one offline
+  Phase 3B slice before M6, and the hardening act that `DEC-20261112-01` B6, `DEC-20261112-03` Addendum
+  2 B6 and `DEC-20261113-01` B9 require before M6 starts. H3's deliverable is the four items M4 carries,
+  the rule of B7 binding its packet among them, and, under B24, `DEC-20261112-01` B6 items 1 and 2 and
+  `DEC-20261113-01` B9 items 2 to 5: the walk of merge gate item 13 failing on a load through
+  `createRequire`, the importer check of merge gate item 15 matching a lazy `import()`, three new tests
+  of the capability record and its store, and `capabilityRecordFilename` reading each host value once
+  and rejecting any that is not a non-empty string. `DEC-20261108-04` B4 item 4 is confirmed for H3's
+  base (B19 item 1 and A11). H3's binding base is the merge commit of the pull request that files
+  `DEC-20261201-01`; its branch is `build/3b-h3-r1`, its builder `session:codex/3b-h3-r1` and its
+  reviewer `antigravity`; and its verdicts count under rubric milestones 4, 5, 7 and 10, in H3's own
+  count, which starts at zero (B19 item 1 and B20).
+- **M6 re-based (`DEC-20261201-01` B19 item 2):** M6's binding base becomes a branch from the merge of
+  H3, not from the merge of M4, and the act that records H3's merge, not `DEC-20261201-01`, is M6's act
+  of record under `DEC-20261108-04` B4 item 4.
