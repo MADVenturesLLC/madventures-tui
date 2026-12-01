@@ -559,6 +559,49 @@ export async function runTransactionalBuild(input: BuildInput): Promise<BuildRes
   return executeBuild(publicBuildInput(input), {});
 }
 
+export async function terminateLiveGovernedProcesses(
+  hosts: readonly BuildHostResource[],
+  children: readonly BuildChildResource[],
+): Promise<void> {
+  const deadline = performance.now() + HOST_DEADLINES_MS.outerBound;
+  await Promise.all(hosts.map(async host => {
+    const child = children.find(resource => resource.executionId === host.executionId);
+    const pids = new Set([host.hostPid]);
+    const groups = new Set<number>();
+    if (child?.childPid != null) pids.add(child.childPid);
+    if (child?.pgid != null) groups.add(child.pgid);
+
+    let ended = false;
+    let bypassed = false;
+    const drain = async () => {
+      for await (const fact of host.handle.facts()) {
+        if (fact.kind !== "launched") continue;
+        pids.add(fact.childPid);
+        groups.add(fact.pgid);
+        if (bypassed) host.handle.killPgid();
+      }
+    };
+    // A failed pump is terminal too. Neither stream outcome proves PID absence.
+    void drain().then(() => { ended = true; }, () => { ended = true; });
+    const pgid = child?.pgid ?? 0;
+    const outcome = await escalateWedgedHost(host.handle, pgid, host.hostPid);
+    bypassed = outcome.state !== "S1";
+    host.handle.closeStdin();
+    if (bypassed) host.handle.killPgid();
+
+    while (performance.now() < deadline) {
+      if (ended && [...pids].every(pid => !rollbackProcessAlive(pid))
+        && [...groups].every(group => !rollbackProcessAlive(-group))) return;
+      await Bun.sleep(Math.min(10, Math.max(1, deadline - performance.now())));
+    }
+    // A delegated ladder that exhausted its completion bound permits bypass.
+    bypassed = true;
+    if (outcome.state === "S1") await escalateWedgedHost(host.handle, pgid, host.hostPid);
+    host.handle.killPgid();
+    throw new Error("live host containment incomplete");
+  }));
+}
+
 export function runLiveTransactionalBuild(input: LiveBuildInput): Promise<BuildResult> {
   return executeBuild(publicBuildInput(input), {}, { signal: input.signal, attesterFor: input.attesterFor });
 }
@@ -697,6 +740,7 @@ async function executeBuild(
     sources,
     terminateGovernedProcesses:
       terminateGovernedProcesses ??
+      (live ? () => terminateLiveGovernedProcesses(hosts, children) : undefined) ??
       (async () => {
         for (const host of hosts) {
           try {
