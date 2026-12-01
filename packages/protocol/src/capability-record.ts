@@ -447,8 +447,16 @@ export function capabilityRecordFilename(record: CapabilityRecordV1): string {
   if (typeof binarySha256 !== "string" || !SHA256_HEX.test(binarySha256)) {
     reject("schema", "binary_sha256");
   }
-  if (record.host.os_name !== undefined) {
-    const { os_name, os_version, kernel_release } = record.host;
+  const host = record.host;
+  if (host === null || typeof host !== "object") reject("schema", "host");
+  if (LINUX_HOST_FIELDS.some(field => field in host)) {
+    const checked = {} as Record<(typeof LINUX_HOST_FIELDS)[number], string>;
+    for (const field of LINUX_HOST_FIELDS) {
+      const value = host[field];
+      if (typeof value !== "string" || value.length === 0) reject("schema", "host." + field);
+      checked[field] = value;
+    }
+    const { os_name, os_version, kernel_release } = checked;
     const hostHash = sha256CanonicalSync({ os_name, os_version, kernel_release });
     return `${evaluatedAt}-${binarySha256}-linux-${hostHash}.json`;
   }
