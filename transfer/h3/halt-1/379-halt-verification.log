@@ -1,0 +1,7 @@
+Command: h3_check_halt
+ 8:32  1 user, load averages: 2.18 2.52 2.60
+Report present; zero square brackets and zero three-hyphen lines.
+29fe3a207676fd4846779ddc8fe28630e425eeba16cb81cad350af688c5391eb  pr/h3-report.md
+## build/3b-h3-r1
+f257369bb25dac654892b9bcac8ce26e5f507ca2
+Exit status: 0
