@@ -1,0 +1,2 @@
+3b6589907775c8b8fb8d9b13281171450b77ed4db4d0e00a578e7885aa2fd43f  builder-prompt-h3-codex-macbook.md
+285581fa4b594e79b3e8e54ed0b105d5bd62b63c46d7704038730d0422c29c2b  resume-h3-1-cleanup-wait.md
