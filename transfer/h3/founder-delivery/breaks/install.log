@@ -1,0 +1,13 @@
+bun install v1.4.2 (744846f84)
+
++ @types/bun@1.4.2
++ @types/react@19.3.0
++ @types/react-test-renderer@19.3.0
++ react-test-renderer@19.3.0
++ @opentui/core@0.5.11
++ @opentui/react@0.5.11
++ react@19.3.0
++ typescript@5.9.3
+
+51 packages installed [144.00ms]
+the install set the executable bit of packages/founder-act/src/main.ts, as in the M2 host runs; restored with git checkout
