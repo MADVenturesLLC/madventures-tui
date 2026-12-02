@@ -1,0 +1,5 @@
+Pull request 262, https://github.com/MADVenturesLLC/madventures-tui/pull/262, created 2026-12-02T02:29:14Z by this command as decivantiq, after parts 1 and 2 passed.
+State: open true build/3b-h3-r1 65883f2f137efc7eff2ea47bc0cee27975216d80 main decivantiq (state, draft, head ref, head sha, base, author).
+Title: H3: verify live process closure and harden offline runtime boundaries (pr-title.txt 9be4d1dd2f9bb35f67c882abe356212331a9934f900819e52c9948bc5af84cdb).
+Body: pr-body.md 71459c3987337d147dcd7eda9dd6a60ffb243e93695c88fdd052d78b118f1a43; as GitHub stores it, with carriage returns and trailing whitespace removed, 7541c3fc6265c2689e4abc093de1242aac30177ed4b936484ef3a5151940baad.
+Main at the push: af3099e187e8f87b9e751eade18f8641fd5ffd3c. Pushed: build/3b-h3-r1 at 65883f2f137efc7eff2ea47bc0cee27975216d80, the first push of the branch.
