@@ -8,7 +8,7 @@ hex64() { case "$1" in ""|*[!0-9a-f]*) return 1;; esac; test ${#1} -eq 64; }
 nfi() { find "$1" -type f | wc -l | tr -d " "; }
 nln() { if [ -f "$1" ]; then grep -c "" "$1" || true; else echo 0; fi; }
 if [ "$READY" = 1 ]; then MODE="then, on a PASS, ready and Copilot asked (READY=1)"; else MODE="left a draft (READY=0)"; fi
-echo "=== H3 Tier-2 review (review r1): the check of Phase 3B plan section 2C, the verdict posted on pull request 262, $MODE, as decivantiq (DEC-20261201-01 B31), version 1 (bash $BASH_VERSION)"
+echo "=== H3 Tier-2 review (review r1): the check of Phase 3B plan section 2C, the verdict posted on pull request 262, $MODE, as decivantiq (DEC-20261201-01 B31), version 2 (bash $BASH_VERSION)"
 W=/Users/michaeldaley/builds/review-h3-r1; RP=/Users/michaeldaley/builds/review-h3-r1.md
 H=65883f2f137efc7eff2ea47bc0cee27975216d80; B=af3099e187e8f87b9e751eade18f8641fd5ffd3c; PF=review-prompt-h3-antigravity-r1.md
 PX=8c6fccbc0dd58a55097ac8ebb3189c7e9e3237dd760a911fb88c97f6517442c3; XPD=7541c3fc6265c2689e4abc093de1242aac30177ed4b936484ef3a5151940baad; XPB=71459c3987337d147dcd7eda9dd6a60ffb243e93695c88fdd052d78b118f1a43
@@ -210,8 +210,8 @@ PL
 cat > "$T/sec.pl" <<"PL"
 use strict; use warnings;
 my ($mode, $report, @a) = @ARGV;
-my %kw = (1 => "identity", 2 => "verdict", 3 => "findings", 4 => "what you executed", 5 => "the mutations", 6 => "the check", 7 => "every log", 8 => "anything", 9 => "disagreements");
-sub head { my ($l, $k) = @_; return 0 unless $l =~ /^\s*(?:#+\s*)?(?:\*\*)?\s*(\d+)\\?[.)]\s*(?:\*\*)?\s*(.*)/; return ($1 == $k && index(lc($2), $kw{$k}) == 0) ? 1 : 0; }
+my %kw = (1 => "identity", 2 => "verdict", 3 => "findings", 4 => "what you executed", 5 => "mutations", 6 => "check", 7 => "log", 8 => "anything", 9 => "disagreements");
+sub head { my ($l, $k) = @_; return 0 unless $l =~ /^\s*(?:#+\s*)?(?:\*\*)?\s*(\d+)\\?[.)]\s*(?:\*\*)?\s*(.*)/; my ($n, $x) = ($1, lc($2)); $x =~ s/^(?:the|every)\s+//; return ($n == $k && index($x, $kw{$k}) == 0) ? 1 : 0; }
 open(my $fh, "<", $report) or die "cannot read the report\n"; my @L = <$fh>; close $fh;
 my @in = (0) x @L; my $f = "";
 for my $i (0 .. $#L) {
