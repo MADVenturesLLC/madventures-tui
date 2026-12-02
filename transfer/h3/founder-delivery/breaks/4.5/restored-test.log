@@ -1,0 +1,10 @@
+start 02:29:07 21:29  up 10 days, 12:56, 1 user, load averages: 1.69 2.06 2.57
+bun test v1.4.2 (744846f84)
+
+packages/storage/test/h3-capability-store.test.ts:
+(pass) Linux selection distinguishes two binary hashes sharing 63 digits [5.84ms]
+
+ 1 pass
+ 0 fail
+ 2 expect() calls
+Ran 1 test across 1 file. [18.00ms]
