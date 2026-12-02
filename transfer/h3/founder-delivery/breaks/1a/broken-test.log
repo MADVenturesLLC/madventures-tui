@@ -1,0 +1,50 @@
+start 02:26:05 21:26  up 10 days, 12:53, 1 user, load averages: 1.85 2.24 2.75
+bun test v1.4.2 (744846f84)
+
+test/phase3b/h3-founder-close.test.ts:
+ 6 |   const fixture = privateFixture();
+ 7 |   try {
+ 8 |     const observation = await observeFounderClose(fixture.root);
+ 9 |     expect(observation.before).toHaveLength(2);
+10 |     expect(observation.before.every(id => id.hostAlive && id.childAlive && id.groupAlive)).toBe(true);
+11 |     expect(observation.atAppend).toEqual(observation.before.map(id => ({ ...id,
+                                      ^
+error: expect(received).toEqual(expected)
+
+  [
+    {
+      "child": 79345,
+-     "childAlive": false,
++     "childAlive": true,
+      "execution": "builder",
+      "group": 79345,
+-     "groupAlive": false,
++     "groupAlive": true,
+      "host": 79342,
+-     "hostAlive": false,
++     "hostAlive": true,
+    },
+    {
+      "child": 79344,
+-     "childAlive": false,
++     "childAlive": true,
+      "execution": "reviewer",
+      "group": 79344,
+-     "groupAlive": false,
++     "groupAlive": true,
+      "host": 79343,
+-     "hostAlive": false,
++     "hostAlive": true,
+    },
+  ]
+
+- Expected  - 6
++ Received  + 6
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-founder-break/run-20261202T022512Z/tui/test/phase3b/h3-founder-close.test.ts:11:34)
+(fail) Founder close records session_closed after both hosts and their children and groups are gone [2611.59ms]
+
+ 0 pass
+ 1 fail
+ 3 expect() calls
+Ran 1 test across 1 file. [2.63s]
