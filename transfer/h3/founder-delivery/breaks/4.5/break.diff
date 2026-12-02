@@ -1,0 +1,13 @@
+diff --git a/packages/storage/src/capability-store.ts b/packages/storage/src/capability-store.ts
+index 33fc2d3..5954c1e 100644
+--- a/packages/storage/src/capability-store.ts
++++ b/packages/storage/src/capability-store.ts
+@@ -146,7 +146,7 @@ export function latestFreshRecord(
+   const records = readCapabilityRecords(root, repositoryRoot, worktree, surface);
+   const byHost = observed.host.os_name !== undefined || options?.by_host === true;
+   const latest = byHost
+-    ? records.find(record => record.binary_sha256 === observed.binary_sha256 && matchesObservedHost(record, observed))
++    ? records.find(record => record.binary_sha256.slice(0, 63) === observed.binary_sha256.slice(0, 63) && matchesObservedHost(record, observed))
+     : records[0];
+   if (latest === undefined) return null;
+   return evaluateCapabilityFreshness(latest, now, observed).fresh ? latest : null;
