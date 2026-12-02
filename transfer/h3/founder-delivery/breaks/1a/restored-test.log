@@ -1,0 +1,10 @@
+start 02:26:08 21:26  up 10 days, 12:53, 1 user, load averages: 1.85 2.24 2.75
+bun test v1.4.2 (744846f84)
+
+test/phase3b/h3-founder-close.test.ts:
+(pass) Founder close records session_closed after both hosts and their children and groups are gone [404.86ms]
+
+ 1 pass
+ 0 fail
+ 8 expect() calls
+Ran 1 test across 1 file. [424.00ms]
