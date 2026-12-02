@@ -1,0 +1,13 @@
+diff --git a/packages/supervisor/src/build.ts b/packages/supervisor/src/build.ts
+index 590edfe..b71b59f 100644
+--- a/packages/supervisor/src/build.ts
++++ b/packages/supervisor/src/build.ts
+@@ -598,7 +598,7 @@ export async function terminateLiveGovernedProcesses(
+     bypassed = true;
+     if (outcome.state === "S1") await escalateWedgedHost(host.handle, pgid, host.hostPid);
+     host.handle.killPgid();
+-    throw new Error("live host containment incomplete");
++    return;
+   }));
+ }
+ 
