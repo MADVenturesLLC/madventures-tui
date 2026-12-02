@@ -1,0 +1,15 @@
+start 02:29:06 21:29  up 10 days, 12:56, 1 user, load averages: 1.69 2.06 2.57
+bun test v1.4.2 (744846f84)
+
+packages/protocol/test/h3-capability-record.test.ts:
+(pass) Linux records reject a non-enumerable macOS host field [1.07ms]
+(pass) Mixed Linux and macOS observations make a macOS record stale [0.21ms]
+(pass) Linux filenames reject empty and non-string host values [0.27ms]
+(pass) Filename construction reads record.host once [0.32ms]
+(pass) Filename construction reads each Linux host value once [0.12ms]
+(pass) Valid macOS and Linux records keep their filenames [0.15ms]
+
+ 6 pass
+ 0 fail
+ 32 expect() calls
+Ran 6 tests across 1 file. [12.00ms]
