@@ -1273,11 +1273,13 @@ function findModuleSpecifierImporters(root: string, moduleBaseName: string): str
     );
     let matched = false;
     const visit = (node: ts.Node): void => {
-      const specifier =
-        (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier
-          ? node.moduleSpecifier
-          : null;
-      if (specifier && ts.isStringLiteral(specifier)) {
+      let specifier: ts.Expression | undefined;
+      if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+        specifier = node.moduleSpecifier;
+      } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+        specifier = node.arguments[0];
+      }
+      if (specifier && ts.isStringLiteralLike(specifier)) {
         const segments = specifier.text.replace(/\\/g, "/").split("/").filter(Boolean);
         const withoutExtension = (segment: string | undefined) => segment?.replace(/\.[cm]?[jt]sx?$/, "");
         let lastSegment = withoutExtension(segments.pop());
@@ -2252,6 +2254,9 @@ describe("Phase 3A merge gate", () => {
       scriptKindFor(file),
     );
     const reach: ModuleReach = { imports: [], dynamic: [], hostGlobals: [] };
+    const isModuleBuiltin = (specifier: string) => specifier === "node:module" || specifier === "module";
+    const grantsLoader = (element: ts.ImportSpecifier | ts.ExportSpecifier) =>
+      !element.isTypeOnly && ["createRequire", "default", "Module"].includes((element.propertyName ?? element.name).text);
     const visit = (node: ts.Node): void => {
       if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
         const clause = node.importClause;
@@ -2264,9 +2269,21 @@ describe("Phase 3A merge gate", () => {
               ts.isNamedImports(named) &&
               named.elements.length > 0 &&
               named.elements.every((element) => element.isTypeOnly)));
-        reach.imports.push({ specifier: node.moduleSpecifier.text, typeOnly });
+        const specifier = node.moduleSpecifier.text;
+        reach.imports.push({ specifier, typeOnly });
+        // The factory can be aliased or passed on. Track the runtime binding at its source.
+        if (isModuleBuiltin(specifier) && !typeOnly && clause &&
+            (clause.name || (named && (ts.isNamespaceImport(named) || named.elements.some(grantsLoader))))) {
+          reach.dynamic.push(node.getText(sourceFile));
+        }
       } else if (ts.isExportDeclaration(node) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
-        reach.imports.push({ specifier: node.moduleSpecifier.text, typeOnly: node.isTypeOnly });
+        const specifier = node.moduleSpecifier.text;
+        reach.imports.push({ specifier, typeOnly: node.isTypeOnly });
+        const bindings = node.exportClause;
+        if (isModuleBuiltin(specifier) && !node.isTypeOnly &&
+            (!bindings || ts.isNamespaceExport(bindings) || bindings.elements.some(grantsLoader))) {
+          reach.dynamic.push(node.getText(sourceFile));
+        }
       } else if (
         ts.isImportEqualsDeclaration(node) ||
         (ts.isCallExpression(node) &&

@@ -74,7 +74,17 @@ export async function closeOfflineBuild(result: BuildResult): Promise<void> {
     return;
   }
   const state = result.state;
-  if ((await state.client!.getSnapshot()).phase !== "closed") await state.broker!.founderClose("offline-close");
+  const phase = (await state.client!.getSnapshot()).phase;
+  if (phase === "closing") {
+    const deadline = performance.now() + 10_000;
+    while ((await state.client!.getSnapshot()).phase !== "closed") {
+      const remaining = deadline - performance.now();
+      if (remaining <= 0) throw new Error("Offline cleanup waited 10,000 ms for session closure");
+      await Bun.sleep(Math.min(10, remaining));
+    }
+  } else if (phase !== "closed") {
+    await state.broker!.founderClose("offline-close");
+  }
   for (const host of state.hosts) {
     // Drain to host exit before deleting the disposable files.
     for await (const _ of host.handle.facts()) { }

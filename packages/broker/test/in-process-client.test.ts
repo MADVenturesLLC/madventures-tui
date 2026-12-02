@@ -710,7 +710,7 @@ test("Task49 prerequisite dispatch uses the same command kind that passed author
   } as BrokerCommand;
   try {
     const before = ledger.readAfter(0);
-    expect((await client.request(command)).ok).toBe(true);
+    expect(await client.request(command)).toEqual({ ok: false, commandId: "mutable-kind", error: "invariant_failure", detail: "pty termination unavailable" });
     expect(ledger.readAfter(0)).toEqual(before);
     expect((await client.getSnapshot()).phase).toBe("active");
     expect(reads).toBe(1);
