@@ -1,0 +1,2 @@
+git status --porcelain --untracked-files=all: (empty)
+test/phase3a/runtime-harness.ts 785486c553e9fd4679f6858feddf0caa4bdc1775676989ea8d3eef19990a6db5, as at the head
