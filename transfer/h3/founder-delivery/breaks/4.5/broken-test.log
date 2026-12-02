@@ -1,0 +1,64 @@
+start 02:29:07 21:29  up 10 days, 12:56, 1 user, load averages: 1.69 2.06 2.57
+bun test v1.4.2 (744846f84)
+
+packages/storage/test/h3-capability-store.test.ts:
+11 |     const newer = capability({ binary_sha256: "a".repeat(63) + "b",
+12 |       evaluated_at: "2026-09-02T00:00:00.000Z", expires_at: "2026-10-02T00:00:00.000Z" });
+13 |     for (const record of [older, newer]) writeCapabilityRecord(root, fixture.work, fixture.work, record);
+14 |     for (const record of [older, newer]) {
+15 |       const observed = { binary_sha256: record.binary_sha256, cli_version: record.cli_version, host: record.host };
+16 |       expect(latestFreshRecord(root, fixture.work, fixture.work, record.surface, newer.evaluated_at, observed)).toEqual(record);
+                                                                                                                     ^
+error: expect(received).toEqual(expected)
+
+- {
+-   "auth_readiness": {
+-     "primitive": null,
+-     "result": "no_primitive",
+-   },
+-   "binary_path": "/fixture/bin/surface",
+-   "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+-   "cli_version": "2.1.325",
+-   "evaluated_at": "2026-09-01T00:00:00.000Z",
+-   "expires_at": "2026-10-01T00:00:00.000Z",
+-   "host": {
+-     "adapter_registration": "claude-code",
+-     "kernel_release": "synthetic-kernel",
+-     "os_name": "Fixture OS",
+-     "os_version": "1.0",
+-     "reported_model": "fixture-model",
+-   },
+-   "identity_attestation": {
+-     "primitive": "fixture-identity",
+-     "result": "pass",
+-     "sanitized_facts": "",
+-   },
+-   "independence_domain": "anthropic",
+-   "independent_review_eligible": true,
+-   "limitations": [],
+-   "organization_id": "anthropic",
+-   "overall": "pass",
+-   "provider": "anthropic",
+-   "pty": {
+-     "observed_ms": {},
+-     "result": "pass",
+-   },
+-   "redaction_rules_applied": [],
+-   "requested_model": "fixture-model",
+-   "role_eligibility": [
+-     "builder",
+-   ],
+-   "surface": "claude-code",
+- }
++ null
+
+- Expected  - 39
++ Received  + 1
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-founder-break/run-20261202T022512Z/tui/packages/storage/test/h3-capability-store.test.ts:16:113)
+(fail) Linux selection distinguishes two binary hashes sharing 63 digits [4.91ms]
+
+ 0 pass
+ 1 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [18.00ms]
