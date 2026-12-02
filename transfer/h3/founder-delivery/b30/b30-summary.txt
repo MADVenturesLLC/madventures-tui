@@ -1,0 +1,31 @@
+B30 of DEC-20261201-01 at 65883f2f137efc7eff2ea47bc0cee27975216d80 by the Founder delivery command, from fresh clones of GitHub, run h3-b30-run.sh 19adde15aaae3f2fe84f465d939e63da673a1deb36b4531e1d399ee811cdb8ff.
+
+macbook:
+    host=macbook head=65883f2f137efc7eff2ea47bc0cee27975216d80 load now: 1.81 2.07 2.57; processes naming hermes: 0
+    runtime OK: /Users/michaeldaley/.bun/bin/bun 1.4.2 744846f844374847c902b5e7fd59b4342a51ef99, SHA-256 35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5; node v26.5.1
+    fresh clone at /Users/michaeldaley/builds/h3-b30-macbook-65883f2f/repo detached at 65883f2f137efc7eff2ea47bc0cee27975216d80 on build/3b-h3-r1, 11 commits on af3099e187e8f87b9e751eade18f8641fd5ffd3c, no merge; test files of the base deleted or renamed: 0
+    001-install.log command_exit=0
+    002-tsc.log command_exit=0
+    003-bare-bun-test.log command_exit=0
+    bare bun test summary:  2219 pass / 0 fail / Ran 2219 tests across 198 files. [422.83s]; skip or todo lines: none
+    against the builder gate run of B30 (2219 tests, 2219 pass, across 198 files, at 65883f2f137efc7eff2ea47bc0cee27975216d80): 2219 tests, 2219 pass, across 198 files
+    manifest_sha256=9cc77de3c0f2409e4703ee8420868505075cf9e5ef8c091b357320454b2768c8
+    processes naming hermes at the end: 0
+    H3_B30_DONE host=macbook head=65883f2f137efc7eff2ea47bc0cee27975216d80 result=PASS
+    run exit status 0
+
+ubuntu:
+    host=ubuntu head=65883f2f137efc7eff2ea47bc0cee27975216d80 load now: 0.38, 0.57, 0.63; processes naming hermes: 23
+    runtime OK: /home/michaeldaley/builds/h3-b30-ubuntu-65883f2f/bin/bun 1.4.1 69cb78c9097cebd3bdb832d9fff8b7d23abce09e, SHA-256 0ff409d2612304b9109f78c3498c685e29f67589b5f7ed60bae23ae10dcd58bb; node v22.22.1
+    fresh clone at /home/michaeldaley/builds/h3-b30-ubuntu-65883f2f/repo detached at 65883f2f137efc7eff2ea47bc0cee27975216d80 on build/3b-h3-r1, 11 commits on af3099e187e8f87b9e751eade18f8641fd5ffd3c, no merge; test files of the base deleted or renamed: 0
+    001-install.log command_exit=0
+    002-tsc.log command_exit=0
+    003-bare-bun-test.log command_exit=0
+    bare bun test summary:  2219 pass / 0 fail / Ran 2219 tests across 198 files. [309.30s]; skip or todo lines: none
+    against the builder gate run of B30 (2219 tests, 2219 pass, across 198 files, at 65883f2f137efc7eff2ea47bc0cee27975216d80): 2219 tests, 2219 pass, across 198 files
+    manifest_sha256=7989924cbd9abc4b98a47529ad312ad47c8d187055f47e339e303f54bfd5b47f
+    processes naming hermes at the end: 22
+    H3_B30_DONE host=ubuntu head=65883f2f137efc7eff2ea47bc0cee27975216d80 result=PASS
+    run exit status 0
+
+Result: macbook=PASS ubuntu=PASS
