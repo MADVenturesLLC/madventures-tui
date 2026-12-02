@@ -1,0 +1,13 @@
+start 02:26:29 21:26  up 10 days, 12:54, 1 user, load averages: 1.62 2.16 2.71
+bun test v1.4.2 (744846f84)
+
+packages/supervisor/test/h3-termination.test.ts:
+(pass) The live terminator rejects a host without a completed fact stream at the outer bound [5031.37ms]
+(pass) Founder close leaves durable closing and shows NO RESULT on incomplete containment [5041.32ms]
+(pass) Interruption leaves durable closing on incomplete containment [5049.07ms]
+(pass) A published incident leaves durable closing on incomplete containment [5056.46ms]
+
+ 4 pass
+ 0 fail
+ 37 expect() calls
+Ran 4 tests across 1 file. [20.20s]
