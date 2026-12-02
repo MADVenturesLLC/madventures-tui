@@ -1,0 +1,55 @@
+Founder check of H3 before the push, under DEC-20261201-01 B16 item 1: the session records of /Users/michaeldaley/builds/h3-r1 under DEC-20261108-03 Addendum 2 B4, as its Addenda 6 B1 and 10 B6 and DEC-20261112-02 B2 and B5 read it, with the count of code from a string of DEC-20261115-02 Addendum 3 B4 over the main record.
+
+Check: h2-record-check.mjs, SHA-256 c1834dcc689e94cf57fb123a09a0600225d8e97b428c648f14276136e3dd383f, from transfer commit 730df3014bf31d2dc0770cb4d30a4a4a79e30afe, over /Users/michaeldaley/builds/h3-r1. Evidence on the MacBook: /Users/michaeldaley/builds/h3-record-check/check-20261202T022512Z, MANIFEST.sha256 dcc78d431a7053177989c3f55ff64bfa4b6614bedd67e576636ed4c86df7db89.
+
+Self-test:
+    self-test cases: 66; not as expected: 0
+    SELFTEST_OK
+
+Check:
+    records whose starting folder is /Users/michaeldaley/builds/h3-r1: 3
+    rollout-2026-12-01T00-27-29-01a23012-8260-7de3-b4b1-23b338539ca1.jsonl: started 2026-12-01T05:27:29.127Z, cli_version 0.167.0, folder /Users/michaeldaley/builds/h3-r1
+      user messages: 0
+      event types: 1 task_complete; 1 task_started; 1 thread_settings_applied; 1 token_count; 5 item_completed
+      turn 2026-12-01T05:27:48.801Z | model gpt-6.2-astra | effort xhigh | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/h3-r1
+      top-level calls: none
+      exec calls: 0; names of Addendum 2 B4 placed as text inside exec: 0
+      calls inside exec, by called name: none
+    rollout-2026-12-01T00-30-38-01a23015-65a8-71d3-9fac-bf93bfd0d165.jsonl: started 2026-12-01T05:30:38.379Z, cli_version 0.167.0, folder /Users/michaeldaley/builds/h3-r1
+      user messages: 0
+      event types: 1 task_complete; 1 task_started; 1 thread_settings_applied; 2 token_count; 5 item_completed
+      turn 2026-12-01T05:30:49.400Z | model gpt-6.2-astra | effort xhigh | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/h3-r1
+      top-level calls: none
+      exec calls: 0; names of Addendum 2 B4 placed as text inside exec: 0
+      calls inside exec, by called name: none
+    rollout-2026-12-01T06-36-06-01a23163-fd5f-7432-9322-db6b73c433e3.jsonl: started 2026-12-01T11:36:06.263Z, cli_version 0.167.0, folder /Users/michaeldaley/builds/h3-r1
+      user messages: 0
+      event types: 2 task_complete; 2 task_started; 317 token_count; 5 thread_settings_applied; 567 item_completed
+      turn 2026-12-01T11:39:23.339Z | model gpt-6.2-astra | effort xhigh | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/h3-r1
+      turn 2026-12-01T12:48:41.212Z | model gpt-6.2-astra | effort xhigh | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/h3-r1
+      turn 2026-12-01T16:12:11.161Z | model gpt-6.2-astra | effort xhigh | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/h3-r1
+      turn 2026-12-01T16:51:46.808Z | model gpt-6.2-astra | effort xhigh | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/h3-r1
+      top-level calls: 243 custom_tool_call exec; 69 function_call wait
+      exec calls: 243; names of Addendum 2 B4 placed as text inside exec: 0
+      calls inside exec, by called name: 1 quote; 1 slice; 1 startsWith; 17 q; 17 replaceAll; 18 notify; 2 join; 2 split; 207 exec_command; 237 text; 3 allSettled; 4 includes; 4 log; 5 map; 55 write_stdin
+    CHECK_OK
+
+Records whose starting folder is /Users/michaeldaley/builds/h3-r1: 3; the main record rollout-2026-12-01T06-36-06-01a23163-fd5f-7432-9322-db6b73c433e3.jsonl, started 2026-12-01T11:36:06.263Z; stops on the draft: 2
+    record rollout-2026-12-01T00-27-29-01a23012-8260-7de3-b4b1-23b338539ca1.jsonl: started 2026-12-01T05:27:29.127Z; user messages 0; turns 1; top-level calls: none; exec calls 0; a stop on the draft, before the build session
+    record rollout-2026-12-01T00-30-38-01a23015-65a8-71d3-9fac-bf93bfd0d165.jsonl: started 2026-12-01T05:30:38.379Z; user messages 0; turns 1; top-level calls: none; exec calls 0; a stop on the draft, before the build session
+    record rollout-2026-12-01T06-36-06-01a23163-fd5f-7432-9322-db6b73c433e3.jsonl: started 2026-12-01T11:36:06.263Z; user messages 0; turns 4; top-level calls: 243 custom_tool_call exec; 69 function_call wait; exec calls 243; the main record, the build session
+
+Turns: 6; the model in every turn: gpt-6.2-astra; reasoning effort: xhigh in 6 turn(s)
+
+Count, b4-count.mjs, SHA-256 2dcff5987b35e4a1e7c60e1b9229f32f7ebca58376ea0af0d39ba2b6ef647689, over a folder that holds only a link to the main record, exit status 0:
+    records: 1
+    record: rollout-2026-12-01T06-36-06-01a23163-fd5f-7432-9322-db6b73c433e3.jsonl
+    exec inputs: 243; not parsed: 0; occurrences of the six names, as any substring, in all of them: 0; calls of eval 0, Function 0, load 0, store 0; calls through a computed callee 0
+    B4_OK
+B4_OK, with no call through a computed callee
+
+Head 65883f2f137efc7eff2ea47bc0cee27975216d80, branch build/3b-h3-r1, base af3099e187e8f87b9e751eade18f8641fd5ffd3c (first parent cc5452c637f212931b3c369e738069fab73f13d5); 11 commits as transfer/h3/delivery/commits.txt b71bcda3243f448120d75c61e2dda351dd10f79f7053a225791db76c76044d32; paths fe62b78b15f0948f28c8258b5001105429e92d487807feee0e5349911217df3e; diff 1078705cbf16719860296efbb12db9b523d697cae7482b73dbfbe5855da5f873.
+Build log f9c38928268b4a0d2e4636d28079ea768ac71637169a3c34eb9e36f1de6bd9ff; packet eb40b6a16906cadadb9ac5c43339b2bac0927ea06d05442281616f1ee213871c; pr-title.txt 9be4d1dd2f9bb35f67c882abe356212331a9934f900819e52c9948bc5af84cdb; pr-body.md 71459c3987337d147dcd7eda9dd6a60ffb243e93695c88fdd052d78b118f1a43; final report ff08c014c4b6735fde4315413c177a4e83592d9c890ce7562e75a73d473fe44d; halt report 29fe3a207676fd4846779ddc8fe28630e425eeba16cb81cad350af688c5391eb; logs index 72555b4450c07b7f99dad5024e86ae927d04a92a6e122dea0019470362d75d49; evidence/SHA256.txt ff933a4b63bf64e02c179fcd105a3255bb6324b824705dcad3a8f174b88144d3; prompt/SHA256.txt a0e6edf02b3736b402b4bb40b8bcf787a1edb9753aa7de655fb115af9d976c13.
+Notes:
+NOTE: pr-body.md has 8 line(s) with a square bracket: 65:         sha256: "9210012a505848a7379ab7b9cf9d840f33197de58f85b23c359653760479c603", call: "PAYLO;68:    -    sha256: "f728e1e37b0e9907f21875b2396eb2e1025718295d9bcfed7b61216ba1271854", call: "host.;69:    +    sha256: "85e963de3099f75deec235b4ea61871505de58602a8d0660c80e20b302356509", call: "host.;93:    +        specifier = node.arguments[0];;97:             const withoutExtension = (segment: string | undefined) => segment?.replace(/\.[cm]?[;102:         const reach: ModuleReach = { imports: [], dynamic: [], hostGlobals: [] };;105:    +      !element.isTypeOnly && ["createRequire", "default", "Module"].includes((element.prope;242:Ran 2219 tests across 198 files. [394.05s];
+NOTE: the packet cites 5 of the 8 evidence files by SHA-256
