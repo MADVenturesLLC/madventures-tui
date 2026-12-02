@@ -1,0 +1,34 @@
+start 02:29:07 21:29  up 10 days, 12:56, 1 user, load averages: 1.69 2.06 2.57
+bun test v1.4.2 (744846f84)
+
+packages/protocol/test/h3-capability-record.test.ts:
+(pass) Linux records reject a non-enumerable macOS host field [0.88ms]
+13 | 
+14 | test("Mixed Linux and macOS observations make a macOS record stale", () => {
+15 |   const record = capability({ host: macHost });
+16 |   const observed = { binary_sha256: record.binary_sha256, cli_version: record.cli_version,
+17 |     host: { ...macHost, os_name: linuxHost.os_name } } as unknown as ObservedSurfaceFacts;
+18 |   expect(evaluateCapabilityFreshness(record, record.evaluated_at, observed)).toEqual({ fresh: false, reason: "host_changed" });
+                                                                                  ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "fresh": false,
+-   "reason": "host_changed",
++   "fresh": true,
+  }
+
+- Expected  - 2
++ Received  + 1
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-founder-break/run-20261202T022512Z/tui/packages/protocol/test/h3-capability-record.test.ts:18:78)
+(fail) Mixed Linux and macOS observations make a macOS record stale [0.46ms]
+(pass) Linux filenames reject empty and non-string host values [0.26ms]
+(pass) Filename construction reads record.host once [0.29ms]
+(pass) Filename construction reads each Linux host value once [0.13ms]
+(pass) Valid macOS and Linux records keep their filenames [0.17ms]
+
+ 5 pass
+ 1 fail
+ 32 expect() calls
+Ran 6 tests across 1 file. [12.00ms]
