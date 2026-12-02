@@ -2,7 +2,7 @@ cd ~ && bash -ec '
 set -u
 die() { echo "STOP: $1"; exit 1; }
 h256() { shasum -a 256 "$1" | cut -c1-64; }
-echo "=== H3: the Founder delivery command of DEC-20261201-01 B16, version 1: 1 the records, the branch and the deliverables; 2 the Founder breaks; 3 the push and the draft; 4 B30 on both hosts; 5 the copies (bash $BASH_VERSION)"
+echo "=== H3: the Founder delivery command of DEC-20261201-01 B16, version 2: 1 the records, the branch and the deliverables; 2 the Founder breaks; 3 the push and the draft; 4 B30 on both hosts; 5 the copies (bash $BASH_VERSION)"
 TR=MADVenturesLLC/madventures-tui; G="env -u GH_TOKEN -u GITHUB_TOKEN gh"; TB=claude/awesome-cray-vqrzbt; CRED="credential.helper=!env -u GH_TOKEN -u GITHUB_TOKEN gh auth git-credential"
 W=/Users/michaeldaley/builds/h3-r1; D=$W/tui; P=$W/prompt; Q=$W/pr; EV=$W/evidence; LG=$W/logs; BR=build/3b-h3-r1
 B=af3099e187e8f87b9e751eade18f8641fd5ffd3c; BP=cc5452c637f212931b3c369e738069fab73f13d5; H=65883f2f137efc7eff2ea47bc0cee27975216d80
@@ -229,7 +229,7 @@ test -z "$SKIPL" || bad "bare bun test: skipped or todo tests: $(printf "%s" "$S
 finish
 H3_B30_RUN_SH_5d2a
 cat > "$T2/breaks.txt" <<"H3_BREAKS_TABLE_8c4f"
-1a|8ca647e0dbff968760cfb7427a866f29ba308b86e158b10689be7cd31e33469c|test/phase3b/h3-founder-close.test.ts|11|Founder close records session_closed after both hosts and their children and groups are gone
+1a|ab919f7d55f48f9731eaea40bbc5e184534394579d3e37d2a2087e7c7aa86bbf|test/phase3b/h3-founder-close.test.ts|11|Founder close records session_closed after both hosts and their children and groups are gone
 1b|adf8d47f6f35d07c3ca80f04ef939a9a83f6154bdf4bb89297ba886586c756fe|packages/supervisor/test/h3-termination.test.ts|17|The live terminator rejects a host without a completed fact stream at the outer bound;Founder close leaves durable closing and shows NO RESULT on incomplete containment;Interruption leaves durable closing on incomplete containment;A published incident leaves durable closing on incomplete containment
 4.1|db1db46b4006bf664b179eb042e79a24f09ed37e175a1b8fdba25e436bd5e28a|test/phase3a/architecture-phase3a.test.ts|2491|Phase 3A merge gate > merge gate item 13: production start is structurally unable to reach the runtime or harness
 4.2|7607d31ee08b903e57ad4997843b63df02d4581a8ef25ac0ce11ac91c4405c1e|test/phase3a/architecture-phase3a.test.ts|2582|Phase 3A merge gate > merge gate item 15: no production or harness path creates broker.sock
