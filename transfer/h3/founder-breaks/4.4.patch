@@ -1,0 +1,12 @@
+diff --git a/packages/protocol/src/capability-record.ts b/packages/protocol/src/capability-record.ts
+index 8456e7bc..614ed469 100644
+--- a/packages/protocol/src/capability-record.ts
++++ b/packages/protocol/src/capability-record.ts
+@@ -420,7 +420,6 @@ export function evaluateCapabilityFreshness(
+       if (record.host[field] !== observed.host[field]) return stale("host_changed");
+     }
+   } else {
+-    if (observed.host.os_name !== undefined) return stale("host_changed");
+     for (const field of HOST_FIELDS) {
+       if (record.host[field] !== observed.host[field]) return stale("host_changed");
+     }

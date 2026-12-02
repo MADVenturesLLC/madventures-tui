@@ -1,0 +1,12 @@
+diff --git a/test/phase3a/runtime-harness.ts b/test/phase3a/runtime-harness.ts
+index 8e63d73f..c089d11d 100644
+--- a/test/phase3a/runtime-harness.ts
++++ b/test/phase3a/runtime-harness.ts
+@@ -21,6 +21,7 @@ import { escalateWedgedHost, spawnPtyHost, type EscalationOutcome } from "../../
+ import { decodeFact, MalformedFrameError } from "../../packages/broker/src/pty-host-protocol";
+ import { HOST_DEADLINES_MS } from "../../packages/pty-host/src/signals";
+ import { fixtureCapabilityRecord, fixtureExecutableSource } from "./fixture-adapters";
++export const loadSocketModule = () => import("../../packages/broker/src/socket");
+ 
+ const REPOSITORY = realpathSync(join(dirname(fileURLToPath(import.meta.url)), "../.."));
+ const hash = (value: string | Uint8Array): string => new Bun.CryptoHasher("sha256").update(value).digest("hex");

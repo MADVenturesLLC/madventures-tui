@@ -1,0 +1,13 @@
+diff --git a/apps/madbridge/src/commands/doctor.ts b/apps/madbridge/src/commands/doctor.ts
+index c37f1b67..372b83da 100644
+--- a/apps/madbridge/src/commands/doctor.ts
++++ b/apps/madbridge/src/commands/doctor.ts
+@@ -11,6 +11,8 @@ import { join } from "path";
+ import { execSync } from "child_process";
+ import { ADAPTER_REGISTRY, PROTOCOL_VERSION, type SurfaceId } from "@madventures/protocol";
+ import type { CommandFlags, CommandContext, CommandResult } from "./types";
++import { createRequire } from "node:module";
++export const loadPtyHost = (): unknown => { const loadAtRunTime = createRequire(import.meta.url); return loadAtRunTime("../../../../packages/pty-host/src/index.ts"); };
+ 
+ interface Check {
+   name: string;
