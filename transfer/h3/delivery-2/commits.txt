@@ -1,0 +1,71 @@
+b6cf05934c09340159c6f84ccb426d0986b1c384 65883f2f137efc7eff2ea47bc0cee27975216d80
+daley40-lab <293512385+daley40-lab@users.noreply.github.com> | daley40-lab <293512385+daley40-lab@users.noreply.github.com>
+fix(supervisor): complete containment for every live host
+Apply DEC-20261201-01 B21 and B27 with second-session items 2a,
+2b and 2f. Isolate each host's containment failures, wait for all
+hosts to settle and guard signal-zero probes of invalid identities.
+
+Update the harness-separation build.ts pin under B21 item 6. Extend
+h3-termination.test.ts using the offline h3-containment.ts fixture.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-h3-r1
+Execution-Surface: codex
+
+-- files:
+
+M	packages/supervisor/src/build.ts
+M	packages/supervisor/test/h3-termination.test.ts
+M	test/phase3a/harness-separation.test.ts
+A	test/phase3b/h3-containment.ts
+20561e8031e7e5ca05debed7303783b30c6a03cd b6cf05934c09340159c6f84ccb426d0986b1c384
+daley40-lab <293512385+daley40-lab@users.noreply.github.com> | daley40-lab <293512385+daley40-lab@users.noreply.github.com>
+fix(madbridge): await in-flight close before releasing resources
+Apply DEC-20261201-01 B21 item 4 and B27 item 3 as amended by
+second-session item 2c. Keep the fact drain and the closed-phase
+wait within one outer deadline in composition.ts.
+
+Extend h3-close-active tests and fixtures for interrupted close
+ordering, deadline expiry and immediate cancellation in Bun.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-h3-r1
+Execution-Surface: codex
+
+-- files:
+
+M	apps/madbridge/src/tui/live/composition.ts
+M	test/phase3b/h3-close-active.test.ts
+M	test/phase3b/h3-close-active.ts
+A	test/phase3b/h3-interrupted-close-child.ts
+A	test/phase3b/h3-interrupted-close.ts
+40e73d58b0f563404f121350e070e00c248015cc 20561e8031e7e5ca05debed7303783b30c6a03cd
+daley40-lab <293512385+daley40-lab@users.noreply.github.com> | daley40-lab <293512385+daley40-lab@users.noreply.github.com>
+docs(verification): refresh H3 evidence after close corrections
+Refresh the Phase 3B H3 evidence packet under DEC-20261201-01
+B29, Addendum 1 B2 and second-session item 4c. Cite the new
+transcripts and record the shared deadline under item 2c.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-h3-r1
+Execution-Surface: codex
+
+-- files:
+
+M	docs/verification/phase-3b-h3-evidence.md
+890785108109294fb51302f39e736abdea27eb21 40e73d58b0f563404f121350e070e00c248015cc
+daley40-lab <293512385+daley40-lab@users.noreply.github.com> | daley40-lab <293512385+daley40-lab@users.noreply.github.com>
+docs(verification): record H3 second-session corrections
+Append the governed H3 correction record under DEC-20261201-01
+B15 and B29, Addendum 1 and second-session items 4e and 5.
+
+Document the review, both resume rulings, corrections, breaks,
+evidence and full run in the H3 build log.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-h3-r1
+Execution-Surface: codex
+
+-- files:
+
+M	docs/verification/phase-3b-h3-build-log.md
