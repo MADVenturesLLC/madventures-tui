@@ -1,10 +1,10 @@
 # H3 offline evidence
 
-DEC-20261201-01 B29. Bun 1.4.2 on Darwin arm64. The real broker, ledger and session controls handled the requests. The four cited transcripts are in the corrected subdirectory of the builder’s evidence directory. The original run is retained at its root. Its SHA256.txt has SHA-256 ff933a4b63bf64e02c179fcd105a3255bb6324b824705dcad3a8f174b88144d3.
+DEC-20261201-01 B29. Bun 1.4.2 on Darwin arm64. The real broker, ledger and session controls handled the requests. The four transcripts are under evidence/corrected-2/ and are listed in evidence/SHA256.txt, SHA-256 8e672107afce276d40cfd0c2efa71021e8e7261c632b135afc034b0367a46d62. The record of the eight first-session transcripts at 65883f2f137efc7eff2ea47bc0cee27975216d80 is first-session/evidence-SHA256.txt, SHA-256 ff933a4b63bf64e02c179fcd105a3255bb6324b824705dcad3a8f174b88144d3.
 
 ## Offline · Founder close
 
-composeLiveSession launched the M2 end-stand-ins through two real PTY hosts. The founder client supplied their launched identities through its active snapshot. Signal 0 probed both hosts, both children and both groups immediately before the original session_closed append. Source corrected/founder-close.json, SHA-256 50087770a0da4b808ad22b5bdd08bc2572ad255d002ccf8d0b859c74effe9831.
+composeLiveSession launched the M2 end-stand-ins through two real PTY hosts. The founder client supplied their launched identities through its active snapshot. Signal 0 probed both hosts, both children and both groups immediately before the original session_closed append. Source corrected-2/founder-close.json, SHA-256 e32ea343f50519cfd8248720acbaddf11218049b0f37a26ab394cbb29fec872e.
 
 Both probe arrays omit the numeric host, child and group identifiers. Rows contains the final three entries. The initial hint and the intermediate words array are omitted. All displayed values are verbatim.
 
@@ -14,27 +14,27 @@ Both probe arrays omit the numeric host, child and group identifiers. Rows conta
 
 ## Offline · Rejected founder close
 
-A stand-in handle over a private child withheld the end of its fact stream. SessionControl used the in-process founder client of a real RuntimeBroker. Source corrected/rejection-founder.json, SHA-256 0a622fef0ecad67e9c65368c31503606c27ea2672bb49bd867b245cc4d017afa.
+A stand-in handle over a private child withheld the end of its fact stream. SessionControl used the in-process founder client of a real RuntimeBroker. Source corrected-2/rejection-founder.json, SHA-256 c5535559e2c7494f47880e0b4f0c62883ba26fc93bc5a3cc6542a82b5459da6d.
 
 Elapsed is monotonic milliseconds. The excerpt keeps the last two words and the last two rows. It omits calls and propagated. All other fields and values are verbatim.
 
 ```json
-{"operation":"founder","elapsed":5001.2862079999995,"rejected":true,"phase":"closing","words":["CLOSE SENT","NO RESULT"],"rows":[{"sequence":4,"event":"session_closing"},{"sequence":5,"event":"fencing_token_invalidated"}]}
+{"operation":"founder","elapsed":5001.361166,"rejected":true,"phase":"closing","words":["CLOSE SENT","NO RESULT"],"rows":[{"sequence":4,"event":"session_closing"},{"sequence":5,"event":"fencing_token_invalidated"}]}
 ```
 
 ## Offline · Rejected interruption
 
-A separate owned process and stand-in handle supplied the same incomplete containment to RuntimeBroker.interrupt. Source corrected/rejection-interrupt.json, SHA-256 6e03f8c8adfdfc50b3ae02579f5b6bc9d2e85211dfdce94ad0d6f40e1ac632be.
+A separate owned process and stand-in handle supplied the same incomplete containment to RuntimeBroker.interrupt. Source corrected-2/rejection-interrupt.json, SHA-256 629429828a8d56161b287a7bbd055fa6c713a4a9d6e31b3c08f1cf0f91a8ac75.
 
 Elapsed is monotonic milliseconds. Rows contains the last three entries. The excerpt omits calls and the empty words array. All other fields and values are verbatim.
 
 ```json
-{"operation":"interrupt","elapsed":5000.179665999999,"rejected":true,"propagated":true,"phase":"closing","rows":[{"sequence":4,"event":"session_interrupted"},{"sequence":5,"event":"fencing_token_invalidated"},{"sequence":6,"event":"session_closing"}]}
+{"operation":"interrupt","elapsed":5001.129334,"rejected":true,"propagated":true,"phase":"closing","rows":[{"sequence":4,"event":"session_interrupted"},{"sequence":5,"event":"fencing_token_invalidated"},{"sequence":6,"event":"session_closing"}]}
 ```
 
 ## Offline · PTY termination refusal
 
-The live founder client, its execution adapter’s client and an in-process founder client used the private transport stand-ins. Observers forwarded each host send and compared the ledger before and after dispatch. Source corrected/pty-refusal.json, SHA-256 2fac16c10734d1fdb617853ec9327d3222ffef59fcf4ceb9169e3e9072d221db.
+The live founder client, its execution adapter’s client and an in-process founder client used the private transport stand-ins. Observers forwarded each host send and compared the ledger before and after dispatch. Source corrected-2/pty-refusal.json, SHA-256 2fac16c10734d1fdb617853ec9327d3222ffef59fcf4ceb9169e3e9072d221db.
 
 The excerpt includes the entire legal array and omits the mismatch and closed cases. All displayed fields and values are verbatim.
 
@@ -46,7 +46,11 @@ The excerpt includes the entire legal array and omits the mismatch and closed ca
 
 All governed surface children were stand-ins. The healthy close used real PTY hosts. Rejection used stand-in host handles. No real surface ran. Nonlive builds through runTransactionalBuild or its internal seam retain the base callback at build.ts lines 698–709, which returns without waiting for process exit. B26 closes three process-timing failures without an identified cause. The ledger omits a control’s reason.
 
-Composition has the single 5,000 ms host-drain timer authorized by ruling 1. The existing timer scans match names and do not detect it. Ruling 2’s B27 item 4 test uses a module stand-in in an isolated child before importing composition. The stand-in returns a successful preflight and synthetic build and rejects an unexpected rollback.
+Composition holds the one 5,000 ms outer deadline timer of ruling 1. Under second-session item 2c, an in-flight close uses the same deadline and AbortController for the fact drain and the wait for closed. The 10 ms scheduler waits pace consecutive snapshot reads under that signal and add no separate deadline. Once a read observes closed, closeActive aborts the controller and releases the resources. The name-based timer scans do not detect the scheduler calls. On Bun 1.4.2 the in-flight close child test finished in 74.79 ms with exit code 0 and empty standard error. Break 5f kept that child alive past the 2,500 ms assertion.
+
+Ruling 2’s B27 item 4 test uses a module stand-in in an isolated child before importing composition. The stand-in returns a successful preflight and synthetic build and rejects an unexpected rollback.
+
+The MacBook reinstall removed the first session’s command logs and source transcripts, as Addendum 1 A3 records. The first-session log index and evidence manifest carry their record.
 
 ### Relative source imports
 
@@ -83,3 +87,9 @@ The following H3 files add or retain relative package-source imports, including 
 - test/phase3b/h3-rejection.ts — ../../packages/broker/src/pty-host-supervisor, ../../packages/supervisor/src/build.
 
 The ruling 2 child, test/phase3b/h3-composition-child.ts, also addresses ../../packages/supervisor/src/index for its isolated stand-in. The evidence script imports application composition and the H3 test observers by relative path.
+
+The second session changed or added these files with relative package-source imports. The preceding list already covers composition.ts, build.ts and h3-close-active.ts.
+
+- packages/supervisor/test/h3-termination.test.ts — ../src/build.
+- test/phase3b/h3-containment.ts — ../../packages/broker/src/pty-host-supervisor.
+- test/phase3b/h3-interrupted-close.ts — ../../packages/broker/src/pty-host-supervisor, ../../packages/supervisor/src/build, ../../apps/madbridge/src/tui/live/composition.
