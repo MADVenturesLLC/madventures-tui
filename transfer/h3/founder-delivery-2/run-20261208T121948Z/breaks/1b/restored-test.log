@@ -1,0 +1,17 @@
+start 12:23:00  7:23  up 2 days, 10:19, 8 users, load averages: 1.93 2.09 1.98
+bun test v1.4.2 (744846f84)
+
+packages/supervisor/test/h3-termination.test.ts:
+(pass) The live terminator rejects a host without a completed fact stream at the outer bound [5026.37ms]
+(pass) Founder close leaves durable closing and shows NO RESULT on incomplete containment [5025.48ms]
+(pass) Interruption leaves durable closing on incomplete containment [5027.15ms]
+(pass) A published incident leaves durable closing on incomplete containment [5029.49ms]
+(pass) A throwing escalation still closes and kills both hosts before the terminator rejects [292.79ms]
+(pass) The terminator resolves without probing launched child process group 0 [280.36ms]
+(pass) The terminator resolves without probing launched child process group 1 [280.63ms]
+(pass) The terminator resolves without probing launched child PID 0 [280.77ms]
+
+ 8 pass
+ 0 fail
+ 42 expect() calls
+Ran 8 tests across 1 file. [21.26s]
