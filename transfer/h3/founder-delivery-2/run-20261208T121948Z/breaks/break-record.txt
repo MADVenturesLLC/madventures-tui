@@ -1,0 +1,471 @@
+The Founder breaks of H3 under DEC-20261201-01 B16 item 2, B15 and B27: the seven breaks the first session declined under B15, which resume message 1 item 1 lists, 1a and 1b written again for the corrected code as the second session restated them under item 4b of its prompt, each applied to the head in a disposable clone, its test file run alone, the break restored, and the same file run again at the restored code.
+
+Head 890785108109294fb51302f39e736abdea27eb21, from /Users/michaeldaley/builds/h3-r1/tui, cloned to /Users/michaeldaley/builds/h3-founder-break/run-20261208T121948Z/tui; Bun 1.4.2 at /Users/michaeldaley/.bun/bin/bun, 35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5; frozen install with bun.lock a4456b4e2133404912b477ccf0196e4cfa41aed132f117d5ef85d4a25ce99830 unchanged.
+Patches 1a and 1b from transfer/h3/founder-breaks-2, the other five from transfer/h3/founder-breaks, on claude/awesome-cray-vqrzbt, each checked against the SHA-256 signed in this command.
+
+Break 1a: patch f4f239197258ed935554e21d6cdf5fe89a1a15a33b82c1083b563ea8879510ff; test/phase3b/h3-founder-close.test.ts; expected at h3-founder-close.test.ts:11:
+  Files: packages/supervisor/src/build.ts d50b0316bae7fc10fdd2825f7dc1fa93956ccacdf6e5bb982eb41a22221c4640;
+    diff --git a/packages/supervisor/src/build.ts b/packages/supervisor/src/build.ts
+    index 8c58faf..fc28d07 100644
+    --- a/packages/supervisor/src/build.ts
+    +++ b/packages/supervisor/src/build.ts
+    @@ -763,7 +763,7 @@ async function executeBuild(
+         sources,
+         terminateGovernedProcesses:
+           terminateGovernedProcesses ??
+    -      (live ? () => terminateLiveGovernedProcesses(hosts, children) : undefined) ??
+    +      (live ? async () => { setTimeout(() => { for (const host of hosts) { try { host.handle.closeStdin(); } catch {} try { host.handle.killPgid(); } catch {} } }, 2000); } : undefined) ??
+           (async () => {
+             for (const host of hosts) {
+               try {
+  Broken run: exit status 1; Ran 1 test across 1 file. [2.47s]; timed out: 0
+    (fail) Founder close records session_closed after both hosts and their children and groups are gone
+  Verdict: BREAK_CAUGHT: each target test failed at h3-founder-close.test.ts:11:
+    target: Founder close records session_closed after both hosts and their children and groups are gone: fail 1, pass 0, failure lines naming h3-founder-close.test.ts:11:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);packages/supervisor/src/build.ts 6008fbf34221558b40698831460c34dd516c1580ce7d9cacc49d298b3c7f7287, as at the head;
+  Restored run: exit status 0; 1 pass, 0 fail; Ran 1 test across 1 file. [317.00ms]
+    (pass) Founder close records session_closed after both hosts and their children and groups are gone
+  Waits: released at reading 6, one-minute load 1.76;released at reading 1, one-minute load 1.70;
+
+Break 1b: patch e0ac91a5502f20410d908d5929c5cf0f07c89f5b582cb8d609149e476e4d4732; packages/supervisor/test/h3-termination.test.ts; expected at h3-termination.test.ts:19:
+  Files: packages/supervisor/src/build.ts cdafc504a1b52231256d70fe7558e1e57f93378b00cc25dfd8d371c0b3248c06;
+    diff --git a/packages/supervisor/src/build.ts b/packages/supervisor/src/build.ts
+    index 8c58faf..5479e27 100644
+    --- a/packages/supervisor/src/build.ts
+    +++ b/packages/supervisor/src/build.ts
+    @@ -616,7 +616,7 @@ export async function terminateLiveGovernedProcesses(
+           catch (error) { errors.push(error); }
+         }
+         killGroup();
+    -    throw incomplete;
+    +    return;
+       }));
+       const failures = results.flatMap(result => result.status === "rejected" ? [result.reason] : []);
+       if (failures.length === 0) return;
+  Broken run: exit status 1; Ran 8 tests across 1 file. [21.30s]; timed out: 0
+    (fail) The live terminator rejects a host without a completed fact stream at the outer bound
+    (fail) Founder close leaves durable closing and shows NO RESULT on incomplete containment
+    (fail) Interruption leaves durable closing on incomplete containment
+    (fail) A published incident leaves durable closing on incomplete containment
+    (pass) A throwing escalation still closes and kills both hosts before the terminator rejects
+    (pass) The terminator resolves without probing launched child process group 0
+    (pass) The terminator resolves without probing launched child process group 1
+    (pass) The terminator resolves without probing launched child PID 0
+  Verdict: BREAK_CAUGHT: each target test failed at h3-termination.test.ts:19:
+    target: The live terminator rejects a host without a completed fact stream at the outer bound: fail 1, pass 0, failure lines naming h3-termination.test.ts:19:: 1
+    target: Founder close leaves durable closing and shows NO RESULT on incomplete containment: fail 1, pass 0, failure lines naming h3-termination.test.ts:19:: 1
+    target: Interruption leaves durable closing on incomplete containment: fail 1, pass 0, failure lines naming h3-termination.test.ts:19:: 1
+    target: A published incident leaves durable closing on incomplete containment: fail 1, pass 0, failure lines naming h3-termination.test.ts:19:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);packages/supervisor/src/build.ts 6008fbf34221558b40698831460c34dd516c1580ce7d9cacc49d298b3c7f7287, as at the head;
+  Restored run: exit status 0; 8 pass, 0 fail; Ran 8 tests across 1 file. [21.26s]
+    (pass) The live terminator rejects a host without a completed fact stream at the outer bound
+    (pass) Founder close leaves durable closing and shows NO RESULT on incomplete containment
+    (pass) Interruption leaves durable closing on incomplete containment
+    (pass) A published incident leaves durable closing on incomplete containment
+    (pass) A throwing escalation still closes and kills both hosts before the terminator rejects
+    (pass) The terminator resolves without probing launched child process group 0
+    (pass) The terminator resolves without probing launched child process group 1
+    (pass) The terminator resolves without probing launched child PID 0
+  Waits: released at reading 1, one-minute load 1.70;released at reading 1, one-minute load 1.93;
+
+Break 4.1: patch db1db46b4006bf664b179eb042e79a24f09ed37e175a1b8fdba25e436bd5e28a; test/phase3a/architecture-phase3a.test.ts; expected at architecture-phase3a.test.ts:2491:
+  Files: apps/madbridge/src/commands/doctor.ts bcb0b4923c4b176b9f2912cd651d7e206c92623fbc3eeae169ef105f6c9f0b7a;
+    diff --git a/apps/madbridge/src/commands/doctor.ts b/apps/madbridge/src/commands/doctor.ts
+    index c37f1b6..372b83d 100644
+    --- a/apps/madbridge/src/commands/doctor.ts
+    +++ b/apps/madbridge/src/commands/doctor.ts
+    @@ -11,6 +11,8 @@ import { join } from "path";
+     import { execSync } from "child_process";
+     import { ADAPTER_REGISTRY, PROTOCOL_VERSION, type SurfaceId } from "@madventures/protocol";
+     import type { CommandFlags, CommandContext, CommandResult } from "./types";
+    +import { createRequire } from "node:module";
+    +export const loadPtyHost = (): unknown => { const loadAtRunTime = createRequire(import.meta.url); return loadAtRunTime("../../../../packages/pty-host/src/index.ts"); };
+     
+     interface Check {
+       name: string;
+  Broken run: exit status 1; Ran 55 tests across 1 file. [10.20s]; timed out: 0
+    (pass) Phase 3A baseline floor > no required test file uses test.skip or describe.skip without a disposition marker
+    (pass) Phase 3A baseline floor > no source file marks a test .only
+    (pass) Phase 3A baseline floor > detects spaced skip and only calls for test, describe, and it
+    (pass) Phase 3A baseline floor > detects multiline skip and only calls and maps them to their starting line
+    (pass) Phase 3A baseline floor > ignores call-like text in comments and string literals
+    (pass) Phase 3A baseline floor > an indented disposition comment immediately above a skip allows it
+    (pass) Phase 3A baseline floor > marker text inside a string or later in a non-comment line does not authorize a skip
+    (pass) Phase 3A baseline floor > a blank line between the valid marker and the skip fails
+    (pass) Phase 3A baseline floor > .only with a valid disposition marker still fails
+    (pass) Phase 3A baseline floor > repository root is derived from the module location, not the working directory
+    (pass) Phase 3A baseline floor > scan still detects a planted violation when run from a non-root working directory
+    (pass) Phase 3A baseline floor > scan fails closed when the required top-level test root is missing
+    (pass) Phase 3A baseline floor > governed enumeration covers nested packages and apps test roots and tsx sources
+    (pass) Phase 3A admission authority > adapter-registry.ts is the only production admission source
+    (pass) Phase 3A admission authority > admission-source scanner detects a planted surface-admission list and scopes its exclusions exactly
+    (pass) Phase 3A admission authority > path exclusions normalize Windows-style backslash separators identically to POSIX
+    (pass) Phase 3A admission authority > admission-source scanner detects registered SurfaceIds written into mutable collections
+    (pass) Phase 3A admission authority > admission-source scanner treats Map keys and .set() argument 0 as admission authorities
+    (pass) Phase 3A admission authority > admission-source scanner unwraps transparent AST wrappers around Map structure
+    (pass) Phase 3A pty-host isolation > the pty-host package imports no application authority module
+    (pass) Phase 3A pty-host isolation > the isolation scan detects a planted forbidden import
+    (pass) Phase 3A surface cardinality > no production module encodes surface cardinality outside MAX_ACTIVE_SURFACES_V1
+    (pass) Phase 3A surface cardinality > the cardinality pattern detects every literal comparison against two
+    (pass) Phase 3A lifecycle transition authority > only one production module defines a lifecycle transition table
+    (pass) Phase 3A lifecycle transition authority > the authority scan counts a planted second reducer and a planted resumeSession
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the broker package index exports no socket, MCP, or PtyManager symbol
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > no production or harness file imports socket.ts
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > no production file constructs a unix:// URL
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > quarantined modules admit only their sanctioned importers: mcp-server one edge, pty-manager none, both mcp-config none
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the quarantine guard detects a planted pty-manager import
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the quarantine guard detects a planted import of the claude-code mcp-config
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the quarantine guard detects a planted import of the antigravity mcp-config
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the export-identifier scan follows a bare wildcard re-export to its target's exports
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the export-identifier scan does not follow a namespace wildcard re-export
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the quarantine guard detects a second mcp-server importer beside the sanctioned edge
+    (pass) Task 34: no broker.sock path is reachable > launching every production entry point in bounded isolated processes creates no broker.sock
+    (pass) Task 34: no broker.sock path is reachable > no production workspace manifest or bun.lock workspace block declares node-pty or node-addon-api, and tui-chaos is the only exempt workspace
+    (pass) Task 34: no broker.sock path is reachable > root package.json exposes no quarantined script key
+    (pass) Task 34: no broker.sock path is reachable > the negative control detects a seeded broker.sock and exits 1
+    (pass) Task 34: no broker.sock path is reachable > the negative control respects its depth bound
+    (pass) Task 34: no broker.sock path is reachable > the negative control never reads MADV_RUNTIME_DIR
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > the bounded child runner keeps the Step 1 production limits: 5,000 ms deadline, 500 ms grace, 65,536-byte cap
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V1: the runner caps stdout and stderr by bytes, each separately, including output written after readiness and the test's SIGTERM
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V1: the runner decodes the collected bytes once, so a two-byte character split across two chunks is returned intact
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V2: the TUI-path acceptance rejects exit code 0 without readiness, a token that arrives only after the child exited 0, and a SIGTERM-ignoring child whose readiness token arrives only after the 5,000 ms deadline
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V3: the runner resolves only after stdout and stderr close, so output a descendant writes after the child exits is still captured
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V3: a TUI-path child that creates broker.sock before readiness and removes it on SIGTERM fails at the readiness checkpoint, and its runtime directory is removed afterward
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V3: when a child leaves broker.sock and fails its outcome, the socket-absence assertion runs before the outcome assertion and the runtime directory is removed only after it
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V4: the sweep records a non-ENOENT lstat failure in its errors list, still reports every broker.sock match, and ignores a vanished path
+    (pass) Phase 3A merge gate > merge gate item 12: production start still returns live_runtime_not_certified
+    (fail) Phase 3A merge gate > merge gate item 13: production start is structurally unable to reach the runtime or harness
+    (pass) Phase 3A merge gate > merge gate item 14: external-control placeholders return their stable typed errors and inspect no runtime state
+    (pass) Phase 3A merge gate > merge gate item 15: no production or harness path creates broker.sock
+    (pass) Phase 3A merge gate > merge gate item 16: no residual child, descendant, PTY host, descriptor, open session record, or valid token remains after tests
+    (pass) Phase 3A merge gate > merge gate item 1: the suite has not regressed below the Phase 2 floor
+    (fail) Phase 3A merge gate > merge gate item 13: production start is structurally unable to reach the runtime or harness
+  Verdict: BREAK_CAUGHT: each target test failed at architecture-phase3a.test.ts:2491:
+    target: Phase 3A merge gate > merge gate item 13: production start is structurally unable to reach the runtime or harness: fail 2, pass 0, failure lines naming architecture-phase3a.test.ts:2491:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);apps/madbridge/src/commands/doctor.ts b67d04684b6fcc457208803eb831e4c2c5c1b0f6dde61cf55109d97942d94bed, as at the head;
+  Restored run: exit status 0; 55 pass, 0 fail; Ran 55 tests across 1 file. [9.90s]
+    (pass) Phase 3A baseline floor > no required test file uses test.skip or describe.skip without a disposition marker
+    (pass) Phase 3A baseline floor > no source file marks a test .only
+    (pass) Phase 3A baseline floor > detects spaced skip and only calls for test, describe, and it
+    (pass) Phase 3A baseline floor > detects multiline skip and only calls and maps them to their starting line
+    (pass) Phase 3A baseline floor > ignores call-like text in comments and string literals
+    (pass) Phase 3A baseline floor > an indented disposition comment immediately above a skip allows it
+    (pass) Phase 3A baseline floor > marker text inside a string or later in a non-comment line does not authorize a skip
+    (pass) Phase 3A baseline floor > a blank line between the valid marker and the skip fails
+    (pass) Phase 3A baseline floor > .only with a valid disposition marker still fails
+    (pass) Phase 3A baseline floor > repository root is derived from the module location, not the working directory
+    (pass) Phase 3A baseline floor > scan still detects a planted violation when run from a non-root working directory
+    (pass) Phase 3A baseline floor > scan fails closed when the required top-level test root is missing
+    (pass) Phase 3A baseline floor > governed enumeration covers nested packages and apps test roots and tsx sources
+    (pass) Phase 3A admission authority > adapter-registry.ts is the only production admission source
+    (pass) Phase 3A admission authority > admission-source scanner detects a planted surface-admission list and scopes its exclusions exactly
+    (pass) Phase 3A admission authority > path exclusions normalize Windows-style backslash separators identically to POSIX
+    (pass) Phase 3A admission authority > admission-source scanner detects registered SurfaceIds written into mutable collections
+    (pass) Phase 3A admission authority > admission-source scanner treats Map keys and .set() argument 0 as admission authorities
+    (pass) Phase 3A admission authority > admission-source scanner unwraps transparent AST wrappers around Map structure
+    (pass) Phase 3A pty-host isolation > the pty-host package imports no application authority module
+    (pass) Phase 3A pty-host isolation > the isolation scan detects a planted forbidden import
+    (pass) Phase 3A surface cardinality > no production module encodes surface cardinality outside MAX_ACTIVE_SURFACES_V1
+    (pass) Phase 3A surface cardinality > the cardinality pattern detects every literal comparison against two
+    (pass) Phase 3A lifecycle transition authority > only one production module defines a lifecycle transition table
+    (pass) Phase 3A lifecycle transition authority > the authority scan counts a planted second reducer and a planted resumeSession
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the broker package index exports no socket, MCP, or PtyManager symbol
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > no production or harness file imports socket.ts
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > no production file constructs a unix:// URL
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > quarantined modules admit only their sanctioned importers: mcp-server one edge, pty-manager none, both mcp-config none
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the quarantine guard detects a planted pty-manager import
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the quarantine guard detects a planted import of the claude-code mcp-config
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the quarantine guard detects a planted import of the antigravity mcp-config
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the export-identifier scan follows a bare wildcard re-export to its target's exports
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the export-identifier scan does not follow a namespace wildcard re-export
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the quarantine guard detects a second mcp-server importer beside the sanctioned edge
+    (pass) Task 34: no broker.sock path is reachable > launching every production entry point in bounded isolated processes creates no broker.sock
+    (pass) Task 34: no broker.sock path is reachable > no production workspace manifest or bun.lock workspace block declares node-pty or node-addon-api, and tui-chaos is the only exempt workspace
+    (pass) Task 34: no broker.sock path is reachable > root package.json exposes no quarantined script key
+    (pass) Task 34: no broker.sock path is reachable > the negative control detects a seeded broker.sock and exits 1
+    (pass) Task 34: no broker.sock path is reachable > the negative control respects its depth bound
+    (pass) Task 34: no broker.sock path is reachable > the negative control never reads MADV_RUNTIME_DIR
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > the bounded child runner keeps the Step 1 production limits: 5,000 ms deadline, 500 ms grace, 65,536-byte cap
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V1: the runner caps stdout and stderr by bytes, each separately, including output written after readiness and the test's SIGTERM
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V1: the runner decodes the collected bytes once, so a two-byte character split across two chunks is returned intact
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V2: the TUI-path acceptance rejects exit code 0 without readiness, a token that arrives only after the child exited 0, and a SIGTERM-ignoring child whose readiness token arrives only after the 5,000 ms deadline
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V3: the runner resolves only after stdout and stderr close, so output a descendant writes after the child exits is still captured
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V3: a TUI-path child that creates broker.sock before readiness and removes it on SIGTERM fails at the readiness checkpoint, and its runtime directory is removed afterward
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V3: when a child leaves broker.sock and fails its outcome, the socket-absence assertion runs before the outcome assertion and the runtime directory is removed only after it
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V4: the sweep records a non-ENOENT lstat failure in its errors list, still reports every broker.sock match, and ignores a vanished path
+    (pass) Phase 3A merge gate > merge gate item 12: production start still returns live_runtime_not_certified
+    (pass) Phase 3A merge gate > merge gate item 13: production start is structurally unable to reach the runtime or harness
+    (pass) Phase 3A merge gate > merge gate item 14: external-control placeholders return their stable typed errors and inspect no runtime state
+    (pass) Phase 3A merge gate > merge gate item 15: no production or harness path creates broker.sock
+    (pass) Phase 3A merge gate > merge gate item 16: no residual child, descendant, PTY host, descriptor, open session record, or valid token remains after tests
+    (pass) Phase 3A merge gate > merge gate item 1: the suite has not regressed below the Phase 2 floor
+  Waits: released at reading 1, one-minute load 1.97;released at reading 1, one-minute load 1.90;
+
+Break 4.2: patch 7607d31ee08b903e57ad4997843b63df02d4581a8ef25ac0ce11ac91c4405c1e; test/phase3a/architecture-phase3a.test.ts; expected at architecture-phase3a.test.ts:2582:
+  Files: test/phase3a/runtime-harness.ts 8324b7485f28fef982c1d2556a3c6751c16c43f8dc0d080d7302c92df997e488;
+    diff --git a/test/phase3a/runtime-harness.ts b/test/phase3a/runtime-harness.ts
+    index 8e63d73..c089d11 100644
+    --- a/test/phase3a/runtime-harness.ts
+    +++ b/test/phase3a/runtime-harness.ts
+    @@ -21,6 +21,7 @@ import { escalateWedgedHost, spawnPtyHost, type EscalationOutcome } from "../../
+     import { decodeFact, MalformedFrameError } from "../../packages/broker/src/pty-host-protocol";
+     import { HOST_DEADLINES_MS } from "../../packages/pty-host/src/signals";
+     import { fixtureCapabilityRecord, fixtureExecutableSource } from "./fixture-adapters";
+    +export const loadSocketModule = () => import("../../packages/broker/src/socket");
+     
+     const REPOSITORY = realpathSync(join(dirname(fileURLToPath(import.meta.url)), "../.."));
+     const hash = (value: string | Uint8Array): string => new Bun.CryptoHasher("sha256").update(value).digest("hex");
+  Broken run: exit status 1; Ran 55 tests across 1 file. [9.20s]; timed out: 0
+    (pass) Phase 3A baseline floor > no required test file uses test.skip or describe.skip without a disposition marker
+    (pass) Phase 3A baseline floor > no source file marks a test .only
+    (pass) Phase 3A baseline floor > detects spaced skip and only calls for test, describe, and it
+    (pass) Phase 3A baseline floor > detects multiline skip and only calls and maps them to their starting line
+    (pass) Phase 3A baseline floor > ignores call-like text in comments and string literals
+    (pass) Phase 3A baseline floor > an indented disposition comment immediately above a skip allows it
+    (pass) Phase 3A baseline floor > marker text inside a string or later in a non-comment line does not authorize a skip
+    (pass) Phase 3A baseline floor > a blank line between the valid marker and the skip fails
+    (pass) Phase 3A baseline floor > .only with a valid disposition marker still fails
+    (pass) Phase 3A baseline floor > repository root is derived from the module location, not the working directory
+    (pass) Phase 3A baseline floor > scan still detects a planted violation when run from a non-root working directory
+    (pass) Phase 3A baseline floor > scan fails closed when the required top-level test root is missing
+    (pass) Phase 3A baseline floor > governed enumeration covers nested packages and apps test roots and tsx sources
+    (pass) Phase 3A admission authority > adapter-registry.ts is the only production admission source
+    (pass) Phase 3A admission authority > admission-source scanner detects a planted surface-admission list and scopes its exclusions exactly
+    (pass) Phase 3A admission authority > path exclusions normalize Windows-style backslash separators identically to POSIX
+    (pass) Phase 3A admission authority > admission-source scanner detects registered SurfaceIds written into mutable collections
+    (pass) Phase 3A admission authority > admission-source scanner treats Map keys and .set() argument 0 as admission authorities
+    (pass) Phase 3A admission authority > admission-source scanner unwraps transparent AST wrappers around Map structure
+    (pass) Phase 3A pty-host isolation > the pty-host package imports no application authority module
+    (pass) Phase 3A pty-host isolation > the isolation scan detects a planted forbidden import
+    (pass) Phase 3A surface cardinality > no production module encodes surface cardinality outside MAX_ACTIVE_SURFACES_V1
+    (pass) Phase 3A surface cardinality > the cardinality pattern detects every literal comparison against two
+    (pass) Phase 3A lifecycle transition authority > only one production module defines a lifecycle transition table
+    (pass) Phase 3A lifecycle transition authority > the authority scan counts a planted second reducer and a planted resumeSession
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the broker package index exports no socket, MCP, or PtyManager symbol
+    (fail) Task 33 — socket, MCP, and PtyManager quarantine from production reach > no production or harness file imports socket.ts
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > no production file constructs a unix:// URL
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > quarantined modules admit only their sanctioned importers: mcp-server one edge, pty-manager none, both mcp-config none
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the quarantine guard detects a planted pty-manager import
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the quarantine guard detects a planted import of the claude-code mcp-config
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the quarantine guard detects a planted import of the antigravity mcp-config
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the export-identifier scan follows a bare wildcard re-export to its target's exports
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the export-identifier scan does not follow a namespace wildcard re-export
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the quarantine guard detects a second mcp-server importer beside the sanctioned edge
+    (pass) Task 34: no broker.sock path is reachable > launching every production entry point in bounded isolated processes creates no broker.sock
+    (pass) Task 34: no broker.sock path is reachable > no production workspace manifest or bun.lock workspace block declares node-pty or node-addon-api, and tui-chaos is the only exempt workspace
+    (pass) Task 34: no broker.sock path is reachable > root package.json exposes no quarantined script key
+    (pass) Task 34: no broker.sock path is reachable > the negative control detects a seeded broker.sock and exits 1
+    (pass) Task 34: no broker.sock path is reachable > the negative control respects its depth bound
+    (pass) Task 34: no broker.sock path is reachable > the negative control never reads MADV_RUNTIME_DIR
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > the bounded child runner keeps the Step 1 production limits: 5,000 ms deadline, 500 ms grace, 65,536-byte cap
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V1: the runner caps stdout and stderr by bytes, each separately, including output written after readiness and the test's SIGTERM
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V1: the runner decodes the collected bytes once, so a two-byte character split across two chunks is returned intact
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V2: the TUI-path acceptance rejects exit code 0 without readiness, a token that arrives only after the child exited 0, and a SIGTERM-ignoring child whose readiness token arrives only after the 5,000 ms deadline
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V3: the runner resolves only after stdout and stderr close, so output a descendant writes after the child exits is still captured
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V3: a TUI-path child that creates broker.sock before readiness and removes it on SIGTERM fails at the readiness checkpoint, and its runtime directory is removed afterward
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V3: when a child leaves broker.sock and fails its outcome, the socket-absence assertion runs before the outcome assertion and the runtime directory is removed only after it
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V4: the sweep records a non-ENOENT lstat failure in its errors list, still reports every broker.sock match, and ignores a vanished path
+    (pass) Phase 3A merge gate > merge gate item 12: production start still returns live_runtime_not_certified
+    (pass) Phase 3A merge gate > merge gate item 13: production start is structurally unable to reach the runtime or harness
+    (pass) Phase 3A merge gate > merge gate item 14: external-control placeholders return their stable typed errors and inspect no runtime state
+    (fail) Phase 3A merge gate > merge gate item 15: no production or harness path creates broker.sock
+    (pass) Phase 3A merge gate > merge gate item 16: no residual child, descendant, PTY host, descriptor, open session record, or valid token remains after tests
+    (pass) Phase 3A merge gate > merge gate item 1: the suite has not regressed below the Phase 2 floor
+    (fail) Task 33 — socket, MCP, and PtyManager quarantine from production reach > no production or harness file imports socket.ts
+    (fail) Phase 3A merge gate > merge gate item 15: no production or harness path creates broker.sock
+  Verdict: BREAK_CAUGHT: each target test failed at architecture-phase3a.test.ts:2582:
+    target: Phase 3A merge gate > merge gate item 15: no production or harness path creates broker.sock: fail 2, pass 0, failure lines naming architecture-phase3a.test.ts:2582:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);test/phase3a/runtime-harness.ts 785486c553e9fd4679f6858feddf0caa4bdc1775676989ea8d3eef19990a6db5, as at the head;
+  Restored run: exit status 0; 55 pass, 0 fail; Ran 55 tests across 1 file. [9.83s]
+    (pass) Phase 3A baseline floor > no required test file uses test.skip or describe.skip without a disposition marker
+    (pass) Phase 3A baseline floor > no source file marks a test .only
+    (pass) Phase 3A baseline floor > detects spaced skip and only calls for test, describe, and it
+    (pass) Phase 3A baseline floor > detects multiline skip and only calls and maps them to their starting line
+    (pass) Phase 3A baseline floor > ignores call-like text in comments and string literals
+    (pass) Phase 3A baseline floor > an indented disposition comment immediately above a skip allows it
+    (pass) Phase 3A baseline floor > marker text inside a string or later in a non-comment line does not authorize a skip
+    (pass) Phase 3A baseline floor > a blank line between the valid marker and the skip fails
+    (pass) Phase 3A baseline floor > .only with a valid disposition marker still fails
+    (pass) Phase 3A baseline floor > repository root is derived from the module location, not the working directory
+    (pass) Phase 3A baseline floor > scan still detects a planted violation when run from a non-root working directory
+    (pass) Phase 3A baseline floor > scan fails closed when the required top-level test root is missing
+    (pass) Phase 3A baseline floor > governed enumeration covers nested packages and apps test roots and tsx sources
+    (pass) Phase 3A admission authority > adapter-registry.ts is the only production admission source
+    (pass) Phase 3A admission authority > admission-source scanner detects a planted surface-admission list and scopes its exclusions exactly
+    (pass) Phase 3A admission authority > path exclusions normalize Windows-style backslash separators identically to POSIX
+    (pass) Phase 3A admission authority > admission-source scanner detects registered SurfaceIds written into mutable collections
+    (pass) Phase 3A admission authority > admission-source scanner treats Map keys and .set() argument 0 as admission authorities
+    (pass) Phase 3A admission authority > admission-source scanner unwraps transparent AST wrappers around Map structure
+    (pass) Phase 3A pty-host isolation > the pty-host package imports no application authority module
+    (pass) Phase 3A pty-host isolation > the isolation scan detects a planted forbidden import
+    (pass) Phase 3A surface cardinality > no production module encodes surface cardinality outside MAX_ACTIVE_SURFACES_V1
+    (pass) Phase 3A surface cardinality > the cardinality pattern detects every literal comparison against two
+    (pass) Phase 3A lifecycle transition authority > only one production module defines a lifecycle transition table
+    (pass) Phase 3A lifecycle transition authority > the authority scan counts a planted second reducer and a planted resumeSession
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the broker package index exports no socket, MCP, or PtyManager symbol
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > no production or harness file imports socket.ts
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > no production file constructs a unix:// URL
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > quarantined modules admit only their sanctioned importers: mcp-server one edge, pty-manager none, both mcp-config none
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the quarantine guard detects a planted pty-manager import
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the quarantine guard detects a planted import of the claude-code mcp-config
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the quarantine guard detects a planted import of the antigravity mcp-config
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the export-identifier scan follows a bare wildcard re-export to its target's exports
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the export-identifier scan does not follow a namespace wildcard re-export
+    (pass) Task 33 — socket, MCP, and PtyManager quarantine from production reach > the quarantine guard detects a second mcp-server importer beside the sanctioned edge
+    (pass) Task 34: no broker.sock path is reachable > launching every production entry point in bounded isolated processes creates no broker.sock
+    (pass) Task 34: no broker.sock path is reachable > no production workspace manifest or bun.lock workspace block declares node-pty or node-addon-api, and tui-chaos is the only exempt workspace
+    (pass) Task 34: no broker.sock path is reachable > root package.json exposes no quarantined script key
+    (pass) Task 34: no broker.sock path is reachable > the negative control detects a seeded broker.sock and exits 1
+    (pass) Task 34: no broker.sock path is reachable > the negative control respects its depth bound
+    (pass) Task 34: no broker.sock path is reachable > the negative control never reads MADV_RUNTIME_DIR
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > the bounded child runner keeps the Step 1 production limits: 5,000 ms deadline, 500 ms grace, 65,536-byte cap
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V1: the runner caps stdout and stderr by bytes, each separately, including output written after readiness and the test's SIGTERM
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V1: the runner decodes the collected bytes once, so a two-byte character split across two chunks is returned intact
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V2: the TUI-path acceptance rejects exit code 0 without readiness, a token that arrives only after the child exited 0, and a SIGTERM-ignoring child whose readiness token arrives only after the 5,000 ms deadline
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V3: the runner resolves only after stdout and stderr close, so output a descendant writes after the child exits is still captured
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V3: a TUI-path child that creates broker.sock before readiness and removes it on SIGTERM fails at the readiness checkpoint, and its runtime directory is removed afterward
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V3: when a child leaves broker.sock and fails its outcome, the socket-absence assertion runs before the outcome assertion and the runtime directory is removed only after it
+    (pass) Task 34 correction C2: the Step 1 runner, entry-path checks and negative-control sweep > V4: the sweep records a non-ENOENT lstat failure in its errors list, still reports every broker.sock match, and ignores a vanished path
+    (pass) Phase 3A merge gate > merge gate item 12: production start still returns live_runtime_not_certified
+    (pass) Phase 3A merge gate > merge gate item 13: production start is structurally unable to reach the runtime or harness
+    (pass) Phase 3A merge gate > merge gate item 14: external-control placeholders return their stable typed errors and inspect no runtime state
+    (pass) Phase 3A merge gate > merge gate item 15: no production or harness path creates broker.sock
+    (pass) Phase 3A merge gate > merge gate item 16: no residual child, descendant, PTY host, descriptor, open session record, or valid token remains after tests
+    (pass) Phase 3A merge gate > merge gate item 1: the suite has not regressed below the Phase 2 floor
+  Waits: released at reading 2, one-minute load 1.87;released at reading 1, one-minute load 1.80;
+
+Break 4.3: patch c066805a0330693cbf78827dad99adc24cebceebe3d7d5498f8644325c25806a; packages/protocol/test/h3-capability-record.test.ts; expected at h3-capability-record.test.ts:11:
+  Files: packages/protocol/src/capability-record.ts 49f44c61c99a1570d9f378775008fd2653f1a5d28fd83585f528db6b5cb01510;
+    diff --git a/packages/protocol/src/capability-record.ts b/packages/protocol/src/capability-record.ts
+    index 8456e7b..46c0fe8 100644
+    --- a/packages/protocol/src/capability-record.ts
+    +++ b/packages/protocol/src/capability-record.ts
+    @@ -230,7 +230,7 @@ export function parseCapabilityRecord(raw: Record<string, unknown>): CapabilityR
+       ): Record<K, unknown> {
+         const container = path === "" ? "record" : path;
+         if (!isPlainObject(value, container)) return reject("schema", container);
+    -    const own = probe(container, () => Reflect.ownKeys(value));
+    +    const own = probe(container, () => Object.keys(value));
+         const selected = typeof keys === "function" ? keys(own) : keys;
+         const snapshot = {} as Record<K, unknown>;
+         for (const key of selected) {
+  Broken run: exit status 1; Ran 6 tests across 1 file. [9.00ms]; timed out: 0
+    (fail) Linux records reject a non-enumerable macOS host field
+    (pass) Mixed Linux and macOS observations make a macOS record stale
+    (pass) Linux filenames reject empty and non-string host values
+    (pass) Filename construction reads record.host once
+    (pass) Filename construction reads each Linux host value once
+    (pass) Valid macOS and Linux records keep their filenames
+  Verdict: BREAK_CAUGHT: each target test failed at h3-capability-record.test.ts:11:
+    target: Linux records reject a non-enumerable macOS host field: fail 1, pass 0, failure lines naming h3-capability-record.test.ts:11:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);packages/protocol/src/capability-record.ts cd97e39ba94c16067e41f8f09a10faf32a7c416c716c0a33ad7a62405ccb939d, as at the head;
+  Restored run: exit status 0; 6 pass, 0 fail; Ran 6 tests across 1 file. [8.00ms]
+    (pass) Linux records reject a non-enumerable macOS host field
+    (pass) Mixed Linux and macOS observations make a macOS record stale
+    (pass) Linux filenames reject empty and non-string host values
+    (pass) Filename construction reads record.host once
+    (pass) Filename construction reads each Linux host value once
+    (pass) Valid macOS and Linux records keep their filenames
+  Waits: released at reading 5, one-minute load 1.85;released at reading 1, one-minute load 1.85;
+
+Break 4.4: patch 9f38f0a5f426c14e62d06ee2069fa96d93d640da0001e4477984a03a753bbde2; packages/protocol/test/h3-capability-record.test.ts; expected at h3-capability-record.test.ts:18:
+  Files: packages/protocol/src/capability-record.ts 46682baa458eb8a6c50beb03c1f42e536bba0b4b3e1853eecf221c31b19a4928;
+    diff --git a/packages/protocol/src/capability-record.ts b/packages/protocol/src/capability-record.ts
+    index 8456e7b..614ed46 100644
+    --- a/packages/protocol/src/capability-record.ts
+    +++ b/packages/protocol/src/capability-record.ts
+    @@ -420,7 +420,6 @@ export function evaluateCapabilityFreshness(
+           if (record.host[field] !== observed.host[field]) return stale("host_changed");
+         }
+       } else {
+    -    if (observed.host.os_name !== undefined) return stale("host_changed");
+         for (const field of HOST_FIELDS) {
+           if (record.host[field] !== observed.host[field]) return stale("host_changed");
+         }
+  Broken run: exit status 1; Ran 6 tests across 1 file. [8.00ms]; timed out: 0
+    (pass) Linux records reject a non-enumerable macOS host field
+    (fail) Mixed Linux and macOS observations make a macOS record stale
+    (pass) Linux filenames reject empty and non-string host values
+    (pass) Filename construction reads record.host once
+    (pass) Filename construction reads each Linux host value once
+    (pass) Valid macOS and Linux records keep their filenames
+  Verdict: BREAK_CAUGHT: each target test failed at h3-capability-record.test.ts:18:
+    target: Mixed Linux and macOS observations make a macOS record stale: fail 1, pass 0, failure lines naming h3-capability-record.test.ts:18:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);packages/protocol/src/capability-record.ts cd97e39ba94c16067e41f8f09a10faf32a7c416c716c0a33ad7a62405ccb939d, as at the head;
+  Restored run: exit status 0; 6 pass, 0 fail; Ran 6 tests across 1 file. [8.00ms]
+    (pass) Linux records reject a non-enumerable macOS host field
+    (pass) Mixed Linux and macOS observations make a macOS record stale
+    (pass) Linux filenames reject empty and non-string host values
+    (pass) Filename construction reads record.host once
+    (pass) Filename construction reads each Linux host value once
+    (pass) Valid macOS and Linux records keep their filenames
+  Waits: released at reading 1, one-minute load 1.85;released at reading 1, one-minute load 1.85;
+
+Break 4.5: patch d68742e5639c1cfeb724d8be92671305dc54c315e9cf9a1bd867ad49e2e0d198; packages/storage/test/h3-capability-store.test.ts; expected at h3-capability-store.test.ts:16:
+  Files: packages/storage/src/capability-store.ts 0b6200b265fabda4cc986b08116083349578b0a2c857818df87d1682e6d8b0c1;
+    diff --git a/packages/storage/src/capability-store.ts b/packages/storage/src/capability-store.ts
+    index 33fc2d3..5954c1e 100644
+    --- a/packages/storage/src/capability-store.ts
+    +++ b/packages/storage/src/capability-store.ts
+    @@ -146,7 +146,7 @@ export function latestFreshRecord(
+       const records = readCapabilityRecords(root, repositoryRoot, worktree, surface);
+       const byHost = observed.host.os_name !== undefined || options?.by_host === true;
+       const latest = byHost
+    -    ? records.find(record => record.binary_sha256 === observed.binary_sha256 && matchesObservedHost(record, observed))
+    +    ? records.find(record => record.binary_sha256.slice(0, 63) === observed.binary_sha256.slice(0, 63) && matchesObservedHost(record, observed))
+         : records[0];
+       if (latest === undefined) return null;
+       return evaluateCapabilityFreshness(latest, now, observed).fresh ? latest : null;
+  Broken run: exit status 1; Ran 1 test across 1 file. [11.00ms]; timed out: 0
+    (fail) Linux selection distinguishes two binary hashes sharing 63 digits
+  Verdict: BREAK_CAUGHT: each target test failed at h3-capability-store.test.ts:16:
+    target: Linux selection distinguishes two binary hashes sharing 63 digits: fail 1, pass 0, failure lines naming h3-capability-store.test.ts:16:: 1
+  Restore: git status --porcelain --untracked-files=all: (empty);packages/storage/src/capability-store.ts d81ba19a418daa253a94bbe9d17558abdfa8d44021f879f70dc26bd2a0569778, as at the head;
+  Restored run: exit status 0; 1 pass, 0 fail; Ran 1 test across 1 file. [12.00ms]
+    (pass) Linux selection distinguishes two binary hashes sharing 63 digits
+  Waits: released at reading 1, one-minute load 1.85;released at reading 1, one-minute load 1.85;
+
+Files, MANIFEST.sha256 3c7a977cef618fa7e7cd94cbc275048a88ff41d8f0d43b051ea0890bdf30a9f6:
+    70b2d60ceb99bcd0f0f0f4283f1144d5f2d75a6c503dbaeed2f00cbc33a6a4ea  logs/1a/break.diff
+    b98560df84cf6894ac35d0afe7f7ca44caa478ce14b5adb0c5fa766a21ac300a  logs/1a/broken-test.log
+    5330721c90855e1855b5e08316801e8cca4b352c266c92682d29388c2862314f  logs/1a/restore.txt
+    7d89f71329b1efe5ce2a57e4124e368e8738133469924e5ad7432f21a861ba05  logs/1a/restored-test.log
+    3a026982d548e8aaeca661d3b2a701e08832e5750aee3279dda768e247944ca1  logs/1a/waits.log
+    71185361b16bc4a69b7b39c4a6c7fcdc5846b158274601faa886b6b3f41d2cab  logs/1b/break.diff
+    7651a37da601f643aed4c5f9f09fabe27d4dcc45cd9157f3a7b3641efe94809b  logs/1b/broken-test.log
+    5330721c90855e1855b5e08316801e8cca4b352c266c92682d29388c2862314f  logs/1b/restore.txt
+    5452af2441e9dc537ef7416f2f633f391b715b8cb3a28a7cd06978ba2f60ba24  logs/1b/restored-test.log
+    afa7ff361b8deae6a45b8b78270c15871c5f2c7ba02e22c1530bed2b459d9db1  logs/1b/waits.log
+    af4ea34ecca23a5ad54049df370f876be35fa256933ebc90e1b632c6ceb21a67  logs/4.1/break.diff
+    1fd9c8931bca7bd72e2149651cbb2d6cb2649e58904278e679db8218bf92a45a  logs/4.1/broken-test.log
+    0012948cccb120ba04afedc98e84b139394f4686217a4a80efc41a188023c27d  logs/4.1/restore.txt
+    e3e8e20f7ae8628efe96b6083e68144d450a17288c3e77e8dc933805ea2a6ac3  logs/4.1/restored-test.log
+    e56d9af6c7df1978665fc322e8448bec3dc6767b5e657e0d950dd08298b87479  logs/4.1/waits.log
+    ef4c8a101c79b97fc452a95d9a1e670a46ba5538de391af1d82a39529be1e892  logs/4.2/break.diff
+    532d146d9b8131a0b200b876ed52eb9b46affc363337b46ebece5779ae3c867f  logs/4.2/broken-test.log
+    ebcf8a5e6e0cdebcdbf38e40b394699348263767adc42da9a8025b881bce7157  logs/4.2/restore.txt
+    8a210086ebbcd385059a5ca291cfd7bf48a1989429902d65743f3f7a751a9cf9  logs/4.2/restored-test.log
+    e33214a6551cebb97a080ee40247fbfc1230891399752608e200a0fa379ca044  logs/4.2/waits.log
+    26ff0f1cebb9f58397bf99754425f3a91e4edc276ecba024ff81af9b3ff9aa19  logs/4.3/break.diff
+    bad7d1291f43700ffed6ea21662681c959a2d0fa4df88b59ffecf750f8c74e33  logs/4.3/broken-test.log
+    15d4350b3a2d6ad790c8a9566838bf19fd2dafcb906e1136fb77246e8143428c  logs/4.3/restore.txt
+    af94904a660eff7631262939a2247916ecce26ca74f25f2ba4222c5de8749c6c  logs/4.3/restored-test.log
+    1e76d7a8f62fc49cbecd0af4a8bb2b04bb02eb26af18d579a635abd3615ee9d5  logs/4.3/waits.log
+    e8ce9f4b3ea7910bd492709b536049b4c7da6db95fe8ae53380d29778d567c45  logs/4.4/break.diff
+    51c93f9577b5608b3e82309927d08cd1f252cb31f3fe7537eda8a3f81fbe5334  logs/4.4/broken-test.log
+    15d4350b3a2d6ad790c8a9566838bf19fd2dafcb906e1136fb77246e8143428c  logs/4.4/restore.txt
+    50c2fd5c68a510f13dffad27c78e7bc5f59c50f3777cc3ab533c57d553742b53  logs/4.4/restored-test.log
+    8a17b6353d172becaf0914f3b36bfab69c4b3b70c540ed8abe61b34df17713b3  logs/4.4/waits.log
+    f79f361aec6b618bcd9337f83b8c0b6a4671cd2430e550d4b5150c8c9caef2cd  logs/4.5/break.diff
+    a3524fbf6c4e0f666f912f353f339647ba9f2223b3f09bebfa96790f97cbd027  logs/4.5/broken-test.log
+    e3c303f2395f59a6173b9e6e62846a29f2601c5b4cafa8b21bfc0a275a97e7fc  logs/4.5/restore.txt
+    3d93f7167699bf5c5c497fa7876d833946d5bf1997a05883f6e88302ddd2fcd2  logs/4.5/restored-test.log
+    8a17b6353d172becaf0914f3b36bfab69c4b3b70c540ed8abe61b34df17713b3  logs/4.5/waits.log
+    4b825271711d0d953484bb80da320a794c1b3744927af59e62ee2cac52bd572d  logs/install.log
+    f4f239197258ed935554e21d6cdf5fe89a1a15a33b82c1083b563ea8879510ff  patches/1a.patch
+    e0ac91a5502f20410d908d5929c5cf0f07c89f5b582cb8d609149e476e4d4732  patches/1b.patch
+    db1db46b4006bf664b179eb042e79a24f09ed37e175a1b8fdba25e436bd5e28a  patches/4.1.patch
+    7607d31ee08b903e57ad4997843b63df02d4581a8ef25ac0ce11ac91c4405c1e  patches/4.2.patch
+    c066805a0330693cbf78827dad99adc24cebceebe3d7d5498f8644325c25806a  patches/4.3.patch
+    9f38f0a5f426c14e62d06ee2069fa96d93d640da0001e4477984a03a753bbde2  patches/4.4.patch
+    d68742e5639c1cfeb724d8be92671305dc54c315e9cf9a1bd867ad49e2e0d198  patches/4.5.patch
