@@ -67,7 +67,7 @@ export async function observeDrain(mode: "return" | "reject" | "interrupted" | "
   }
 }
 
-export async function observeChild(helper: "h3-drain-child.ts" | "h3-composition-child.ts") {
+export async function observeChild(helper: "h3-drain-child.ts" | "h3-composition-child.ts" | "h3-interrupted-close-child.ts") {
   const fixture = privateFixture();
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
