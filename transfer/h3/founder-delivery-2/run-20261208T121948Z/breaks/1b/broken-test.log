@@ -1,0 +1,69 @@
+start 12:22:39  7:22  up 2 days, 10:19, 8 users, load averages: 1.70 2.06 1.96
+bun test v1.4.2 (744846f84)
+
+packages/supervisor/test/h3-termination.test.ts:
+14 | for (const [operation, name] of cases) {
+15 |   test(name, async () => {
+16 |     const fixture = privateFixture();
+17 |     try {
+18 |       const result = await observeRejection(fixture.root, operation);
+19 |       expect(result.rejected).toBe(true);
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-founder-break/run-20261208T121948Z/tui/packages/supervisor/test/h3-termination.test.ts:19:31)
+(fail) The live terminator rejects a host without a completed fact stream at the outer bound [5026.68ms]
+14 | for (const [operation, name] of cases) {
+15 |   test(name, async () => {
+16 |     const fixture = privateFixture();
+17 |     try {
+18 |       const result = await observeRejection(fixture.root, operation);
+19 |       expect(result.rejected).toBe(true);
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-founder-break/run-20261208T121948Z/tui/packages/supervisor/test/h3-termination.test.ts:19:31)
+(fail) Founder close leaves durable closing and shows NO RESULT on incomplete containment [5040.68ms]
+14 | for (const [operation, name] of cases) {
+15 |   test(name, async () => {
+16 |     const fixture = privateFixture();
+17 |     try {
+18 |       const result = await observeRejection(fixture.root, operation);
+19 |       expect(result.rejected).toBe(true);
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-founder-break/run-20261208T121948Z/tui/packages/supervisor/test/h3-termination.test.ts:19:31)
+(fail) Interruption leaves durable closing on incomplete containment [5040.92ms]
+14 | for (const [operation, name] of cases) {
+15 |   test(name, async () => {
+16 |     const fixture = privateFixture();
+17 |     try {
+18 |       const result = await observeRejection(fixture.root, operation);
+19 |       expect(result.rejected).toBe(true);
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-founder-break/run-20261208T121948Z/tui/packages/supervisor/test/h3-termination.test.ts:19:31)
+(fail) A published incident leaves durable closing on incomplete containment [5035.22ms]
+(pass) A throwing escalation still closes and kills both hosts before the terminator rejects [296.12ms]
+(pass) The terminator resolves without probing launched child process group 0 [281.92ms]
+(pass) The terminator resolves without probing launched child process group 1 [278.93ms]
+(pass) The terminator resolves without probing launched child PID 0 [281.11ms]
+
+ 4 pass
+ 4 fail
+ 9 expect() calls
+Ran 8 tests across 1 file. [21.30s]
