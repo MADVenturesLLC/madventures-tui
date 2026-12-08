@@ -1,0 +1,13 @@
+diff --git a/packages/protocol/src/capability-record.ts b/packages/protocol/src/capability-record.ts
+index 8456e7b..46c0fe8 100644
+--- a/packages/protocol/src/capability-record.ts
++++ b/packages/protocol/src/capability-record.ts
+@@ -230,7 +230,7 @@ export function parseCapabilityRecord(raw: Record<string, unknown>): CapabilityR
+   ): Record<K, unknown> {
+     const container = path === "" ? "record" : path;
+     if (!isPlainObject(value, container)) return reject("schema", container);
+-    const own = probe(container, () => Reflect.ownKeys(value));
++    const own = probe(container, () => Object.keys(value));
+     const selected = typeof keys === "function" ? keys(own) : keys;
+     const snapshot = {} as Record<K, unknown>;
+     for (const key of selected) {
