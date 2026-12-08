@@ -564,7 +564,13 @@ export async function terminateLiveGovernedProcesses(
   children: readonly BuildChildResource[],
 ): Promise<void> {
   const deadline = performance.now() + HOST_DEADLINES_MS.outerBound;
-  await Promise.all(hosts.map(async host => {
+  const incomplete = new Error("live host containment incomplete");
+  const results = await Promise.allSettled(hosts.map(async host => {
+    const errors: unknown[] = [];
+    const attempt = (action: () => void): void => {
+      try { action(); } catch (error) { errors.push(error); }
+    };
+    const killGroup = () => attempt(() => host.handle.killPgid());
     const child = children.find(resource => resource.executionId === host.executionId);
     const pids = new Set([host.hostPid]);
     const groups = new Set<number>();
@@ -578,28 +584,45 @@ export async function terminateLiveGovernedProcesses(
         if (fact.kind !== "launched") continue;
         pids.add(fact.childPid);
         groups.add(fact.pgid);
-        if (bypassed) host.handle.killPgid();
+        if (bypassed) killGroup();
       }
     };
     // A failed pump is terminal too. Neither stream outcome proves PID absence.
     void drain().then(() => { ended = true; }, () => { ended = true; });
     const pgid = child?.pgid ?? 0;
-    const outcome = await escalateWedgedHost(host.handle, pgid, host.hostPid);
-    bypassed = outcome.state !== "S1";
-    host.handle.closeStdin();
-    if (bypassed) host.handle.killPgid();
+    let delegated = false;
+    try {
+      const outcome = await escalateWedgedHost(host.handle, pgid, host.hostPid);
+      delegated = outcome.state === "S1";
+    } catch (error) {
+      errors.push(error);
+    }
+    bypassed = !delegated;
+    attempt(() => host.handle.closeStdin());
+    if (bypassed) killGroup();
 
     while (performance.now() < deadline) {
-      if (ended && [...pids].every(pid => !rollbackProcessAlive(pid))
-        && [...groups].every(group => !rollbackProcessAlive(-group))) return;
+      if (ended && [...pids].every(pid => !(pid > 0 && rollbackProcessAlive(pid)))
+        && [...groups].every(group => !(group > 1 && rollbackProcessAlive(-group)))) {
+        if (errors.length > 0) throw new AggregateError(errors, "live host containment failed");
+        return;
+      }
       await Bun.sleep(Math.min(10, Math.max(1, deadline - performance.now())));
     }
     // A delegated ladder that exhausted its completion bound permits bypass.
     bypassed = true;
-    if (outcome.state === "S1") await escalateWedgedHost(host.handle, pgid, host.hostPid);
-    host.handle.killPgid();
-    throw new Error("live host containment incomplete");
+    if (delegated) {
+      try { await escalateWedgedHost(host.handle, pgid, host.hostPid); }
+      catch (error) { errors.push(error); }
+    }
+    killGroup();
+    throw incomplete;
   }));
+  const failures = results.flatMap(result => result.status === "rejected" ? [result.reason] : []);
+  if (failures.length === 0) return;
+  if (failures.every(error => error === incomplete)) throw incomplete;
+  if (failures.length === 1) throw failures[0];
+  throw new AggregateError(failures, "live host containment failed");
 }
 
 export function runLiveTransactionalBuild(input: LiveBuildInput): Promise<BuildResult> {
