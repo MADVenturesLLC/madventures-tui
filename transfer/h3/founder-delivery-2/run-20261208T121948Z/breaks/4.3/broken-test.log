@@ -1,0 +1,66 @@
+start 12:26:32  7:26  up 2 days, 10:23, 8 users, load averages: 1.85 2.04 1.98
+bun test v1.4.2 (744846f84)
+
+packages/protocol/test/h3-capability-record.test.ts:
+ 6 | import { capability, linuxHost, macHost } from "../../../test/phase3b/h3-capability";
+ 7 | 
+ 8 | test("Linux records reject a non-enumerable macOS host field", () => {
+ 9 |   const host = { ...linuxHost };
+10 |   Object.defineProperty(host, "macos_build", { value: "fixture-build", enumerable: false });
+11 |   expect(() => parseCapabilityRecord({ ...capability(), host })).toThrow(CapabilityRecordError);
+                                                                      ^
+error: expect(received).toThrow(expected)
+
+Expected constructor: CapabilityRecordError
+
+Received function did not throw
+Received value: {
+  surface: "claude-code",
+  provider: "anthropic",
+  requested_model: "fixture-model",
+  role_eligibility: [ "builder" ],
+  independence_domain: "anthropic",
+  organization_id: "anthropic",
+  cli_version: "2.1.325",
+  binary_path: "/fixture/bin/surface",
+  binary_sha256: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  evaluated_at: "2026-09-01T00:00:00.000Z",
+  expires_at: "2026-10-01T00:00:00.000Z",
+  host: {
+    os_name: "Fixture OS",
+    os_version: "1.0",
+    kernel_release: "synthetic-kernel",
+    reported_model: "fixture-model",
+    adapter_registration: "claude-code",
+  },
+  identity_attestation: {
+    result: "pass",
+    primitive: "fixture-identity",
+    sanitized_facts: "",
+  },
+  auth_readiness: {
+    result: "no_primitive",
+    primitive: null,
+  },
+  pty: {
+    result: "pass",
+    observed_ms: {},
+  },
+  independent_review_eligible: true,
+  limitations: [],
+  overall: "pass",
+  redaction_rules_applied: [],
+}
+
+      at <anonymous> (/Users/michaeldaley/builds/h3-founder-break/run-20261208T121948Z/tui/packages/protocol/test/h3-capability-record.test.ts:11:66)
+(fail) Linux records reject a non-enumerable macOS host field [0.89ms]
+(pass) Mixed Linux and macOS observations make a macOS record stale [0.11ms]
+(pass) Linux filenames reject empty and non-string host values [0.25ms]
+(pass) Filename construction reads record.host once [0.19ms]
+(pass) Filename construction reads each Linux host value once [0.14ms]
+(pass) Valid macOS and Linux records keep their filenames [0.08ms]
+
+ 5 pass
+ 1 fail
+ 32 expect() calls
+Ran 6 tests across 1 file. [9.00ms]
