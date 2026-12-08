@@ -1,0 +1,64 @@
+=== H3: the Founder run of DEC-20261201-01 B30 on a certification host at 890785, the head of build/3b-h3-r1 after the second session, version 2 (bash 5.3.20(1)-release)
+host=macbook head=890785108109294fb51302f39e736abdea27eb21 load now: 2.28 2.15 2.02; processes naming hermes: 0
+runtime OK: /Users/michaeldaley/.bun/bin/bun 1.4.2 744846f844374847c902b5e7fd59b4342a51ef99, SHA-256 35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5; node v26.14.0
+fresh clone at /Users/michaeldaley/builds/h3-b30-macbook-890785/repo detached at 890785108109294fb51302f39e736abdea27eb21 on build/3b-h3-r1, 15 commits on af3099e187e8f87b9e751eade18f8641fd5ffd3c, no merge; test files of the base deleted or renamed: 0
+load 2.66 before install: waiting
+load 4.10 before install: waiting
+load 3.76 before install: waiting
+load 3.63 before install: waiting
+load 2.97 before install: waiting
+load 2.46 before install: waiting
+load 2.25 before install: waiting
+load 3.02 before install: waiting
+load 3.15 before install: waiting
+load 2.42 before install: waiting
+load 2.03 before install: waiting
+load 2.02 before install: waiting
+load 1.61 before install (waited 360 s)
+001-install.log command_exit=0
+before restore:  M packages/founder-act/src/main.ts;
+after restore: 
+load 1.61 before tsc (waited 0 s)
+002-tsc.log command_exit=0
+load 1.61 before bare-bun-test (waited 0 s)
+003-bare-bun-test.log command_exit=0
+bare bun test summary:  2226 pass / 0 fail / Ran 2226 tests across 198 files. [392.44s]; skip or todo lines: none
+against the builder gate run of B30 (2226 tests, 2226 pass, across 198 files, at 890785108109294fb51302f39e736abdea27eb21): 2226 tests, 2226 pass, across 198 files
+--- 001-install.log: first two and last eight lines
+$ bun install --frozen-lockfile
+uptime:  7:33  up 2 days, 10:29, 8 users, load averages: 1.61 2.33 2.23
++ @opentui/react@0.5.11
++ react@19.3.0
++ typescript@5.9.3
+
+51 packages installed [240.00ms]
+command_exit=0
+before restore:  M packages/founder-act/src/main.ts;
+after restore: 
+--- 002-tsc.log: first two and last eight lines
+$ bunx tsc --noEmit
+uptime:  7:33  up 2 days, 10:29, 8 users, load averages: 1.61 2.33 2.23
+$ bunx tsc --noEmit
+uptime:  7:33  up 2 days, 10:29, 8 users, load averages: 1.61 2.33 2.23
+started: 2026-12-08T12:33:00Z
+command_exit=0
+--- 003-bare-bun-test.log: first two and last eight lines
+$ bun test
+uptime:  7:33  up 2 days, 10:29, 8 users, load averages: 1.61 2.33 2.23
+(pass) finding 2 — usage errors are decided before any connection > human-readable usage errors go to stderr with exit 2 and no connection [0.04ms]
+(pass) finding 2 — usage errors are decided before any connection > valid usage through runCli connects exactly once and sends exactly one CreateRoom [0.24ms]
+
+ 2226 pass
+ 0 fail
+ 29269 expect() calls
+Ran 2226 tests across 198 files. [392.44s]
+command_exit=0
+manifest:
+d1df32f6436070f5aaede49d3046bb5ff2b454a9463fb36746f72c8f6b88a0e6  001-install.log
+5a6673735b33af3d0034eae043663a84289e784b751971b59edf9e3c867b4fab  002-tsc.log
+2e1a9932cae8cc29071710f4323bf1c0d70255fca35adbae09f18db262202073  003-bare-bun-test.log
+80883ada27e01c09ec48418ef5ff25f29882445a8a547122933c2f786ee5e945  ../load-waits.log
+manifest_sha256=f5bf918a0fb26bd32e7576b0c7b3f64ef73805fdc7e2e2fdefcbaed7377969f8
+processes naming hermes at the end: 0
+H3_B30_DONE host=macbook head=890785108109294fb51302f39e736abdea27eb21 result=PASS
+run exit status 0
