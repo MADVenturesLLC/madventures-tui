@@ -1,0 +1,37 @@
+Founder check of H3 before the push, under DEC-20261201-01 B16 item 1 as its Addendum 1 B7 reads it: the session records of /Users/michaeldaley/builds/h3-r1 in the rebuilt governed configuration, of the second session (the record of the first stands as transfer/h3/founder-delivery/record-check.txt, 8e712ba3deff3dcc7780ad1a652c02badef4fa0235784771a4387770c321bb86), under DEC-20261108-03 Addendum 2 B4, as its Addenda 6 B1 and 10 B6 and DEC-20261112-02 B2 and B5 read it, with the count of code from a string of DEC-20261115-02 Addendum 3 B4 over the main record.
+
+Check: h2-record-check.mjs, SHA-256 c1834dcc689e94cf57fb123a09a0600225d8e97b428c648f14276136e3dd383f, from transfer commit 730df3014bf31d2dc0770cb4d30a4a4a79e30afe, over /Users/michaeldaley/builds/h3-r1. Evidence on the MacBook: /Users/michaeldaley/builds/h3-record-check/check-20261208T121948Z, MANIFEST.sha256 2d04887cb1f448e425b2508a1696f7f937d85808ce02d514d1c3f29fb847a5c1.
+
+Self-test:
+    self-test cases: 66; not as expected: 0
+    SELFTEST_OK
+
+Check:
+    records whose starting folder is /Users/michaeldaley/builds/h3-r1: 1
+    rollout-2026-12-07T18-07-37-01a252c3-4121-7c93-9082-49267cc7dba1.jsonl: started 2026-12-07T23:07:37.659Z, cli_version 0.167.0, folder /Users/michaeldaley/builds/h3-r1
+      user messages: 0
+      event types: 289 token_count; 3 task_complete; 3 task_started; 3 thread_settings_applied; 383 item_completed
+      turn 2026-12-07T23:08:36.835Z | model gpt-6.2-sol | effort undefined | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/h3-r1
+      turn 2026-12-07T23:12:04.941Z | model gpt-6.2-sol | effort undefined | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/h3-r1
+      turn 2026-12-07T23:30:04.166Z | model gpt-6.2-sol | effort undefined | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/h3-r1
+      top-level calls: 135 function_call wait; 151 custom_tool_call exec
+      exec calls: 151; names of Addendum 2 B4 placed as text inside exec: 0
+      calls inside exec, by called name: 1 map; 1 yield_control; 129 exec_command; 163 text; 33 write_stdin; 9 exit
+    CHECK_OK
+
+Records whose starting folder is /Users/michaeldaley/builds/h3-r1: 1; the main record rollout-2026-12-07T18-07-37-01a252c3-4121-7c93-9082-49267cc7dba1.jsonl, started 2026-12-07T23:07:37.659Z; stops on the draft: 0
+    record rollout-2026-12-07T18-07-37-01a252c3-4121-7c93-9082-49267cc7dba1.jsonl: started 2026-12-07T23:07:37.659Z; user messages 0; turns 3; top-level calls: 135 function_call wait; 151 custom_tool_call exec; exec calls 151; the main record, the build session
+
+Turns: 3; the model in every turn: gpt-6.2-sol; reasoning effort: undefined in 3 turn(s)
+
+Count, b4-count.mjs, SHA-256 2dcff5987b35e4a1e7c60e1b9229f32f7ebca58376ea0af0d39ba2b6ef647689, over a folder that holds only a link to the main record, exit status 0:
+    records: 1
+    record: rollout-2026-12-07T18-07-37-01a252c3-4121-7c93-9082-49267cc7dba1.jsonl
+    exec inputs: 151; not parsed: 0; occurrences of the six names, as any substring, in all of them: 0; calls of eval 0, Function 0, load 0, store 0; calls through a computed callee 0
+    B4_OK
+B4_OK, with no call through a computed callee
+
+Head 890785108109294fb51302f39e736abdea27eb21, branch build/3b-h3-r1, base af3099e187e8f87b9e751eade18f8641fd5ffd3c (first parent cc5452c637f212931b3c369e738069fab73f13d5); 15 commits, 11 to 65883f2f137efc7eff2ea47bc0cee27975216d80 as transfer/h3/delivery/commits.txt b71bcda3243f448120d75c61e2dda351dd10f79f7053a225791db76c76044d32 and 4 after it as transfer/h3/delivery-2/commits.txt 46f5425e07b3da2999f843524b42c3c67b9b64e561813b392e399a2256ae770c; paths ab8b2441912eb9f710ed44f3a24be914833f74b59597522bbcad4d9d6520839a, those changed after 65883f2f137efc7eff2ea47bc0cee27975216d80 2cee034859047c27e567e09cc0ecd3704fcd1acf22c37e6d9abac78e25f90674; diffs 1078705cbf16719860296efbb12db9b523d697cae7482b73dbfbe5855da5f873 to 65883f2f137efc7eff2ea47bc0cee27975216d80 and 9d9d3978ad2093fc7a843dc1dba902f77eaaa98a797867581fa6f8ac8fd4a102 after it.
+Build log a6d0a542f535e971fb6d7d0dfd2dfd1f3a374faba96b6e7b2bed807137cece28; packet 92c5506fc8a5630eab095591b9fbdc8ae931ce7fd29618c7a94c44fc201691bd; pr-title.txt 18578a8f7574fb2e534a52863e7add0d486036f81bd29388f1962ea9275e9ea5; pr-body.md 54aae7cb660c7739594386374a153f9d42ce78176ab08c573a70369b97441a62; final report e0c43dfe634f00bc38f7678a3fe1ff7e81856d7d56b2292c6d8e2f624cf3913a, the first ff08c014c4b6735fde4315413c177a4e83592d9c890ce7562e75a73d473fe44d; halt report 29fe3a207676fd4846779ddc8fe28630e425eeba16cb81cad350af688c5391eb; logs index c68e7527aa7cadd41be4d59843fc8807e16bf5417285b349c3f0e4ac20276f1f; evidence/SHA256.txt 8e672107afce276d40cfd0c2efa71021e8e7261c632b135afc034b0367a46d62; first-session/ ff933a4b63bf64e02c179fcd105a3255bb6324b824705dcad3a8f174b88144d3 and 72555b4450c07b7f99dad5024e86ae927d04a92a6e122dea0019470362d75d49; prompt/SHA256.txt f86cbec075613723904dc5c351d8eacbe149d73288c2cc60d6bd12cfd5d9047e.
+Notes:
+NOTE: pr-body.md has 26 line(s) with a square bracket, at lines: 95 99 104 107 140 143 144 182 183 184 196 199 200 209 210 211 212 213 215 221 235 236 238 244 254 424 
