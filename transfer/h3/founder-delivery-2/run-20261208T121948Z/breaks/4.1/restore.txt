@@ -1,0 +1,2 @@
+git status --porcelain --untracked-files=all: (empty)
+apps/madbridge/src/commands/doctor.ts b67d04684b6fcc457208803eb831e4c2c5c1b0f6dde61cf55109d97942d94bed, as at the head
