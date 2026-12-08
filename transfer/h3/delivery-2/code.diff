@@ -1,0 +1,2184 @@
+diff --git a/apps/madbridge/src/tui/live/composition.ts b/apps/madbridge/src/tui/live/composition.ts
+index 0195c84..6976d42 100644
+--- a/apps/madbridge/src/tui/live/composition.ts
++++ b/apps/madbridge/src/tui/live/composition.ts
+@@ -42,9 +42,11 @@ export function createStartAttesters(): LiveBuildInput["attesterFor"] {
+ }
+ 
+ export async function closeActive(state: PartialBuildState): Promise<void> {
++  let closeInFlight = false;
+   try {
+     try {
+       const phase = (await state.client!.getSnapshot()).phase;
++      closeInFlight = phase === "interrupted" || phase === "closing";
+       if (phase === "active" || phase === "paused") await state.broker!.founderClose(crypto.randomUUID());
+     } finally {
+       const controller = new AbortController();
+@@ -52,11 +54,20 @@ export async function closeActive(state: PartialBuildState): Promise<void> {
+         const drained = Promise.all(state.hosts.map(async host => {
+           for await (const _ of host.handle.facts()) { /* Drain until the host finishes. */ }
+         }));
++        let waitingForClosed = false;
++        const waitForClosed = async () => {
++          waitingForClosed = true;
++          for (;;) {
++            controller.signal.throwIfAborted();
++            if ((await state.client!.getSnapshot()).phase === "closed") return;
++            await scheduler.wait(10, { signal: controller.signal });
++          }
++        };
+         // HOST_DEADLINES_MS.outerBound in packages/pty-host/src/signals.ts.
+         const deadline = scheduler.wait(5000, { signal: controller.signal }).then(() => {
+-          throw new Error("host fact drain deadline");
++          throw new Error(waitingForClosed ? "session close deadline" : "host fact drain deadline");
+         });
+-        await Promise.race([drained, deadline]);
++        await Promise.race([closeInFlight ? drained.finally(waitForClosed) : drained, deadline]);
+       } finally { controller.abort(); }
+     }
+   } finally {
+diff --git a/docs/verification/phase-3b-h3-build-log.md b/docs/verification/phase-3b-h3-build-log.md
+index 2468675..c35afd9 100644
+--- a/docs/verification/phase-3b-h3-build-log.md
++++ b/docs/verification/phase-3b-h3-build-log.md
+@@ -3623,3 +3623,1708 @@ Each entry gives command, uptime, UTC start and end for a Bun command, exit stat
+ - 450-implementation-diff.log · Full command at the head of this log · 11:48  1 user, load averages: 2.78 2.57 2.66 · — · Exit status: 0 · 0abc4c99b9caa0cbbcbd2ce2543b50ac0ebb66c40e9ae139abbffa7b18c54d53
+ - 451-commits.log · git -C tui log --reverse --format=%H\ %P\ %s af3099e187e8f87b9e751eade18f8641fd5ffd3c..HEAD · 11:48  1 user, load averages: 2.78 2.57 2.66 · — · Exit status: 0 · 55719ba5fea56e5892279e6467ec2f63736099dde551356c8ce480fdbd2736f5
+ - 452-document-scan-deviations.log · h3_finalize_records · 11:49  1 user, load averages: 3.51 2.76 2.73 · — · Exit status: 0 · a0dc6ebc403285b8220ebe60ddf1854e7325985fae1f802133987ce0a9322c0e
++
++## H3 second builder session
++
++The second session continued offline at 65883f2f137efc7eff2ea47bc0cee27975216d80 on build/3b-h3-r1, with binding base af3099e187e8f87b9e751eade18f8641fd5ffd3c. DEC-20261201-01 Addendum 1 has SHA-256 66388d9a15aa76343266bd9bd37cfb8105935f6a8982ed20863f3c7500804d0f. Its B2 keeps the first session’s record through its index and manifest, B5 pins the rebuilt environment, B6 re-seats the same actor and starts logs at 488, B7 leaves delivery and the new exact-head review to the Founder, and B8 records the platform. The second-session prompt has SHA-256 1da054fef893e2974a4b16891231bf67c04cc19ba7bb44321126b24b92a2c59b. The first-session prompt and cleanup ruling remain binding as amended. The binding prompt checksum and file-list checks are in logs 498–499.
++
++### Identity and preflight
++
++Codex, OpenAI GPT-6, root primary agent, Default collaboration mode. The exact model identifier, reasoning effort, session UUID, standalone approval field and reviewer field were not shown. The Founder supplied on-request approvals, answers in person and confirmed no loaded MCP servers. The sandbox was workspace-write, managed filesystem, restricted network. The harness showed functions and its exec, wait, request_user_input, request_user_input_async, send_message_to_user_async, and internal apply_patch, exec_command, write_stdin and clock__curr_time. It showed clock.sleep and collaboration.followup_task, interrupt_agent, list_agents, send_message and wait_agent, with the six names of Addendum 2 B4 representing the other shown names, including the deferred namespace. No MCP operation or delegation ran. Role-Id builder, Actor-Id session:codex/3b-h3-r1, Execution-Surface codex.
++
++Logs 488–493 record the governed CLI, pwd, branch, full head and the git identity daley40-lab, 293512385+daley40-lab@users.noreply.github.com. Log 488 printed verbatim:
++
++```text
++WARNING: proceeding, even though we could not create PATH aliases: Operation not permitted (os error 1)
++codex-cli 0.167.0
++```
++
++The required paths were /Users/michaeldaley/.bun/bin/bun and /Users/michaeldaley/.bun/bin/bunx. The successful runtime checks recorded Bun 1.4.2, full revision 744846f844374847c902b5e7fd59b4342a51ef99, and binary SHA-256 35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5. The reopened runtime check also read the link target bun. Darwin arm64, macOS 27.2.1 build 26B131, Node.js v26.14.0, in logs 516–519.
++
++Logs 500–505 record origin/main and the local and remote tracking branch at the expected heads, 11 commits, clean status and an empty stash. Logs 506–509 verify the first-session build log and evidence packet and the build.ts pin. Logs 510–515 verify the four PR artifacts, first-session records, session log inventory and empty evidence folder. The authority hashes at HEAD matched all 40 pins in log 541. The signatures with alternate formatting are in log 543. Log 544 contains the authority files read with git show at HEAD. The first-session log records precondition 4 and its finding that the binding base named no mock.module file.
++
++### Resumptions and command corrections
++
++The first halt concerned the order of reading the binding documents and making the identity report. The unlogged preparatory commands changed no file and made no network call. The shell commands as run were:
++
++```sh
++cat prompt/DEC-20261201-01-addendum-1-reinstall.md prompt/builder-prompt-h3-codex-macbook.md prompt/resume-h3-1-cleanup-wait.md
++sed -n '12,130p' prompt/builder-prompt-h3-codex-macbook.md
++sed -n '8,10p' prompt/builder-prompt-h3-codex-macbook.md
++rg -A 10 '^THE TOOLS YOU CALL|^TEST OUTPUT' prompt/builder-prompt-h3-codex-macbook.md
++```
++
++An exec metadata read listed available tool names before these shell reads. The Founder upheld the halt, accepted this prompt deviation and kept the identity report. The signed first resume message, SHA-256 bfb421b7838de48e2725de28a360f2e891297b2f0bf2f15de688eabba7b2f5d1, follows in full.
++
++```text
++FIRST RESUME MESSAGE OF H3'S SECOND SESSION: a message from the Founder to H3's second builder session, session:codex/3b-h3-r1, under its second-session prompt, builder-prompt-h3-s2-codex-macbook.md, SHA-256 1da054fef893e2974a4b16891231bf67c04cc19ba7bb44321126b24b92a2c59b, and Addendum 1 of DEC-20261201-01, DEC-20261201-01-addendum-1-reinstall.md, SHA-256 66388d9a15aa76343266bd9bd37cfb8105935f6a8982ed20863f3c7500804d0f, as commit b212e4a6eba993a72a3b94ec523861efb6c2bff8 of the transfer branch of MADVenturesLLC/madventures-tui holds them, with the builder prompt and my first resume message as that prompt reads them.
++
++1. Your halt is upheld, and its cause is my prompt, not your work. Item 1 of the second-session prompt told you to read the builder prompt, my first resume message and Addendum 1 in full before your first command, and FIRST of the builder prompt requires your identity report before your first command. Reading those files takes commands, so you could not meet both. The read-only commands you ran to read them, before your identity report and without logs, are a deviation of my prompt. I accept them: they are not a halt under B32, not a deviation of your work and not a verdict, and they add no round.
++2. The identity report in your halt stands as the report FIRST requires, with the model's exact identifier and the reasoning effort recorded as not shown, as FIRST says. Now run the commands FIRST requires after that report, each logged as TEST OUTPUT says, with your log numbers from 488: the governed build's --version, pwd, git -C tui branch --show-current, git -C tui rev-parse HEAD, git -C tui config user.name, git -C tui config user.email and the runtime check of THE TEST RUNTIME. Stop and report as FIRST says if any of them differs from what FIRST requires, reading 65883f2f137efc7eff2ea47bc0cee27975216d80 as HEAD, as item 3 of the second-session prompt does. Then go on with item 3 of the second-session prompt and the rest of it, unchanged.
++3. The part you append to the build log under item 5 of the second-session prompt records this halt and this message, which you quote in full; each read-only command you ran before your identity report, as you ran it; and that those commands changed no file and made no network call. Your final report and the pull request body list this halt and this deviation among the deviations. This message is not placed in prompt/: after a resumption, prompt/ is as item 3 (a) of the second-session prompt says. The act that records H3's merge records this message by its SHA-256, as the transfer branch holds it.
++4. Everything else is as the second-session prompt says.
++
++Signed: Michael Daley, 2026-12-07
++```
++
++The second halt concerned the missing pinned bunx entry point. Log 494 has SHA-256 34a9776f9d31088d63c6efe2bf17327534b16f0919fef87132f9c1385720fb58. It found /opt/homebrew/bin/bunx and stopped before starting Bun. The Founder upheld the halt as an environment deviation and made the link. The signed second resume message, SHA-256 857a89840a269b225a36fef2ff882f1b05f0439eb1f546ee1e963b12aa21266f as quoted here, follows in full.
++
++```text
++SECOND RESUME MESSAGE OF H3'S SECOND SESSION: a message from the Founder to H3's second builder session, session:codex/3b-h3-r1, under its second-session prompt, builder-prompt-h3-s2-codex-macbook.md, SHA-256 1da054fef893e2974a4b16891231bf67c04cc19ba7bb44321126b24b92a2c59b, Addendum 1 of DEC-20261201-01, SHA-256 66388d9a15aa76343266bd9bd37cfb8105935f6a8982ed20863f3c7500804d0f, and my first resume message of this session, resume-h3-s2-1-unlogged-reads.md, SHA-256 bfb421b7838de48e2725de28a360f2e891297b2f0bf2f15de688eabba7b2f5d1, as commit 500a86d4bf00e28f60970fa5a27bd0d23b56b561 of the transfer branch of MADVenturesLLC/madventures-tui holds them.
++
++1. Your halt at log 494 is upheld, and its cause is my environment, not your work. My command of Addendum 1 B5, h3-env-rebuild.sh, made /Users/michaeldaley/.bun/bin/bun alone and not the bunx entry point beside it that THE TEST RUNTIME of the builder prompt requires, so command -v bunx found /opt/homebrew/bin/bunx. That is a deviation of my environment: not a halt of your work under B32, not a verdict, and it adds no round.
++2. On 2026-12-07, in a terminal that is not an agent session, I made /Users/michaeldaley/.bun/bin/bunx a symbolic link to bun in the same folder, by this command, which changed nothing else:
++cd ~ && B=/Users/michaeldaley/.bun/bin && test ! -e "$B/bunx" && test "$(shasum -a 256 "$B/bun" | cut -c1-64)" = 35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5 && ln -s bun "$B/bunx" && test "$(readlink "$B/bunx")" = bun && test "$(cd "$B" && shasum -a 256 bunx | cut -c1-64)" = 35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5 && echo "BUNX LINKED" || echo "STOPPED"
++Under Addendum 1 B5 item 4 that link is part of the Bun runtime that addendum makes; /Users/michaeldaley/.bun/bin/bun is unchanged.
++3. Resume at the runtime check. Run it again as THE TEST RUNTIME says, logged with your next log number, 495, with readlink /Users/michaeldaley/.bun/bin/bunx added to it, which must print bun. Stop and report as that section says if anything differs. Then go on with item 3 of the second-session prompt and the rest of it, as my first resume message of this session says.
++4. The part you append to the build log under item 5 of the second-session prompt records this halt, log 494 by its SHA-256, and this message, which you quote in full. Your final report and the pull request body list this halt and this deviation among the deviations. This message is not placed in prompt/. The act that records H3's merge records this message by its SHA-256, as the transfer branch holds it, and records the link of item 2.
++5. Everything else is as the second-session prompt and my first resume message of this session say.
++
++Signed: Michael Daley, 2026-12-07
++```
++
++Log 495 verified the repaired paths, digest, link and version but used the abbreviated bun --revision output and started the pinned Bun without escalation. Comparing that abbreviation with the full hash produced exit 1. Log 496 located the exact rule and log 497 used the prescribed Bun.revision probe with the Founder’s approval. The successful full revision check is the runtime result. Later runs used the per-command path and digest checks and escalated approvals.
++
++The baseline install changed only the executable bit of packages/founder-act/src/main.ts. Logs 530–532 record the observed mode change and its restoration by chmod. Later installs used git checkout for the documented mode reset. Log 552 shows a malformed patch. Log 553 applied the intended correction without the malformed patch. Log 574’s first restore attempt used zsh’s special path variable, which prevented git from running after the output redirection. The immediate restore in log 575 verified the committed bytes and a clean path. Log 576 shows an unapplied first patch for 5b and log 577 the applied mutation. Searches in logs 525 and 564 returned no matches for their respective patterns. No failed acceptance run was repeated unchanged.
++
++### Baseline and derived lists
++
++The pinned frozen install and TypeScript check at the opening head passed. Bun’s baseline ran once under the approved load wait. The relevant receipts are 521–522 and 528–537. The lock digest before and after was a4456b4e2133404912b477ccf0196e4cfa41aed132f117d5ef85d4a25ce99830. The starting list in 550 reads the relative file headers and full result lines from log 537 and strips only runner timings. The base list in 551 subtracts the 22 tests named in the first-session report, each matched once, across eight files. The result is 2,197 passing tests across 190 files.
++
++### Review and corrections
++
++Copilot review 6145199039 at 65883f2f137efc7eff2ea47bc0cee27975216d80 opened threads 4765109352, 4765109315, 4765109171 and 4765109238. The Founder authorized the first three corrections and answered the fourth by keeping B21 item 5. The review adds no countable verdict or round. Prior exact-head Tier-2 PASS 7335707659 covers the first-session head. The Founder’s next delivery is followed by a new Tier-2 review at the corrected head.
++
++Correction A, b6cf05934c09340159c6f84ccb426d0986b1c384, implements items 2a and 2b in terminateLiveGovernedProcesses. Each host records exceptions independently and keeps closing its stdin, attempting group containment and checking absence. A throwing first escalation selects the bypass path. A host still present at the monotonic outer bound rejects with Error message “live host containment incomplete” after bypass. A host gone with recorded exceptions rejects with an AggregateError, message “live host containment failed”, containing its original exceptions. Promise.allSettled joins every host. When every failure is incomplete, the shared incomplete Error is returned as the rejection. A single recorded-error rejection propagates intact. Multiple failures with recorded exceptions are carried in an AggregateError of the host failures. This preserves durable session_closing on a rejected terminator and the exact timeout message used by the original tests and evidence script.
++
++The signal-zero probe guard has exclusive lower bounds of zero for PIDs and one for process groups. The guard applies to liveness probes alone. The build.ts pin on line 30 of test/phase3a/harness-separation.test.ts changed from 85e963de3099f75deec235b4ea61871505de58602a8d0660c80e20b302356509 to 6008fbf34221558b40698831460c34dd516c1580ce7d9cacc49d298b3c7f7287.
++
++In the two-host regression, the builder and reviewer handles each reported the PID and process group of their own detached h3-process.ts process. The builder’s send threw. The reviewer sent no acknowledgement. After each handle recorded its group-kill call, fixture code terminated the process through its own PID and settled the facts on process exit. In the three item 2f cases, the launched facts respectively carried group 0, group 1 or child PID 0 while the other identities were from the process the fixture spawned. The host handle, launched fact and host resource always carried that spawned process’s positive PID. The child resources passed to escalation carried null childPid and pgid. The stand-in closeStdin and killPgid methods recorded calls without signalling. Under 5c the code under test made signal-zero probes of 0 for group 0, -1 for group 1, and 0 for PID 0. Those were presence probes only. Actual signals from the fixture and escalation were to the owned positive PIDs. Neither an invalid identity nor the test runner’s group was used as a group-kill target.
++
++Correction B, 20561e8031e7e5ca05debed7303783b30c6a03cd, implements item 2c in closeActive. The first snapshot selects the in-flight close path for interrupted or closing. The original host fact drain proceeds. On settlement that path reads snapshots until closed, with 10 ms scheduler waits between reads and one shared AbortSignal. The single outer 5,000 ms scheduler deadline races the entire drain and phase wait. The drain timeout retains “host fact drain deadline”. A timeout while waiting for closed rejects with “session close deadline”. A rejected drain still leads to the phase wait. Snapshot failures propagate and the release runs in finally. Other entry phases and an initial rejected snapshot retain the original path. For comment 4765109238 the activate and present catches stay as B21 item 5 requires.
++
++Amended B21 item 4, B27 item 3, ruling 1 and R2 allow the shared deadline to remain live after the drain only on this path. The 10 ms scheduler calls pace snapshots and use the same abort controller. There is one outer deadline timer and no second deadline for closed. The timer-name scans do not detect the scheduler calls. After the second post-drain snapshot, the controlled interruption completes and appends session_closed before ledger release. The stalled fixture observed rejection before its 6,500 ms ceiling. The isolated child test finished in 74.79 ms on Bun 1.4.2 with exit code zero and empty standard error. Break 5f left its deadline live and measured 5,051.874958 ms at the assertion, past the 2,500 ms limit. The handles for these composition-only tests exposed no process identity or signalling operations.
++
++Ruling 2’s isolated module stand-in and both close rejection catches were checked with replayed breaks 1f and 1g. There is no new production import. Changed or added files holding relative package-source imports are apps/madbridge/src/tui/live/composition.ts, packages/supervisor/src/build.ts, packages/supervisor/test/h3-termination.test.ts, test/phase3b/h3-close-active.ts, test/phase3b/h3-containment.ts and test/phase3b/h3-interrupted-close.ts.
++
++### Added tests
++
++| File | Full name | Requirement |
++| --- | --- | --- |
++| packages/supervisor/test/h3-termination.test.ts | A throwing escalation still closes and kills both hosts before the terminator rejects | B27 item 2, item 2a |
++| packages/supervisor/test/h3-termination.test.ts | The terminator resolves without probing launched child process group 0 | B27 item 2, items 2b and 2f |
++| packages/supervisor/test/h3-termination.test.ts | The terminator resolves without probing launched child process group 1 | B27 item 2, items 2b and 2f |
++| packages/supervisor/test/h3-termination.test.ts | The terminator resolves without probing launched child PID 0 | B27 item 2, items 2b and 2f |
++| test/phase3b/h3-close-active.test.ts | An in-flight interruption appends session_closed before closeActive releases the ledger | B27 item 3, item 2c |
++| test/phase3b/h3-close-active.test.ts | A stalled interruption rejects within the close bound and releases every resource | B27 item 3, item 2c |
++| test/phase3b/h3-close-active.test.ts | An interruption that reaches closed immediately cancels the deadline in a child runtime | B27 item 3, item 2c |
++
++The correction A focus run passed 15 tests across two files in log 558. The correction B focus run passed eight tests across two files in log 597. No assertion was removed or weakened.
++
++### Breaks assigned to the Founder
++
++1a under B15 and B16 item 2, as assigned and run by the Founder at the first-session head. At corrected build.ts line 766, omit the live-only selection of terminateLiveGovernedProcesses so the existing nonlive fallback is selected for the live composition. This restores premature closure. The target is test/phase3b/h3-founder-close.test.ts, “Founder close records session_closed after both hosts and their children and groups are gone”, assertion at test/phase3b/h3-founder-close.test.ts:11.
++
++1b under B15 and B16 item 2, as assigned and run by the Founder at the first-session head. At corrected build.ts line 619, replace the per-host throw incomplete after the bound and bypass with return, allowing unconfirmed containment to resolve. The target file is packages/supervisor/test/h3-termination.test.ts and the assertion is packages/supervisor/test/h3-termination.test.ts:19 in each of “The live terminator rejects a host without a completed fact stream at the outer bound”, “Founder close leaves durable closing and shows NO RESULT on incomplete containment”, “Interruption leaves durable closing on incomplete containment” and “A published incident leaves durable closing on incomplete containment”.
++
++The five other B15 breaks assigned to the Founder were 4.1, 4.2, 4.3, 4.4 and 4.5. Their statements and the Founder’s first delivery verification stand as recorded for the first-session head. This session declined no additional break.
++
++### Evidence and limitations
++
++Correction C, 40e73d58b0f563404f121350e070e00c248015cc, refreshed only docs/verification/phase-3b-h3-evidence.md, SHA-256 92c5506fc8a5630eab095591b9fbdc8ae931ce7fd29618c7a94c44fc201691bd. Log 657 ran the unchanged R7 script at commit B after the wait in 655. Log 659 verified four sources in evidence/corrected-2/ and the manifest. The evidence packet quotes their condensed values and describes the substitutions. The reinstall removed the first session’s original logs and eight transcripts. first-session/logs-index.txt, SHA-256 72555b4450c07b7f99dad5024e86ae927d04a92a6e122dea0019470362d75d49, and first-session/evidence-SHA256.txt, SHA-256 ff933a4b63bf64e02c179fcd105a3255bb6324b824705dcad3a8f174b88144d3, are their surviving records. The current evidence/SHA256.txt has SHA-256 8e672107afce276d40cfd0c2efa71021e8e7261c632b135afc034b0367a46d62.
++
++### Declarations and delivery boundary
++
++The test and evidence runs were offline. No production start or real surface ran. No real key was used, no Founder configuration folder was read, no process list was requested, and no process was signalled by the builder or these new tests other than processes the tests spawned. The regression fixtures used disposable roots. The code under test made signal-zero observations and contained its own governed fixture processes, including escalation and closing. The baseline and full suite exercised their existing offline rollback and containment fixtures. Capability records from the tests and evidence stayed under disposable storage roots. No approval source was added. The frozen installs were the only commands authorized to download packages. No GitHub operation, push, PR update, certification-host run, independent review or live run was made by this session. The Founder’s B16 delivery and B31 review follow this builder’s report.
++
++### Baseline and full-run results
++
++Bun output in 537-baseline-suite.log, SHA-256 6724f08a5974dd60e3fd5e2888a617356defbb4f47734b6e5a9c713393f0db26.
++
++```text
++(lines omitted)
++ 2219 pass
++ 0 fail
++ 29283 expect() calls
++Ran 2219 tests across 198 files. [397.91s]
++(lines omitted)
++```
++
++Bun output in 672-full-suite.log, SHA-256 ad50a5651e64d31f299b1176f78c1e2a8d55c341a3ff800ae46262835509a088.
++
++```text
++(lines omitted)
++ 2226 pass
++ 0 fail
++ 29301 expect() calls
++Ran 2226 tests across 198 files. [388.73s]
++(lines omitted)
++```
++
++The full run at correction C served corrections A, B and C. The frozen install and TypeScript check passed with the pinned lock digest and a clean tree after the documented executable-bit reset. The suite started at one-minute load 1.37. Log 680 contained 2,226 passing entries across 198 files. Log 681 found every binding-base and starting-head test under its original file and name with passing multiplicity. The arithmetic is 2,197 base + 22 first-session + 7 second-session = 2,226, and 190 base + 8 first-session + 0 second-session = 198 files. The run had no skips or todos.
++
++Logs 682–690 record the changed paths, scope, full existing-file diffs and importer checks. At the binding base the existing-file allowances comprise the seven original B28 paths plus the authorized offline.ts close decision. The three modified binding-base test files are in-process-client.test.ts, architecture-phase3a.test.ts and harness-separation.test.ts. The full run found no additional modified path, removed, renamed or retyped path, added application source, manifest change, timer-name match or extra module stand-in. The only module stand-in naming was in the ruling 2 child. Log 684’s inspection pipeline closed tee early. Log 685 supplies the complete existing-file diff. No acceptance command was repeated for that inspection correction.
++
++### Correction diffs
++
++Diff with trailing whitespace removed from 688-second-session-diff.log, SHA-256 2a473cf984782e03d94898ccdb12595fb69caccb0183d1f46c7dd7b287c4f815.
++
++```diff
++(lines omitted)
++diff --git a/apps/madbridge/src/tui/live/composition.ts b/apps/madbridge/src/tui/live/composition.ts
++index 0195c84..6976d42 100644
++--- a/apps/madbridge/src/tui/live/composition.ts
+++++ b/apps/madbridge/src/tui/live/composition.ts
++@@ -42,9 +42,11 @@ export function createStartAttesters(): LiveBuildInput["attesterFor"] {
++ }
++
++ export async function closeActive(state: PartialBuildState): Promise<void> {
+++  let closeInFlight = false;
++   try {
++     try {
++       const phase = (await state.client!.getSnapshot()).phase;
+++      closeInFlight = phase === "interrupted" || phase === "closing";
++       if (phase === "active" || phase === "paused") await state.broker!.founderClose(crypto.randomUUID());
++     } finally {
++       const controller = new AbortController();
++@@ -52,11 +54,20 @@ export async function closeActive(state: PartialBuildState): Promise<void> {
++         const drained = Promise.all(state.hosts.map(async host => {
++           for await (const _ of host.handle.facts()) { /* Drain until the host finishes. */ }
++         }));
+++        let waitingForClosed = false;
+++        const waitForClosed = async () => {
+++          waitingForClosed = true;
+++          for (;;) {
+++            controller.signal.throwIfAborted();
+++            if ((await state.client!.getSnapshot()).phase === "closed") return;
+++            await scheduler.wait(10, { signal: controller.signal });
+++          }
+++        };
++         // HOST_DEADLINES_MS.outerBound in packages/pty-host/src/signals.ts.
++         const deadline = scheduler.wait(5000, { signal: controller.signal }).then(() => {
++-          throw new Error("host fact drain deadline");
+++          throw new Error(waitingForClosed ? "session close deadline" : "host fact drain deadline");
++         });
++-        await Promise.race([drained, deadline]);
+++        await Promise.race([closeInFlight ? drained.finally(waitForClosed) : drained, deadline]);
++       } finally { controller.abort(); }
++     }
++   } finally {
++diff --git a/docs/verification/phase-3b-h3-evidence.md b/docs/verification/phase-3b-h3-evidence.md
++index 9ea32fd..7dc2c9d 100644
++--- a/docs/verification/phase-3b-h3-evidence.md
+++++ b/docs/verification/phase-3b-h3-evidence.md
++@@ -1,10 +1,10 @@
++ # H3 offline evidence
++
++-DEC-20261201-01 B29. Bun 1.4.2 on Darwin arm64. The real broker, ledger and session controls handled the requests. The four cited transcripts are in the corrected subdirectory of the builder’s evidence directory. The original run is retained at its root. Its SHA256.txt has SHA-256 ff933a4b63bf64e02c179fcd105a3255bb6324b824705dcad3a8f174b88144d3.
+++DEC-20261201-01 B29. Bun 1.4.2 on Darwin arm64. The real broker, ledger and session controls handled the requests. The four transcripts are under evidence/corrected-2/ and are listed in evidence/SHA256.txt, SHA-256 8e672107afce276d40cfd0c2efa71021e8e7261c632b135afc034b0367a46d62. The record of the eight first-session transcripts at 65883f2f137efc7eff2ea47bc0cee27975216d80 is first-session/evidence-SHA256.txt, SHA-256 ff933a4b63bf64e02c179fcd105a3255bb6324b824705dcad3a8f174b88144d3.
++
++ ## Offline · Founder close
++
++-composeLiveSession launched the M2 end-stand-ins through two real PTY hosts. The founder client supplied their launched identities through its active snapshot. Signal 0 probed both hosts, both children and both groups immediately before the original session_closed append. Source corrected/founder-close.json, SHA-256 50087770a0da4b808ad22b5bdd08bc2572ad255d002ccf8d0b859c74effe9831.
+++composeLiveSession launched the M2 end-stand-ins through two real PTY hosts. The founder client supplied their launched identities through its active snapshot. Signal 0 probed both hosts, both children and both groups immediately before the original session_closed append. Source corrected-2/founder-close.json, SHA-256 e32ea343f50519cfd8248720acbaddf11218049b0f37a26ab394cbb29fec872e.
++
++ Both probe arrays omit the numeric host, child and group identifiers. Rows contains the final three entries. The initial hint and the intermediate words array are omitted. All displayed values are verbatim.
++
++@@ -14,27 +14,27 @@ Both probe arrays omit the numeric host, child and group identifiers. Rows conta
++
++ ## Offline · Rejected founder close
++
++-A stand-in handle over a private child withheld the end of its fact stream. SessionControl used the in-process founder client of a real RuntimeBroker. Source corrected/rejection-founder.json, SHA-256 0a622fef0ecad67e9c65368c31503606c27ea2672bb49bd867b245cc4d017afa.
+++A stand-in handle over a private child withheld the end of its fact stream. SessionControl used the in-process founder client of a real RuntimeBroker. Source corrected-2/rejection-founder.json, SHA-256 c5535559e2c7494f47880e0b4f0c62883ba26fc93bc5a3cc6542a82b5459da6d.
++
++ Elapsed is monotonic milliseconds. The excerpt keeps the last two words and the last two rows. It omits calls and propagated. All other fields and values are verbatim.
++
++ ```json
++-{"operation":"founder","elapsed":5001.2862079999995,"rejected":true,"phase":"closing","words":["CLOSE SENT","NO RESULT"],"rows":[{"sequence":4,"event":"session_closing"},{"sequence":5,"event":"fencing_token_invalidated"}]}
+++{"operation":"founder","elapsed":5001.361166,"rejected":true,"phase":"closing","words":["CLOSE SENT","NO RESULT"],"rows":[{"sequence":4,"event":"session_closing"},{"sequence":5,"event":"fencing_token_invalidated"}]}
++ ```
++
++ ## Offline · Rejected interruption
++
++-A separate owned process and stand-in handle supplied the same incomplete containment to RuntimeBroker.interrupt. Source corrected/rejection-interrupt.json, SHA-256 6e03f8c8adfdfc50b3ae02579f5b6bc9d2e85211dfdce94ad0d6f40e1ac632be.
+++A separate owned process and stand-in handle supplied the same incomplete containment to RuntimeBroker.interrupt. Source corrected-2/rejection-interrupt.json, SHA-256 629429828a8d56161b287a7bbd055fa6c713a4a9d6e31b3c08f1cf0f91a8ac75.
++
++ Elapsed is monotonic milliseconds. Rows contains the last three entries. The excerpt omits calls and the empty words array. All other fields and values are verbatim.
++
++ ```json
++-{"operation":"interrupt","elapsed":5000.179665999999,"rejected":true,"propagated":true,"phase":"closing","rows":[{"sequence":4,"event":"session_interrupted"},{"sequence":5,"event":"fencing_token_invalidated"},{"sequence":6,"event":"session_closing"}]}
+++{"operation":"interrupt","elapsed":5001.129334,"rejected":true,"propagated":true,"phase":"closing","rows":[{"sequence":4,"event":"session_interrupted"},{"sequence":5,"event":"fencing_token_invalidated"},{"sequence":6,"event":"session_closing"}]}
++ ```
++
++ ## Offline · PTY termination refusal
++
++-The live founder client, its execution adapter’s client and an in-process founder client used the private transport stand-ins. Observers forwarded each host send and compared the ledger before and after dispatch. Source corrected/pty-refusal.json, SHA-256 2fac16c10734d1fdb617853ec9327d3222ffef59fcf4ceb9169e3e9072d221db.
+++The live founder client, its execution adapter’s client and an in-process founder client used the private transport stand-ins. Observers forwarded each host send and compared the ledger before and after dispatch. Source corrected-2/pty-refusal.json, SHA-256 2fac16c10734d1fdb617853ec9327d3222ffef59fcf4ceb9169e3e9072d221db.
++
++ The excerpt includes the entire legal array and omits the mismatch and closed cases. All displayed fields and values are verbatim.
++
++@@ -46,7 +46,11 @@ The excerpt includes the entire legal array and omits the mismatch and closed ca
++
++ All governed surface children were stand-ins. The healthy close used real PTY hosts. Rejection used stand-in host handles. No real surface ran. Nonlive builds through runTransactionalBuild or its internal seam retain the base callback at build.ts lines 698–709, which returns without waiting for process exit. B26 closes three process-timing failures without an identified cause. The ledger omits a control’s reason.
++
++-Composition has the single 5,000 ms host-drain timer authorized by ruling 1. The existing timer scans match names and do not detect it. Ruling 2’s B27 item 4 test uses a module stand-in in an isolated child before importing composition. The stand-in returns a successful preflight and synthetic build and rejects an unexpected rollback.
+++Composition holds the one 5,000 ms outer deadline timer of ruling 1. Under second-session item 2c, an in-flight close uses the same deadline and AbortController for the fact drain and the wait for closed. The 10 ms scheduler waits pace consecutive snapshot reads under that signal and add no separate deadline. Once a read observes closed, closeActive aborts the controller and releases the resources. The name-based timer scans do not detect the scheduler calls. On Bun 1.4.2 the in-flight close child test finished in 74.79 ms with exit code 0 and empty standard error. Break 5f kept that child alive past the 2,500 ms assertion.
+++
+++Ruling 2’s B27 item 4 test uses a module stand-in in an isolated child before importing composition. The stand-in returns a successful preflight and synthetic build and rejects an unexpected rollback.
+++
+++The MacBook reinstall removed the first session’s command logs and source transcripts, as Addendum 1 A3 records. The first-session log index and evidence manifest carry their record.
++
++ ### Relative source imports
++
++@@ -83,3 +87,9 @@ The following H3 files add or retain relative package-source imports, including
++ - test/phase3b/h3-rejection.ts — ../../packages/broker/src/pty-host-supervisor, ../../packages/supervisor/src/build.
++
++ The ruling 2 child, test/phase3b/h3-composition-child.ts, also addresses ../../packages/supervisor/src/index for its isolated stand-in. The evidence script imports application composition and the H3 test observers by relative path.
+++
+++The second session changed or added these files with relative package-source imports. The preceding list already covers composition.ts, build.ts and h3-close-active.ts.
+++
+++- packages/supervisor/test/h3-termination.test.ts — ../src/build.
+++- test/phase3b/h3-containment.ts — ../../packages/broker/src/pty-host-supervisor.
+++- test/phase3b/h3-interrupted-close.ts — ../../packages/broker/src/pty-host-supervisor, ../../packages/supervisor/src/build, ../../apps/madbridge/src/tui/live/composition.
++diff --git a/packages/supervisor/src/build.ts b/packages/supervisor/src/build.ts
++index 590edfe..8c58faf 100644
++--- a/packages/supervisor/src/build.ts
+++++ b/packages/supervisor/src/build.ts
++@@ -564,7 +564,13 @@ export async function terminateLiveGovernedProcesses(
++   children: readonly BuildChildResource[],
++ ): Promise<void> {
++   const deadline = performance.now() + HOST_DEADLINES_MS.outerBound;
++-  await Promise.all(hosts.map(async host => {
+++  const incomplete = new Error("live host containment incomplete");
+++  const results = await Promise.allSettled(hosts.map(async host => {
+++    const errors: unknown[] = [];
+++    const attempt = (action: () => void): void => {
+++      try { action(); } catch (error) { errors.push(error); }
+++    };
+++    const killGroup = () => attempt(() => host.handle.killPgid());
++     const child = children.find(resource => resource.executionId === host.executionId);
++     const pids = new Set([host.hostPid]);
++     const groups = new Set<number>();
++@@ -578,28 +584,45 @@ export async function terminateLiveGovernedProcesses(
++         if (fact.kind !== "launched") continue;
++         pids.add(fact.childPid);
++         groups.add(fact.pgid);
++-        if (bypassed) host.handle.killPgid();
+++        if (bypassed) killGroup();
++       }
++     };
++     // A failed pump is terminal too. Neither stream outcome proves PID absence.
++     void drain().then(() => { ended = true; }, () => { ended = true; });
++     const pgid = child?.pgid ?? 0;
++-    const outcome = await escalateWedgedHost(host.handle, pgid, host.hostPid);
++-    bypassed = outcome.state !== "S1";
++-    host.handle.closeStdin();
++-    if (bypassed) host.handle.killPgid();
+++    let delegated = false;
+++    try {
+++      const outcome = await escalateWedgedHost(host.handle, pgid, host.hostPid);
+++      delegated = outcome.state === "S1";
+++    } catch (error) {
+++      errors.push(error);
+++    }
+++    bypassed = !delegated;
+++    attempt(() => host.handle.closeStdin());
+++    if (bypassed) killGroup();
++
++     while (performance.now() < deadline) {
++-      if (ended && [...pids].every(pid => !rollbackProcessAlive(pid))
++-        && [...groups].every(group => !rollbackProcessAlive(-group))) return;
+++      if (ended && [...pids].every(pid => !(pid > 0 && rollbackProcessAlive(pid)))
+++        && [...groups].every(group => !(group > 1 && rollbackProcessAlive(-group)))) {
+++        if (errors.length > 0) throw new AggregateError(errors, "live host containment failed");
+++        return;
+++      }
++       await Bun.sleep(Math.min(10, Math.max(1, deadline - performance.now())));
++     }
++     // A delegated ladder that exhausted its completion bound permits bypass.
++     bypassed = true;
++-    if (outcome.state === "S1") await escalateWedgedHost(host.handle, pgid, host.hostPid);
++-    host.handle.killPgid();
++-    throw new Error("live host containment incomplete");
+++    if (delegated) {
+++      try { await escalateWedgedHost(host.handle, pgid, host.hostPid); }
+++      catch (error) { errors.push(error); }
+++    }
+++    killGroup();
+++    throw incomplete;
++   }));
+++  const failures = results.flatMap(result => result.status === "rejected" ? [result.reason] : []);
+++  if (failures.length === 0) return;
+++  if (failures.every(error => error === incomplete)) throw incomplete;
+++  if (failures.length === 1) throw failures[0];
+++  throw new AggregateError(failures, "live host containment failed");
++ }
++
++ export function runLiveTransactionalBuild(input: LiveBuildInput): Promise<BuildResult> {
++diff --git a/packages/supervisor/test/h3-termination.test.ts b/packages/supervisor/test/h3-termination.test.ts
++index 1aa407d..bb2d497 100644
++--- a/packages/supervisor/test/h3-termination.test.ts
+++++ b/packages/supervisor/test/h3-termination.test.ts
++@@ -1,6 +1,8 @@
++ import { expect, test } from "bun:test";
+++import { startContainmentHost } from "../../../test/phase3b/h3-containment";
++ import { privateFixture } from "../../../test/phase3b/h3-fixture";
++ import { observeRejection } from "../../../test/phase3b/h3-rejection";
+++import { terminateLiveGovernedProcesses } from "../src/build";
++
++ const cases = [
++   ["direct", "The live terminator rejects a host without a completed fact stream at the outer bound"],
++@@ -35,3 +37,41 @@ for (const [operation, name] of cases) {
++     } finally { fixture.dispose(); }
++   }, 10000);
++ }
+++
+++test("A throwing escalation still closes and kills both hosts before the terminator rejects", async () => {
+++  const fixture = privateFixture();
+++  try {
+++    const first = await startContainmentHost(fixture, "builder", true);
+++    try {
+++      const second = await startContainmentHost(fixture, "reviewer");
+++      try {
+++        const rejected = await terminateLiveGovernedProcesses([first.host, second.host], [first.resource, second.resource])
+++          .then(() => false, () => true);
+++        expect(rejected).toBe(true);
+++        const reached = [first, second].map(({ calls }) => [calls.includes("closeStdin"), calls.includes("killPgid")]);
+++        expect(reached).toEqual([[true, true], [true, true]]);
+++      } finally {
+++        await second.finish();
+++        await second.owner;
+++      }
+++    } finally { await first.finish(); }
+++  } finally { fixture.dispose(); }
+++}, 10000);
+++
+++const invalidIdentities = [
+++  ["group-zero", "The terminator resolves without probing launched child process group 0"],
+++  ["group-one", "The terminator resolves without probing launched child process group 1"],
+++  ["pid-zero", "The terminator resolves without probing launched child PID 0"],
+++] as const;
+++
+++for (const [identity, name] of invalidIdentities) {
+++  test(name, async () => {
+++    const fixture = privateFixture();
+++    try {
+++      const standIn = await startContainmentHost(fixture, "builder", false, identity);
+++      try {
+++        await expect(terminateLiveGovernedProcesses([standIn.host], [standIn.resource])).resolves.toBeUndefined();
+++      } finally { await standIn.finish(); }
+++    } finally { fixture.dispose(); }
+++  }, 10000);
+++}
++diff --git a/test/phase3a/harness-separation.test.ts b/test/phase3a/harness-separation.test.ts
++index 444d667..a27bef8 100644
++--- a/test/phase3a/harness-separation.test.ts
+++++ b/test/phase3a/harness-separation.test.ts
++@@ -27,7 +27,7 @@ const EXCEPTIONS: Readonly<Record<string, { sha256: string; call?: string }>> =
++     sha256: "9210012a505848a7379ab7b9cf9d840f33197de58f85b23c359653760479c603", call: "PAYLOAD_SHAPE[knownType](payload)",
++   },
++   "packages/supervisor/src/build.ts": {
++-    sha256: "85e963de3099f75deec235b4ea61871505de58602a8d0660c80e20b302356509", call: "host.handle.facts()[Symbol.asyncIterator]()",
+++    sha256: "6008fbf34221558b40698831460c34dd516c1580ce7d9cacc49d298b3c7f7287", call: "host.handle.facts()[Symbol.asyncIterator]()",
++   },
++ };
++
++diff --git a/test/phase3b/h3-close-active.test.ts b/test/phase3b/h3-close-active.test.ts
++index 2c76cb0..8e7e872 100644
++--- a/test/phase3b/h3-close-active.test.ts
+++++ b/test/phase3b/h3-close-active.test.ts
++@@ -1,5 +1,6 @@
++ import { expect, test } from "bun:test";
++ import { observeChild, observeDrain } from "./h3-close-active";
+++import { observeInterruptedClose } from "./h3-interrupted-close";
++
++ const cases = [
++   ["return", "A returning close bounds the fact drain and releases every resource"],
++@@ -31,3 +32,26 @@ test("A settled fact stream immediately cancels the close deadline in a child ru
++   expect(observation.released).toEqual(["builder", "reviewer", "client", "ledger"]);
++   expect(observation.outcome).toBe("returned");
++ }, 10000);
+++
+++test("An in-flight interruption appends session_closed before closeActive releases the ledger", async () => {
+++  const observation = await observeInterruptedClose("completes");
+++  expect(observation.order).toEqual(["session_closed", "builder", "reviewer", "client", "ledger"]);
+++  expect(observation.outcome).toBe("returned");
+++  expect(observation.elapsed).toBeLessThan(5000);
+++}, 10000);
+++
+++test("A stalled interruption rejects within the close bound and releases every resource", async () => {
+++  const observation = await observeInterruptedClose("stalls");
+++  expect(observation.outcome).not.toBe("ceiling");
+++  expect(observation.elapsed).toBeLessThan(6500);
+++  expect(observation.outcome).toBe("session close deadline");
+++  expect(observation.order).toEqual(["builder", "reviewer", "client", "ledger"]);
+++}, 10000);
+++
+++test("An interruption that reaches closed immediately cancels the deadline in a child runtime", async () => {
+++  const child = await observeChild("h3-interrupted-close-child.ts");
+++  expect(child.elapsed).toBeLessThan(2500);
+++  expect(child.stderr).toBe("");
+++  expect(child.code).toBe(0);
+++  expect(JSON.parse(child.stdout).outcome).toBe("returned");
+++}, 10000);
++diff --git a/test/phase3b/h3-close-active.ts b/test/phase3b/h3-close-active.ts
++index 6a66802..d7c3f9a 100644
++--- a/test/phase3b/h3-close-active.ts
+++++ b/test/phase3b/h3-close-active.ts
++@@ -67,7 +67,7 @@ export async function observeDrain(mode: "return" | "reject" | "interrupted" | "
++   }
++ }
++
++-export async function observeChild(helper: "h3-drain-child.ts" | "h3-composition-child.ts") {
+++export async function observeChild(helper: "h3-drain-child.ts" | "h3-composition-child.ts" | "h3-interrupted-close-child.ts") {
++   const fixture = privateFixture();
++   let timer: ReturnType<typeof setTimeout> | undefined;
++   try {
++diff --git a/test/phase3b/h3-containment.ts b/test/phase3b/h3-containment.ts
++new file mode 100644
++index 0000000..d95174c
++--- /dev/null
+++++ b/test/phase3b/h3-containment.ts
++@@ -0,0 +1,56 @@
+++import { spawn } from "node:child_process";
+++import { once } from "node:events";
+++import { fileURLToPath } from "node:url";
+++import type { PtyHostHandle } from "../../packages/broker/src/pty-host-supervisor";
+++import type { privateFixture } from "./h3-fixture";
+++
+++type InvalidIdentity = "group-zero" | "group-one" | "pid-zero";
+++
+++export async function startContainmentHost(
+++  fixture: ReturnType<typeof privateFixture>,
+++  executionId: string,
+++  throwOnSend = false,
+++  invalidIdentity?: InvalidIdentity,
+++) {
+++  const child = spawn(process.execPath, ["--no-env-file", fileURLToPath(new URL("./h3-process.ts", import.meta.url))], {
+++    cwd: fixture.work, env: fixture.env, detached: true, stdio: ["pipe", "pipe", "ignore"],
+++  });
+++  const exited = once(child, "exit");
+++  const factsEnded = Promise.withResolvers<void>();
+++  const groupReached = Promise.withResolvers<void>();
+++  const calls: string[] = [];
+++  let stopping: Promise<void> | undefined;
+++  const finish = () => stopping ??= (async () => {
+++    if (child.pid !== undefined && child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+++    try { await exited; } finally { factsEnded.resolve(); }
+++  })();
+++  try {
+++    const ready = await Promise.race([once(child.stdout, "data").then(([data]) => String(data)), exited.then(() => "")]);
+++    const hostPid = child.pid;
+++    if (ready !== "ready\n" || hostPid === undefined || hostPid <= 1) throw new Error("Private process failed to start");
+++    const childPid = invalidIdentity === "pid-zero" ? 0 : hostPid;
+++    const pgid = invalidIdentity === "group-zero" ? 0 : invalidIdentity === "group-one" ? 1 : hostPid;
+++    const handle: PtyHostHandle = {
+++      hostPid,
+++      async *facts() {
+++        yield { kind: "launched", hostPid, childPid, pgid, executionId };
+++        await factsEnded.promise;
+++      },
+++      send(frame) {
+++        calls.push(frame.kind);
+++        if (throwOnSend) throw new Error("Synthetic send rejection.");
+++      },
+++      closeStdin() { calls.push("closeStdin"); },
+++      killPgid() { calls.push("killPgid"); groupReached.resolve(); },
+++    };
+++    const owner = groupReached.promise.then(finish);
+++    return {
+++      host: { executionId, hostPid, handle },
+++      resource: { executionId, hostPid, childPid: null, pgid: null, killPgid: handle.killPgid },
+++      calls, finish, owner,
+++    };
+++  } catch (error) {
+++    await finish();
+++    throw error;
+++  }
+++}
++diff --git a/test/phase3b/h3-interrupted-close-child.ts b/test/phase3b/h3-interrupted-close-child.ts
++new file mode 100644
++index 0000000..e4693d6
++--- /dev/null
+++++ b/test/phase3b/h3-interrupted-close-child.ts
++@@ -0,0 +1,3 @@
+++import { observeInterruptedClose } from "./h3-interrupted-close";
+++
+++if (import.meta.main) process.stdout.write(JSON.stringify(await observeInterruptedClose("completes")));
++diff --git a/test/phase3b/h3-interrupted-close.ts b/test/phase3b/h3-interrupted-close.ts
++new file mode 100644
++index 0000000..5d9fc41
++--- /dev/null
+++++ b/test/phase3b/h3-interrupted-close.ts
++@@ -0,0 +1,88 @@
+++import { parseSurfaceId } from "@madventures/protocol";
+++import type { PtyHostHandle } from "../../packages/broker/src/pty-host-supervisor";
+++import type { PartialBuildState } from "../../packages/supervisor/src/build";
+++import { closeActive } from "../../apps/madbridge/src/tui/live/composition";
+++import { privateBroker } from "./h3-broker";
+++import { privateFixture } from "./h3-fixture";
+++
+++export async function observeInterruptedClose(mode: "completes" | "stalls") {
+++  const fixture = privateFixture();
+++  const entered = Promise.withResolvers<void>();
+++  const termination = Promise.withResolvers<void>();
+++  const order: string[] = [];
+++  let timer: ReturnType<typeof setTimeout> | undefined;
+++  try {
+++    const { ledger, broker, client } = await privateBroker(fixture.root, () => {
+++      entered.resolve();
+++      return termination.promise;
+++    });
+++    const append = ledger.append.bind(ledger);
+++    ledger.append = event => {
+++      const row = append(event);
+++      if (event.event_type === "session_closed") order.push("session_closed");
+++      return row;
+++    };
+++    const closeLedger = ledger.close.bind(ledger);
+++    let ledgerReleased = false;
+++    ledger.close = () => {
+++      order.push("ledger");
+++      closeLedger();
+++      ledgerReleased = true;
+++      // Let cleanup finish even if a break releases the ledger before polling.
+++      if (mode === "completes") termination.resolve();
+++    };
+++    let drained = false, subsequentReads = 0;
+++    const handle: PtyHostHandle = {
+++      get hostPid(): number { throw new Error("Fact drain has no process identity"); },
+++      async *facts() { drained = true; },
+++      send() { throw new Error("Unexpected frame"); },
+++      closeStdin() { throw new Error("Unexpected host close"); },
+++      killPgid() { throw new Error("Unexpected group signal"); },
+++    };
+++    const state: PartialBuildState = {
+++      sessionId: "offline-close", completedSteps: [], resources: [], storage: null, ledgerPath: null,
+++      ledger, sessionOpenRow: null, broker,
+++      client: {
+++        ...client,
+++        async getSnapshot() {
+++          const snapshot = await client.getSnapshot();
+++          if (drained && mode === "completes" && ++subsequentReads === 2) termination.resolve();
+++          return snapshot;
+++        },
+++        async close() { order.push("client"); await client.close(); },
+++      },
+++      lifelines: [], hosts: [{ executionId: "builder", get hostPid(): number { return handle.hostPid; }, handle }],
+++      children: [], reattestations: [], fencingToken: null, fencingTokenRow: null, fencingTokenIssued: false,
+++      sessionActivatedRow: null, adapters: ["builder", "reviewer"].map(executionId => ({
+++        executionId, surface: parseSurfaceId(executionId === "builder" ? "claude-code" : "madv-surface"),
+++        client, host: handle, async disconnect() { order.push(executionId); },
+++      })),
+++    };
+++    const interruption = broker.interrupt("child_failure", "Synthetic interruption.", "high", "incident", null, null)
+++      .then(() => {}, () => {});
+++    try {
+++      await Promise.race([entered.promise, interruption.then(() => {
+++        throw new Error("Interruption ended before entering the terminator");
+++      })]);
+++      const started = performance.now();
+++      const completion = closeActive(state).then(() => "returned", (error: Error) => error.message);
+++      const outcome = await Promise.race([completion, new Promise<"ceiling">(resolve => {
+++        timer = setTimeout(() => resolve("ceiling"), 6500);
+++      })]);
+++      const observation = { outcome, elapsed: performance.now() - started, order: [...order] };
+++      // Finish a deliberately stalled interruption only after recording the close outcome.
+++      if (ledgerReleased) termination.reject(new Error("Synthetic cleanup refusal."));
+++      else termination.resolve();
+++      await completion;
+++      return observation;
+++    } finally {
+++      termination.resolve();
+++      await interruption;
+++      await client.close();
+++      if (!ledgerReleased) closeLedger();
+++    }
+++  } finally {
+++    clearTimeout(timer);
+++    fixture.dispose();
+++  }
+++}
++(lines omitted)
++```
++
++### Deliberate breaks and restores
++
++#### Break 5a
++
++Diff with trailing whitespace removed from 568-break-5a-diff.log, SHA-256 48f27ded5e7225e1a85b3a58c1dd74a9f5b65de21fba227496db029130ba037a.
++
++```diff
++(lines omitted)
++diff --git a/packages/supervisor/src/build.ts b/packages/supervisor/src/build.ts
++index 8c58faf..027274a 100644
++--- a/packages/supervisor/src/build.ts
+++++ b/packages/supervisor/src/build.ts
++@@ -590,13 +590,8 @@ export async function terminateLiveGovernedProcesses(
++     // A failed pump is terminal too. Neither stream outcome proves PID absence.
++     void drain().then(() => { ended = true; }, () => { ended = true; });
++     const pgid = child?.pgid ?? 0;
++-    let delegated = false;
++-    try {
++-      const outcome = await escalateWedgedHost(host.handle, pgid, host.hostPid);
++-      delegated = outcome.state === "S1";
++-    } catch (error) {
++-      errors.push(error);
++-    }
+++    const outcome = await escalateWedgedHost(host.handle, pgid, host.hostPid);
+++    const delegated = outcome.state === "S1";
++     bypassed = !delegated;
++     attempt(() => host.handle.closeStdin());
++     if (bypassed) killGroup();
++(lines omitted)
++```
++
++Target assertions and all peer results from 572-break-5a-test.log, SHA-256 a9f11d94c9694818c16cc3da419d41cb33433647b07d96fa0b63b02a2553761b.
++
++```text
++(lines omitted)
++packages/supervisor/test/h3-termination.test.ts:
++(pass) The live terminator rejects a host without a completed fact stream at the outer bound [5025.54ms]
++(pass) Founder close leaves durable closing and shows NO RESULT on incomplete containment [5037.31ms]
++(pass) Interruption leaves durable closing on incomplete containment [5036.63ms]
++(pass) A published incident leaves durable closing on incomplete containment [5035.11ms]
++47 |       try {
++48 |         const rejected = await terminateLiveGovernedProcesses([first.host, second.host], [first.resource, second.resource])
++49 |           .then(() => false, () => true);
++50 |         expect(rejected).toBe(true);
++51 |         const reached = [first, second].map(({ calls }) => [calls.includes("closeStdin"), calls.includes("killPgid")]);
++52 |         expect(reached).toEqual([[true, true], [true, true]]);
++                             ^
++error: expect(received).toEqual(expected)
++
++  [
++    [
++-     true,
++-     true,
+++     false,
+++     false,
++    ],
++    [
++      true,
++      true,
++    ],
++  ]
++
++- Expected  - 2
+++ Received  + 2
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/packages/supervisor/test/h3-termination.test.ts:52:25)
++(fail) A throwing escalation still closes and kills both hosts before the terminator rejects [314.65ms]
++(pass) The terminator resolves without probing launched child process group 0 [291.68ms]
++(pass) The terminator resolves without probing launched child process group 1 [295.93ms]
++(pass) The terminator resolves without probing launched child PID 0 [295.96ms]
++
++ 7 pass
++ 1 fail
++ 42 expect() calls
++Ran 8 tests across 1 file. [21.35s]
++Tue Dec  8 02:43:08 UTC 2026
++Exit status: 1
++```
++
++The restored path reported empty status and matching working and committed digests.
++- 575-break-5a-restored.log · Restore break 5a from commit A, check clean status and equal digests · 21:43  7 users, load averages: 1.95 2.74 2.95 · Exit status: 0 · SHA-256 c2dd7146017b3357de93f4ded9992fc361623c350b1c6a887d256f69b02ca56e
++
++#### Break 5b
++
++Diff with trailing whitespace removed from 577-break-5b-diff.log, SHA-256 4ccdf649a182ae4715d147b6ebab5f773decb867cbaef43ac8923b5d10df2e25.
++
++```diff
++(lines omitted)
++diff --git a/packages/supervisor/src/build.ts b/packages/supervisor/src/build.ts
++index 8c58faf..9aca405 100644
++--- a/packages/supervisor/src/build.ts
+++++ b/packages/supervisor/src/build.ts
++@@ -565,7 +565,7 @@ export async function terminateLiveGovernedProcesses(
++ ): Promise<void> {
++   const deadline = performance.now() + HOST_DEADLINES_MS.outerBound;
++   const incomplete = new Error("live host containment incomplete");
++-  const results = await Promise.allSettled(hosts.map(async host => {
+++  await Promise.all(hosts.map(async host => {
++     const errors: unknown[] = [];
++     const attempt = (action: () => void): void => {
++       try { action(); } catch (error) { errors.push(error); }
++@@ -618,11 +618,6 @@ export async function terminateLiveGovernedProcesses(
++     killGroup();
++     throw incomplete;
++   }));
++-  const failures = results.flatMap(result => result.status === "rejected" ? [result.reason] : []);
++-  if (failures.length === 0) return;
++-  if (failures.every(error => error === incomplete)) throw incomplete;
++-  if (failures.length === 1) throw failures[0];
++-  throw new AggregateError(failures, "live host containment failed");
++ }
++
++ export function runLiveTransactionalBuild(input: LiveBuildInput): Promise<BuildResult> {
++(lines omitted)
++```
++
++Target assertions and all peer results from 581-break-5b-test.log, SHA-256 678cc6524878cb31abc87e6e3b4d98ae0b0d15586cd4832ac0d2e8ea6f8c29fb.
++
++```text
++(lines omitted)
++packages/supervisor/test/h3-termination.test.ts:
++(pass) The live terminator rejects a host without a completed fact stream at the outer bound [5027.10ms]
++(pass) Founder close leaves durable closing and shows NO RESULT on incomplete containment [5041.92ms]
++(pass) Interruption leaves durable closing on incomplete containment [5034.93ms]
++(pass) A published incident leaves durable closing on incomplete containment [5036.89ms]
++47 |       try {
++48 |         const rejected = await terminateLiveGovernedProcesses([first.host, second.host], [first.resource, second.resource])
++49 |           .then(() => false, () => true);
++50 |         expect(rejected).toBe(true);
++51 |         const reached = [first, second].map(({ calls }) => [calls.includes("closeStdin"), calls.includes("killPgid")]);
++52 |         expect(reached).toEqual([[true, true], [true, true]]);
++                             ^
++error: expect(received).toEqual(expected)
++
++  [
++    [
++      true,
++      true,
++    ],
++    [
++-     true,
++-     true,
+++     false,
+++     false,
++    ],
++  ]
++
++- Expected  - 2
+++ Received  + 2
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/packages/supervisor/test/h3-termination.test.ts:52:25)
++(fail) A throwing escalation still closes and kills both hosts before the terminator rejects [296.79ms]
++(pass) The terminator resolves without probing launched child process group 0 [291.94ms]
++(pass) The terminator resolves without probing launched child process group 1 [291.79ms]
++(pass) The terminator resolves without probing launched child PID 0 [292.90ms]
++
++ 7 pass
++ 1 fail
++ 42 expect() calls
++Ran 8 tests across 1 file. [21.33s]
++Tue Dec  8 02:44:46 UTC 2026
++Exit status: 1
++```
++
++The restored path reported empty status and matching working and committed digests.
++- 584-break-5b-restored.log · Restore break 5b from commit A and verify its status and SHA-256 · 21:44  7 users, load averages: 2.47 2.65 2.88 · Exit status: 0 · SHA-256 324e93c31f2d6a567a273682435c323c33fe9e68807046f2c87a9ccd02ab5530
++
++#### Break 5c
++
++Diff with trailing whitespace removed from 585-break-5c-diff.log, SHA-256 2b1dd27db20b71dd87da5a7dec9f2e35e68a0527c25be37f36861f7acfb71037.
++
++```diff
++(lines omitted)
++diff --git a/packages/supervisor/src/build.ts b/packages/supervisor/src/build.ts
++index 8c58faf..a3c0b58 100644
++--- a/packages/supervisor/src/build.ts
+++++ b/packages/supervisor/src/build.ts
++@@ -602,8 +602,8 @@ export async function terminateLiveGovernedProcesses(
++     if (bypassed) killGroup();
++
++     while (performance.now() < deadline) {
++-      if (ended && [...pids].every(pid => !(pid > 0 && rollbackProcessAlive(pid)))
++-        && [...groups].every(group => !(group > 1 && rollbackProcessAlive(-group)))) {
+++      if (ended && [...pids].every(pid => !rollbackProcessAlive(pid))
+++        && [...groups].every(group => !rollbackProcessAlive(-group))) {
++         if (errors.length > 0) throw new AggregateError(errors, "live host containment failed");
++         return;
++       }
++(lines omitted)
++```
++
++Target assertions and all peer results from 589-break-5c-test.log, SHA-256 76af48d278dd439390b4c55adc4bad7f4784c814f0d5ed43ce5978fa65cd8df7.
++
++```text
++(lines omitted)
++packages/supervisor/test/h3-termination.test.ts:
++(pass) The live terminator rejects a host without a completed fact stream at the outer bound [5026.78ms]
++(pass) Founder close leaves durable closing and shows NO RESULT on incomplete containment [5037.18ms]
++(pass) Interruption leaves durable closing on incomplete containment [5034.40ms]
++(pass) A published incident leaves durable closing on incomplete containment [5041.34ms]
++(pass) A throwing escalation still closes and kills both hosts before the terminator rejects [304.22ms]
++68 |   test(name, async () => {
++69 |     const fixture = privateFixture();
++70 |     try {
++71 |       const standIn = await startContainmentHost(fixture, "builder", false, identity);
++72 |       try {
++73 |         await expect(terminateLiveGovernedProcesses([standIn.host], [standIn.resource])).resolves.toBeUndefined();
++                                                                                                       ^
++error: expect(received).resolves.toBeUndefined()
++
++Expected promise that resolves
++Received promise that rejected: Promise { <rejected> }
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/packages/supervisor/test/h3-termination.test.ts:73:99)
++(fail) The terminator resolves without probing launched child process group 0 [5031.46ms]
++68 |   test(name, async () => {
++69 |     const fixture = privateFixture();
++70 |     try {
++71 |       const standIn = await startContainmentHost(fixture, "builder", false, identity);
++72 |       try {
++73 |         await expect(terminateLiveGovernedProcesses([standIn.host], [standIn.resource])).resolves.toBeUndefined();
++                                                                                                       ^
++error: expect(received).resolves.toBeUndefined()
++
++Expected promise that resolves
++Received promise that rejected: Promise { <rejected> }
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/packages/supervisor/test/h3-termination.test.ts:73:99)
++(fail) The terminator resolves without probing launched child process group 1 [5033.13ms]
++68 |   test(name, async () => {
++69 |     const fixture = privateFixture();
++70 |     try {
++71 |       const standIn = await startContainmentHost(fixture, "builder", false, identity);
++72 |       try {
++73 |         await expect(terminateLiveGovernedProcesses([standIn.host], [standIn.resource])).resolves.toBeUndefined();
++                                                                                                       ^
++error: expect(received).resolves.toBeUndefined()
++
++Expected promise that resolves
++Received promise that rejected: Promise { <rejected> }
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/packages/supervisor/test/h3-termination.test.ts:73:99)
++(fail) The terminator resolves without probing launched child PID 0 [5031.07ms]
++
++ 5 pass
++ 3 fail
++ 39 expect() calls
++Ran 8 tests across 1 file. [35.55s]
++Tue Dec  8 02:46:27 UTC 2026
++Exit status: 1
++```
++
++The restored path reported empty status and matching working and committed digests.
++- 590-break-5c-restored.log · Confirm the three break 5c assertion failures; restore build.ts and verify status and digest · 21:46  7 users, load averages: 2.40 2.54 2.81 · Exit status: 0 · SHA-256 0562629f13d639736bc071397f2780568b95afbd75875c0ad7685d6a4bf6a287
++
++#### Break 5d
++
++Diff with trailing whitespace removed from 603-break-5d-diff.log, SHA-256 034c0525db7e730ed14dd6383d595cf1e2ffc3a6051a749efd420a9da8c16405.
++
++```diff
++(lines omitted)
++diff --git a/apps/madbridge/src/tui/live/composition.ts b/apps/madbridge/src/tui/live/composition.ts
++index 6976d42..0a524f7 100644
++--- a/apps/madbridge/src/tui/live/composition.ts
+++++ b/apps/madbridge/src/tui/live/composition.ts
++@@ -67,7 +67,7 @@ export async function closeActive(state: PartialBuildState): Promise<void> {
++         const deadline = scheduler.wait(5000, { signal: controller.signal }).then(() => {
++           throw new Error(waitingForClosed ? "session close deadline" : "host fact drain deadline");
++         });
++-        await Promise.race([closeInFlight ? drained.finally(waitForClosed) : drained, deadline]);
+++        await Promise.race([drained, deadline]);
++       } finally { controller.abort(); }
++     }
++   } finally {
++(lines omitted)
++```
++
++Target assertions and all peer results from 607-break-5d-test.log, SHA-256 6bb6c86128e511d5076f03e7d73dd7d8e149c5ad2bfb78a6ed04bcd87e84229a.
++
++```text
++(lines omitted)
++test/phase3b/h3-close-active.test.ts:
++(pass) A returning close bounds the fact drain and releases every resource [5010.58ms]
++(pass) A rejected close bounds the fact drain and releases every resource [5011.73ms]
++(pass) An interrupted closing session bounds the fact drain and releases every resource [5011.54ms]
++(pass) A settled fact stream immediately cancels the close deadline in a child runtime [47.55ms]
++33 |   expect(observation.outcome).toBe("returned");
++34 | }, 10000);
++35 |
++36 | test("An in-flight interruption appends session_closed before closeActive releases the ledger", async () => {
++37 |   const observation = await observeInterruptedClose("completes");
++38 |   expect(observation.order).toEqual(["session_closed", "builder", "reviewer", "client", "ledger"]);
++                                 ^
++error: expect(received).toEqual(expected)
++
++  [
++-   "session_closed",
++    "builder",
++    "reviewer",
++    "client",
++    "ledger",
++  ]
++
++- Expected  - 1
+++ Received  + 0
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:38:29)
++(fail) An in-flight interruption appends session_closed before closeActive releases the ledger [6.57ms]
++42 |
++43 | test("A stalled interruption rejects within the close bound and releases every resource", async () => {
++44 |   const observation = await observeInterruptedClose("stalls");
++45 |   expect(observation.outcome).not.toBe("ceiling");
++46 |   expect(observation.elapsed).toBeLessThan(6500);
++47 |   expect(observation.outcome).toBe("session close deadline");
++                                   ^
++error: expect(received).toBe(expected)
++
++Expected: "session close deadline"
++Received: "returned"
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:47:31)
++(fail) A stalled interruption rejects within the close bound and releases every resource [5.15ms]
++(pass) An interruption that reaches closed immediately cancels the deadline in a child runtime [35.35ms]
++
++ 5 pass
++ 2 fail
++ 36 expect() calls
++Ran 7 tests across 1 file. [15.14s]
++Tue Dec  8 02:49:22 UTC 2026
++Exit status: 1
++```
++
++The restored path reported empty status and matching working and committed digests.
++- 609-break-5d-restored.log · Confirm break 5d target assertion and restore composition.ts · 21:50  7 users, load averages: 0.82 1.72 2.40 · Exit status: 0 · SHA-256 d864900ccf62b8991989bc7e6f7e1b9d5fc8e9bf59d9edb409f2789e673f6dd9
++
++#### Break 5e
++
++Diff with trailing whitespace removed from 610-break-5e-diff.log, SHA-256 9457b413941dbe5abe7e194f52205a5c726abb82927462120f31e5105329e6a6.
++
++```diff
++(lines omitted)
++diff --git a/apps/madbridge/src/tui/live/composition.ts b/apps/madbridge/src/tui/live/composition.ts
++index 6976d42..41243ce 100644
++--- a/apps/madbridge/src/tui/live/composition.ts
+++++ b/apps/madbridge/src/tui/live/composition.ts
++@@ -67,7 +67,9 @@ export async function closeActive(state: PartialBuildState): Promise<void> {
++         const deadline = scheduler.wait(5000, { signal: controller.signal }).then(() => {
++           throw new Error(waitingForClosed ? "session close deadline" : "host fact drain deadline");
++         });
++-        await Promise.race([closeInFlight ? drained.finally(waitForClosed) : drained, deadline]);
+++        let factsSettled = false;
+++        try { await Promise.race([drained.finally(() => { factsSettled = true; }), deadline]); }
+++        finally { if (closeInFlight && factsSettled) await waitForClosed(); }
++       } finally { controller.abort(); }
++     }
++   } finally {
++(lines omitted)
++```
++
++Target assertions and all peer results from 614-break-5e-test.log, SHA-256 7918df8867dc0e27c8c7ca646a4414985136adce99b69d6cd23a6244592a6228.
++
++```text
++(lines omitted)
++test/phase3b/h3-close-active.test.ts:
++(pass) A returning close bounds the fact drain and releases every resource [5012.95ms]
++(pass) A rejected close bounds the fact drain and releases every resource [5014.72ms]
++(pass) An interrupted closing session bounds the fact drain and releases every resource [5016.63ms]
++(pass) A settled fact stream immediately cancels the close deadline in a child runtime [53.46ms]
++(pass) An in-flight interruption appends session_closed before closeActive releases the ledger [28.75ms]
++40 |   expect(observation.elapsed).toBeLessThan(5000);
++41 | }, 10000);
++42 |
++43 | test("A stalled interruption rejects within the close bound and releases every resource", async () => {
++44 |   const observation = await observeInterruptedClose("stalls");
++45 |   expect(observation.outcome).not.toBe("ceiling");
++                                       ^
++error: expect(received).not.toBe(expected)
++
++Expected: not "ceiling"
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:45:35)
++(fail) A stalled interruption rejects within the close bound and releases every resource [6512.61ms]
++(pass) An interruption that reaches closed immediately cancels the deadline in a child runtime [76.26ms]
++
++ 6 pass
++ 1 fail
++ 36 expect() calls
++Ran 7 tests across 1 file. [21.73s]
++Tue Dec  8 02:50:36 UTC 2026
++Exit status: 1
++```
++
++The restored path reported empty status and matching working and committed digests.
++- 615-break-5e-restored.log · Confirm break 5e target assertion; restore composition.ts and compare status and digest · 21:50  7 users, load averages: 1.34 1.76 2.39 · Exit status: 0 · SHA-256 43f9f9d6e8318d4471240c2bb688d98885bb7310bbf42294be74db5a306d49fe
++
++#### Break 5f
++
++Diff with trailing whitespace removed from 616-break-5f-diff.log, SHA-256 f3f9eb41c534243e9af31a07b3ddb0ab578b0a2f387b201b79d821f57a0b4b5a.
++
++```diff
++(lines omitted)
++diff --git a/apps/madbridge/src/tui/live/composition.ts b/apps/madbridge/src/tui/live/composition.ts
++index 6976d42..d8ee583 100644
++--- a/apps/madbridge/src/tui/live/composition.ts
+++++ b/apps/madbridge/src/tui/live/composition.ts
++@@ -68,7 +68,7 @@ export async function closeActive(state: PartialBuildState): Promise<void> {
++           throw new Error(waitingForClosed ? "session close deadline" : "host fact drain deadline");
++         });
++         await Promise.race([closeInFlight ? drained.finally(waitForClosed) : drained, deadline]);
++-      } finally { controller.abort(); }
+++      } finally { if (!closeInFlight) controller.abort(); }
++     }
++   } finally {
++     const releases = await Promise.allSettled(state.adapters.map(async adapter => adapter.disconnect()));
++(lines omitted)
++```
++
++Target assertions and all peer results from 620-break-5f-test.log, SHA-256 a4f74912972e3d4f987f58509afc5723b4fb069fa5ae7239ec3fbc4278e88867.
++
++```text
++(lines omitted)
++test/phase3b/h3-close-active.test.ts:
++(pass) A returning close bounds the fact drain and releases every resource [5012.10ms]
++(pass) A rejected close bounds the fact drain and releases every resource [5014.26ms]
++(pass) An interrupted closing session bounds the fact drain and releases every resource [5014.99ms]
++(pass) A settled fact stream immediately cancels the close deadline in a child runtime [49.30ms]
++(pass) An in-flight interruption appends session_closed before closeActive releases the ledger [29.76ms]
++(pass) A stalled interruption rejects within the close bound and releases every resource [5009.20ms]
++48 |   expect(observation.order).toEqual(["builder", "reviewer", "client", "ledger"]);
++49 | }, 10000);
++50 |
++51 | test("An interruption that reaches closed immediately cancels the deadline in a child runtime", async () => {
++52 |   const child = await observeChild("h3-interrupted-close-child.ts");
++53 |   expect(child.elapsed).toBeLessThan(2500);
++                             ^
++error: expect(received).toBeLessThan(expected)
++
++Expected: < 2500
++Received: 5051.874958
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:53:25)
++(fail) An interruption that reaches closed immediately cancels the deadline in a child runtime [5058.94ms]
++
++ 6 pass
++ 1 fail
++ 36 expect() calls
++Ran 7 tests across 1 file. [25.20s]
++Tue Dec  8 02:51:03 UTC 2026
++Exit status: 1
++```
++
++The restored path reported empty status and matching working and committed digests.
++- 621-break-5f-restored.log · Confirm break 5f target assertion; restore composition.ts and compare status and digest · 21:51  7 users, load averages: 1.26 1.71 2.35 · Exit status: 0 · SHA-256 dd62ce044e782751dd306680e8a69a9825532e6340327105d5d87838956fcba8
++
++#### Break 1c
++
++Diff with trailing whitespace removed from 622-break-1c-diff.log, SHA-256 b90f4b99045e8273eeb56c065616822567fdfc60c8947142d06ca5fe7f54b08e.
++
++```diff
++(lines omitted)
++diff --git a/apps/madbridge/src/tui/live/composition.ts b/apps/madbridge/src/tui/live/composition.ts
++index 6976d42..f04a6a0 100644
++--- a/apps/madbridge/src/tui/live/composition.ts
+++++ b/apps/madbridge/src/tui/live/composition.ts
++@@ -43,7 +43,7 @@ export function createStartAttesters(): LiveBuildInput["attesterFor"] {
++
++ export async function closeActive(state: PartialBuildState): Promise<void> {
++   let closeInFlight = false;
++-  try {
+++  {
++     try {
++       const phase = (await state.client!.getSnapshot()).phase;
++       closeInFlight = phase === "interrupted" || phase === "closing";
++@@ -70,7 +70,8 @@ export async function closeActive(state: PartialBuildState): Promise<void> {
++         await Promise.race([closeInFlight ? drained.finally(waitForClosed) : drained, deadline]);
++       } finally { controller.abort(); }
++     }
++-  } finally {
+++  }
+++  {
++     const releases = await Promise.allSettled(state.adapters.map(async adapter => adapter.disconnect()));
++     try { await state.client?.close(); } finally { state.ledger?.close(); }
++     for (const release of releases) if (release.status === "rejected") throw release.reason;
++(lines omitted)
++```
++
++Target assertions and all peer results from 626-break-1c-test.log, SHA-256 f5af71d54f7a5aeaba3b3407941566b8be22f068eafa5af14ee448f3bbef7be5.
++
++```text
++(lines omitted)
++test/phase3b/h3-close-active.test.ts:
++15 |     expect(observation.elapsed).toBeLessThan(6500);
++16 |     expect(observation.outcome).toBe("host fact drain deadline");
++17 |     expect(observation.drained).toEqual(["begin"]);
++18 |     expect(observation.startingPhase).toBe(mode === "interrupted" ? "closing" : "active");
++19 |     expect(observation.terminations).toBe(1);
++20 |     expect(observation.released).toEqual(["builder", "reviewer", "client", "ledger"]);
++                                      ^
++error: expect(received).toEqual(expected)
++
++- [
++-   "builder",
++-   "reviewer",
++-   "client",
++-   "ledger",
++- ]
+++ []
++
++- Expected  - 6
+++ Received  + 1
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:20:34)
++(fail) A returning close bounds the fact drain and releases every resource [5011.52ms]
++15 |     expect(observation.elapsed).toBeLessThan(6500);
++16 |     expect(observation.outcome).toBe("host fact drain deadline");
++17 |     expect(observation.drained).toEqual(["begin"]);
++18 |     expect(observation.startingPhase).toBe(mode === "interrupted" ? "closing" : "active");
++19 |     expect(observation.terminations).toBe(1);
++20 |     expect(observation.released).toEqual(["builder", "reviewer", "client", "ledger"]);
++                                      ^
++error: expect(received).toEqual(expected)
++
++- [
++-   "builder",
++-   "reviewer",
++-   "client",
++-   "ledger",
++- ]
+++ []
++
++- Expected  - 6
+++ Received  + 1
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:20:34)
++(fail) A rejected close bounds the fact drain and releases every resource [5011.41ms]
++15 |     expect(observation.elapsed).toBeLessThan(6500);
++16 |     expect(observation.outcome).toBe("host fact drain deadline");
++17 |     expect(observation.drained).toEqual(["begin"]);
++18 |     expect(observation.startingPhase).toBe(mode === "interrupted" ? "closing" : "active");
++19 |     expect(observation.terminations).toBe(1);
++20 |     expect(observation.released).toEqual(["builder", "reviewer", "client", "ledger"]);
++                                      ^
++error: expect(received).toEqual(expected)
++
++- [
++-   "builder",
++-   "reviewer",
++-   "client",
++-   "ledger",
++- ]
+++ []
++
++- Expected  - 6
+++ Received  + 1
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:20:34)
++(fail) An interrupted closing session bounds the fact drain and releases every resource [5014.41ms]
++(pass) A settled fact stream immediately cancels the close deadline in a child runtime [57.15ms]
++(pass) An in-flight interruption appends session_closed before closeActive releases the ledger [28.96ms]
++43 | test("A stalled interruption rejects within the close bound and releases every resource", async () => {
++44 |   const observation = await observeInterruptedClose("stalls");
++45 |   expect(observation.outcome).not.toBe("ceiling");
++46 |   expect(observation.elapsed).toBeLessThan(6500);
++47 |   expect(observation.outcome).toBe("session close deadline");
++48 |   expect(observation.order).toEqual(["builder", "reviewer", "client", "ledger"]);
++                                 ^
++error: expect(received).toEqual(expected)
++
++- [
++-   "builder",
++-   "reviewer",
++-   "client",
++-   "ledger",
++- ]
+++ []
++
++- Expected  - 6
+++ Received  + 1
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:48:29)
++(fail) A stalled interruption rejects within the close bound and releases every resource [5010.20ms]
++(pass) An interruption that reaches closed immediately cancels the deadline in a child runtime [75.63ms]
++
++ 3 pass
++ 4 fail
++ 39 expect() calls
++Ran 7 tests across 1 file. [20.22s]
++Tue Dec  8 02:51:43 UTC 2026
++Exit status: 1
++```
++
++The restored path reported empty status and matching working and committed digests.
++- 627-break-1c-restored.log · Confirm break 1c target assertion; restore composition.ts and compare status and digest · 21:51  7 users, load averages: 1.37 1.68 2.31 · Exit status: 0 · SHA-256 97ffb94beb6b969aceecf6c48dced58672f865aeca3c8a6f9284dc0d6e98b4ca
++
++#### Break 1d
++
++Diff with trailing whitespace removed from 628-break-1d-diff.log, SHA-256 0309037c4a70fa6b0823a2f89e894aa31dd2d632265d8852f401a62e17a3e095.
++
++```diff
++(lines omitted)
++diff --git a/apps/madbridge/src/tui/live/composition.ts b/apps/madbridge/src/tui/live/composition.ts
++index 6976d42..1dd681c 100644
++--- a/apps/madbridge/src/tui/live/composition.ts
+++++ b/apps/madbridge/src/tui/live/composition.ts
++@@ -67,7 +67,8 @@ export async function closeActive(state: PartialBuildState): Promise<void> {
++         const deadline = scheduler.wait(5000, { signal: controller.signal }).then(() => {
++           throw new Error(waitingForClosed ? "session close deadline" : "host fact drain deadline");
++         });
++-        await Promise.race([closeInFlight ? drained.finally(waitForClosed) : drained, deadline]);
+++        void deadline.catch(() => {});
+++        await (closeInFlight ? drained.finally(() => Promise.race([waitForClosed(), deadline])) : drained);
++       } finally { controller.abort(); }
++     }
++   } finally {
++(lines omitted)
++```
++
++Target assertions and all peer results from 632-break-1d-test.log, SHA-256 06fe5ad9d482b601858d35b06ad24f75f7f892e5226384bcdf4d71eddc99de3b.
++
++```text
++(lines omitted)
++test/phase3b/h3-close-active.test.ts:
++ 9 | ] as const;
++10 |
++11 | for (const [mode, name] of cases) {
++12 |   test(name, async () => {
++13 |     const observation = await observeDrain(mode);
++14 |     expect(observation.outcome).not.toBe("ceiling");
++                                         ^
++error: expect(received).not.toBe(expected)
++
++Expected: not "ceiling"
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:14:37)
++(fail) A returning close bounds the fact drain and releases every resource [6514.10ms]
++ 9 | ] as const;
++10 |
++11 | for (const [mode, name] of cases) {
++12 |   test(name, async () => {
++13 |     const observation = await observeDrain(mode);
++14 |     expect(observation.outcome).not.toBe("ceiling");
++                                         ^
++error: expect(received).not.toBe(expected)
++
++Expected: not "ceiling"
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:14:37)
++(fail) A rejected close bounds the fact drain and releases every resource [6513.60ms]
++ 9 | ] as const;
++10 |
++11 | for (const [mode, name] of cases) {
++12 |   test(name, async () => {
++13 |     const observation = await observeDrain(mode);
++14 |     expect(observation.outcome).not.toBe("ceiling");
++                                         ^
++error: expect(received).not.toBe(expected)
++
++Expected: not "ceiling"
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:14:37)
++(fail) An interrupted closing session bounds the fact drain and releases every resource [6511.40ms]
++(pass) A settled fact stream immediately cancels the close deadline in a child runtime [44.73ms]
++(pass) An in-flight interruption appends session_closed before closeActive releases the ledger [28.80ms]
++(pass) A stalled interruption rejects within the close bound and releases every resource [5008.11ms]
++(pass) An interruption that reaches closed immediately cancels the deadline in a child runtime [71.75ms]
++
++ 4 pass
++ 3 fail
++ 21 expect() calls
++Ran 7 tests across 1 file. [24.71s]
++Tue Dec  8 02:52:52 UTC 2026
++Exit status: 1
++```
++
++The restored path reported empty status and matching working and committed digests.
++- 633-break-1d-restored.log · Confirm break 1d target assertion; restore composition.ts and compare status and digest · 21:52  7 users, load averages: 1.51 1.65 2.25 · Exit status: 0 · SHA-256 8fbed966a6102e6a58f49a9e0a0228d799f27814c021cbd5e660a88b2da67111
++
++#### Break 1e
++
++Diff with trailing whitespace removed from 634-break-1e-diff.log, SHA-256 52bcd24ce58a974c818fe14cc745a9d9035dbc8dec799aaf6b84e4958f45a2e8.
++
++```diff
++(lines omitted)
++diff --git a/apps/madbridge/src/tui/live/composition.ts b/apps/madbridge/src/tui/live/composition.ts
++index 6976d42..0ba21a8 100644
++--- a/apps/madbridge/src/tui/live/composition.ts
+++++ b/apps/madbridge/src/tui/live/composition.ts
++@@ -68,7 +68,7 @@ export async function closeActive(state: PartialBuildState): Promise<void> {
++           throw new Error(waitingForClosed ? "session close deadline" : "host fact drain deadline");
++         });
++         await Promise.race([closeInFlight ? drained.finally(waitForClosed) : drained, deadline]);
++-      } finally { controller.abort(); }
+++      } finally { /* Wait runs to its deadline. */ }
++     }
++   } finally {
++     const releases = await Promise.allSettled(state.adapters.map(async adapter => adapter.disconnect()));
++(lines omitted)
++```
++
++Target assertions and all peer results from 638-break-1e-test.log, SHA-256 3f781f94eda27aa9d46676bc4c0718dd81f196447522c6ff626a6f3568cc104c.
++
++```text
++(lines omitted)
++test/phase3b/h3-close-active.test.ts:
++(pass) A returning close bounds the fact drain and releases every resource [5011.68ms]
++(pass) A rejected close bounds the fact drain and releases every resource [5015.74ms]
++(pass) An interrupted closing session bounds the fact drain and releases every resource [5016.00ms]
++22 | }
++23 |
++24 | test("A settled fact stream immediately cancels the close deadline in a child runtime", async () => {
++25 |   const child = await observeChild("h3-drain-child.ts");
++26 |   expect(child.code).not.toBe("ceiling");
++27 |   expect(child.elapsed).toBeLessThan(2500);
++                             ^
++error: expect(received).toBeLessThan(expected)
++
++Expected: < 2500
++Received: 5047.808041
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:27:25)
++(fail) A settled fact stream immediately cancels the close deadline in a child runtime [5054.78ms]
++(pass) An in-flight interruption appends session_closed before closeActive releases the ledger [33.81ms]
++(pass) A stalled interruption rejects within the close bound and releases every resource [5010.57ms]
++48 |   expect(observation.order).toEqual(["builder", "reviewer", "client", "ledger"]);
++49 | }, 10000);
++50 |
++51 | test("An interruption that reaches closed immediately cancels the deadline in a child runtime", async () => {
++52 |   const child = await observeChild("h3-interrupted-close-child.ts");
++53 |   expect(child.elapsed).toBeLessThan(2500);
++                             ^
++error: expect(received).toBeLessThan(expected)
++
++Expected: < 2500
++Received: 5045.413958000001
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-close-active.test.ts:53:25)
++(fail) An interruption that reaches closed immediately cancels the deadline in a child runtime [5052.78ms]
++
++ 5 pass
++ 2 fail
++ 31 expect() calls
++Ran 7 tests across 1 file. [30.21s]
++Tue Dec  8 02:53:25 UTC 2026
++Exit status: 1
++```
++
++The restored path reported empty status and matching working and committed digests.
++- 639-break-1e-restored.log · Confirm break 1e target assertion; restore composition.ts and compare status and digest · 21:53  7 users, load averages: 1.25 1.56 2.19 · Exit status: 0 · SHA-256 52c98b4b6e9e9882fe2f2ac0eaeec305685ac0626c71d616961fd3ae3c1b5174
++
++#### Break 1f
++
++Diff with trailing whitespace removed from 640-break-1f-diff.log, SHA-256 b348186cfce26be5e1231af913a7baf84e76ed6f6a2506e8e7d475484345f181.
++
++```diff
++(lines omitted)
++diff --git a/apps/madbridge/src/tui/live/composition.ts b/apps/madbridge/src/tui/live/composition.ts
++index 6976d42..1e005d6 100644
++--- a/apps/madbridge/src/tui/live/composition.ts
+++++ b/apps/madbridge/src/tui/live/composition.ts
++@@ -104,7 +104,7 @@ export async function composeLiveSession(start: Start): Promise<Result> {
++     let closing: Promise<void> | undefined;
++     const close = () => closing ??= closeActive(built.state);
++     if (!built.state.client || built.snapshot.phase !== "active") {
++-      await close().catch(() => {});
+++      await close();
++       return failed("activate");
++     }
++     try { await start.present(built.state.client); }
++(lines omitted)
++```
++
++Target assertions and all peer results from 644-break-1f-test.log, SHA-256 852c15d27711469fa7fc78ded3ee867348db2a4a060d2ae01588ba17ff35e9af.
++
++```text
++(lines omitted)
++test/phase3b/h3-composition-failures.test.ts:
++ 9 |   expect(cases).toHaveLength(2);
++10 |   for (const [index, step] of (["activate", "present"] as const).entries()) {
++11 |     const observation = cases[index];
++12 |     expect(observation.calls).toEqual(["preflight", "build", ...(step === "present" ? ["present"] : []), "snapshot", "facts"]);
++13 |     expect(observation.released).toEqual(["builder", "reviewer", "client", "ledger"]);
++14 |     expect(observation.threw).toBe(false);
++                                   ^
++error: expect(received).toBe(expected)
++
++Expected: false
++Received: true
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-composition-failures.test.ts:14:31)
++(fail) Activate and present report their own failures after a rejected close releases resources [75.68ms]
++
++ 0 pass
++ 1 fail
++ 6 expect() calls
++Ran 1 test across 1 file. [89.00ms]
++Tue Dec  8 02:53:28 UTC 2026
++Exit status: 1
++```
++
++The restored path reported empty status and matching working and committed digests.
++- 645-break-1f-restored.log · Confirm break 1f target assertion; restore composition.ts and compare status and digest · 21:53  7 users, load averages: 1.25 1.56 2.19 · Exit status: 0 · SHA-256 77040b75fccdc2f1dc7699a432b60f5ceb9c8dc878a504a2eed79e1de7a3896a
++
++#### Break 1g
++
++Diff with trailing whitespace removed from 646-break-1g-diff.log, SHA-256 4432d7d1eb3987accf6c4484de4cb4606b44f872ff638dc715a6df93e479ac8b.
++
++```diff
++(lines omitted)
++diff --git a/apps/madbridge/src/tui/live/composition.ts b/apps/madbridge/src/tui/live/composition.ts
++index 6976d42..a11c6b1 100644
++--- a/apps/madbridge/src/tui/live/composition.ts
+++++ b/apps/madbridge/src/tui/live/composition.ts
++@@ -108,7 +108,7 @@ export async function composeLiveSession(start: Start): Promise<Result> {
++       return failed("activate");
++     }
++     try { await start.present(built.state.client); }
++-    catch { await close().catch(() => {}); return failed("present"); }
+++    catch { await close(); return failed("present"); }
++     return { exitCode: 0, close };
++   } finally {
++     caller.removeEventListener("abort", abort);
++(lines omitted)
++```
++
++Target assertions and all peer results from 650-break-1g-test.log, SHA-256 3aaf334405a30c46f175ae7f3f7a65dfcfc041637836585230dfa3dd80d192cb.
++
++```text
++(lines omitted)
++test/phase3b/h3-composition-failures.test.ts:
++ 9 |   expect(cases).toHaveLength(2);
++10 |   for (const [index, step] of (["activate", "present"] as const).entries()) {
++11 |     const observation = cases[index];
++12 |     expect(observation.calls).toEqual(["preflight", "build", ...(step === "present" ? ["present"] : []), "snapshot", "facts"]);
++13 |     expect(observation.released).toEqual(["builder", "reviewer", "client", "ledger"]);
++14 |     expect(observation.threw).toBe(false);
++                                   ^
++error: expect(received).toBe(expected)
++
++Expected: false
++Received: true
++
++      at <anonymous> (/Users/michaeldaley/builds/h3-r1/tui/test/phase3b/h3-composition-failures.test.ts:14:31)
++(fail) Activate and present report their own failures after a rejected close releases resources [76.25ms]
++
++ 0 pass
++ 1 fail
++ 10 expect() calls
++Ran 1 test across 1 file. [89.00ms]
++Tue Dec  8 02:53:32 UTC 2026
++Exit status: 1
++```
++
++The restored path reported empty status and matching working and committed digests.
++- 651-break-1g-restored.log · Confirm break 1g target assertion; restore composition.ts and compare status and digest · 21:53  7 users, load averages: 1.23 1.55 2.18 · Exit status: 0 · SHA-256 15bc61d692ab4fca7c01d28183fb4aa69338c1f5716cbcdaf8bea7d2a49af348
++
++Breaks 5a and 5b failed at the two-host assertion. Break 5c reached the resolution assertion in each of its three invalid-identity cases. Break 5d reached the durable append ordering assertion and also failed the stalled-close outcome. Break 5e reached the stalled-close ceiling assertion. Break 5f reached the child duration assertion. Replayed break 1d kept the post-drain phase wait bounded and attached a deadline rejection handler while the unbounded drain ran. Each of the three legacy drain tests failed at its ceiling assertion. In 1c the three original cleanup assertions failed, as did the new stalled-close cleanup assertion. In 1e both child cancellation cases reached the duration assertion. Breaks 1f and 1g reached the original rejected-close propagation check. All changed break paths were restored before the next commit. There were no inconclusive test runs. B15 assigned the two restated breaks to the Founder as recorded above.
++
++### Current source transcript digests
++
++```text
++e32ea343f50519cfd8248720acbaddf11218049b0f37a26ab394cbb29fec872e  corrected-2/founder-close.json
++c5535559e2c7494f47880e0b4f0c62883ba26fc93bc5a3cc6542a82b5459da6d  corrected-2/rejection-founder.json
++629429828a8d56161b287a7bbd055fa6c713a4a9d6e31b3c08f1cf0f91a8ac75  corrected-2/rejection-interrupt.json
++2fac16c10734d1fdb617853ec9327d3222ffef59fcf4ceb9169e3e9072d221db  corrected-2/pty-refusal.json
++```
++
++### Command receipts and log numbers
++
++The number sequence began at 488. The following receipts include every pre-closing command log. For wait receipts the second line is the first load reading and the log retains all later readings. The gates follow the closing commit and are reported in the PR body and final report.
++
++- 488-governed-version.log · /Users/michaeldaley/builds/codex-governed-0.167.0/node_modules/.bin/codex --version · 18:12  6 users, load averages: 1.67 2.14 2.16 · Exit status: 0 · SHA-256 87ed8ef01a353f5cb1b62038d7afd96c38724c584398f85d0ee0ace244f81313
++- 489-pwd.log · pwd · 18:12  6 users, load averages: 2.02 2.20 2.18 · Exit status: 0 · SHA-256 d18d252027db1312c3c85de44e7cff238eccbcb024d143874c6c6635e024d412
++- 490-branch.log · git -C tui branch --show-current · 18:12  6 users, load averages: 2.02 2.20 2.18 · Exit status: 0 · SHA-256 a62e54430d5f228f9d1a733c6a185731b17e2229f31c07bb3336f83c3b07605b
++- 491-head.log · git -C tui rev-parse HEAD · 18:12  6 users, load averages: 2.02 2.20 2.18 · Exit status: 0 · SHA-256 4e284fe8d1cd7d7173ba31e0f81d3cb093bfcb6e72178e7593a547445a1e2922
++- 492-git-name.log · git -C tui config user.name · 18:12  6 users, load averages: 2.02 2.20 2.18 · Exit status: 0 · SHA-256 720c4ecfc6695a656f0ab15d4714eb3cf8b8f4b2b56b4c48ad6ff79ec873f380
++- 493-git-email.log · git -C tui config user.email · 18:12  6 users, load averages: 2.02 2.20 2.18 · Exit status: 0 · SHA-256 7cc1fbfb0b99b6693fba581612ce3c104dd518705f4dfc8eccc09ed56a2f067f
++- 494-runtime.log · export PATH="/Users/michaeldaley/.bun/bin:$PATH"; command -v bun; command -v bunx; shasum -a 256 /Users/michaeldaley/.bun/bin/bun; bun --version; bun --revision · 18:12  6 users, load averages: 2.46 2.29 2.21 · Mon Dec  7 23:12:27 UTC 2026 to Mon Dec  7 23:12:27 UTC 2026 · Exit status: 1 · SHA-256 34a9776f9d31088d63c6efe2bf17327534b16f0919fef87132f9c1385720fb58
++- 495-runtime.log · export PATH="/Users/michaeldaley/.bun/bin:$PATH"; command -v bun; command -v bunx; shasum -a 256 /Users/michaeldaley/.bun/bin/bun; readlink /Users/michaeldaley/.bun/bin/bunx; bun --version; bun --revision · 18:30  6 users, load averages: 2.78 2.82 2.58 · Mon Dec  7 23:30:17 UTC 2026 to Mon Dec  7 23:30:17 UTC 2026 · Exit status: 1 · SHA-256 07831d56556a9bbdd7df718a4021988800eb6a2e2a3abe545c1e06715c291f61
++- 496-runtime-rule.log · rg -A 3 '^THE TEST RUNTIME' prompt/builder-prompt-h3-codex-macbook.md · 18:30  6 users, load averages: 2.63 2.79 2.57 · Exit status: 0 · SHA-256 4c0abd03bf2a5cd944062b5c2b1ee9ce8f9864ad97a16720b37a43ccddded235
++- 497-runtime-corrected.log · export PATH="/Users/michaeldaley/.bun/bin:$PATH"; command -v bun; command -v bunx; shasum -a 256 /Users/michaeldaley/.bun/bin/bun; readlink /Users/michaeldaley/.bun/bin/bunx; bun --version; bun -e 'process.stdout.write(Bun.revision)' · 18:49  up 1 day, 21:45, 6 users, load averages: 5.70 2.81 2.38 · Mon Dec  7 23:49:02 UTC 2026 to Mon Dec  7 23:49:02 UTC 2026 · Exit status: 0 · SHA-256 92bab0b61a5a019c28fc863cd8cb4d13fbc356dc2161bc0d303f64a05e6d997b
++- 498-prompt-hashes.log · prompt_check · 18:49  6 users, load averages: 7.97 3.33 2.57 · Exit status: 0 · SHA-256 17b350d370e132d7328ac86c3ce756662c80ea0e5d47e1efbcee71dd8b6428f8
++- 499-prompt-list.log · ls -A prompt · 18:49  6 users, load averages: 7.97 3.33 2.57 · Exit status: 0 · SHA-256 07a7e8334ef55cd51db57d889b16aabb93c778408572f93852e7c75cd5275821
++- 500-origin-main.log · git -C tui rev-parse origin/main · 18:49  7 users, load averages: 6.81 3.31 2.57 · Exit status: 0 · SHA-256 f703028a6ab22fce2138a02c84877effafef6d27c2881ceb84f9fed2260806ac
++- 501-head.log · git -C tui rev-parse HEAD · 18:49  7 users, load averages: 6.81 3.31 2.57 · Exit status: 0 · SHA-256 3b32f8359d64c0289381adfa0f5b7fa64d427d5f1812777e188ffd8c0d2f057d
++- 502-origin-branch.log · git -C tui rev-parse origin/build/3b-h3-r1 · 18:49  7 users, load averages: 6.81 3.31 2.57 · Exit status: 0 · SHA-256 208ae324accd35795beda11d67f621bb6a310862be85057ff2784fa3117e61e9
++- 503-commit-count.log · git -C tui rev-list --count af3099e187e8f87b9e751eade18f8641fd5ffd3c..HEAD · 18:49  7 users, load averages: 6.81 3.31 2.57 · Exit status: 0 · SHA-256 54292eed161b64a9ab544126da5bdfef72539df9b5b88805d247527e721cc9f6
++- 504-worktree.log · git -C tui status --porcelain --untracked-files=all · 18:49  7 users, load averages: 6.81 3.31 2.57 · Exit status: 0 · SHA-256 f2b8adb2c2c02e9e0821dff5b6293a27103c273ba5c7ec828689297cba74f19d
++- 505-stash.log · git -C tui stash list · 18:49  7 users, load averages: 6.81 3.31 2.57 · Exit status: 0 · SHA-256 05c94aa386a0e61ca95d759028e7ea6b72dc803f54d4f0ccf79b5853e4805c14
++- 506-build-log-hash.log · shasum -a 256 tui/docs/verification/phase-3b-h3-build-log.md · 18:49  7 users, load averages: 6.81 3.31 2.57 · Exit status: 0 · SHA-256 97b8f8a7fec57348dc37f4daab3cc15a3074c39ea2e499bded21a5ed7591b5b9
++- 507-packet-hash.log · shasum -a 256 tui/docs/verification/phase-3b-h3-evidence.md · 18:49  7 users, load averages: 6.81 3.31 2.57 · Exit status: 0 · SHA-256 c157a85ae27e2b1fc421eca7230c0f4717e5e5aa9dbc2ee6face1b254b187166
++- 508-build-hash.log · shasum -a 256 tui/packages/supervisor/src/build.ts · 18:49  7 users, load averages: 6.81 3.31 2.57 · Exit status: 0 · SHA-256 9cf63e9c52f22b070a3c0f0f9e4624b2fd4204d7e83b5a7344ddb985ba0f587a
++- 509-build-pin.log · sed -n 30p tui/test/phase3a/harness-separation.test.ts · 18:49  7 users, load averages: 6.43 3.29 2.57 · Exit status: 0 · SHA-256 3695b5e363df415eb1ae50cbb0f23a98aeac5fdce79567310ac78ca6d9f858ac
++- 510-pr-list.log · ls -A pr · 18:49  7 users, load averages: 6.43 3.29 2.57 · Exit status: 0 · SHA-256 35b94403b0d21691dc437ea53bc2945900937147503a8059981944b833b26d32
++- 511-pr-hashes.log · shasum -a 256 pr/h3-halt-1-report.md pr/h3-report-1.md pr/pr-body.md pr/pr-title.txt · 18:49  7 users, load averages: 6.43 3.29 2.57 · Exit status: 0 · SHA-256 38c2e922277bbef95b98a1ec30b5a23e4b3d9c233a16c4975b0095ddaecc5280
++- 512-first-session-list.log · ls -A first-session · 18:49  7 users, load averages: 6.43 3.29 2.57 · Exit status: 0 · SHA-256 24496a9dd65849ef6a072095a04dc306bec0c0923a38ad562fd5693319d4a543
++- 513-first-session-hashes.log · shasum -a 256 first-session/evidence-SHA256.txt first-session/logs-index.txt · 18:49  7 users, load averages: 6.43 3.29 2.57 · Exit status: 0 · SHA-256 fa37946adb4efe9b0d4e921dafa8557b5a1f922d1673786bc5069334f4dd9ac6
++- 514-logs-list.log · ls -A logs · 18:49  7 users, load averages: 6.43 3.29 2.57 · Exit status: 0 · SHA-256 a9408bc764b68c7ffecfc71ec6a61d46c6a51ea00c5cd428060cfd46fa2a2218
++- 515-evidence-list.log · ls -A evidence · 18:49  7 users, load averages: 6.43 3.29 2.57 · Exit status: 0 · SHA-256 20f44e92ad887f80b96a84c24e9c91c416e156da0e35d6871f4df0f1c517670a
++- 516-platform.log · uname -sm · 18:49  7 users, load averages: 6.43 3.29 2.57 · Exit status: 0 · SHA-256 9db431d4f0ed50a9b46979ac43a6badf52afd61fcd537b96aac9b3c11b90e625
++- 517-macos-version.log · sw_vers -productVersion · 18:49  7 users, load averages: 6.43 3.29 2.57 · Exit status: 0 · SHA-256 647f05bccac8c9ecc6c318b55c10ee0f00e6acfad3d5c770ce0bb73f645091c0
++- 518-macos-build.log · sw_vers -buildVersion · 18:49  7 users, load averages: 6.43 3.29 2.57 · Exit status: 0 · SHA-256 83579c08d0438fb2b765d10f29adf10e081dc3334473e65e6a283ddbf2bc29f9
++- 519-node-version.log · node --version · 18:49  7 users, load averages: 6.43 3.29 2.57 · Exit status: 0 · SHA-256 0ecb4f62ef3eb13fd986c732bf0c66d86355d940b0009c42c1eab6831549e5f6
++- 520-baseline-rules.log · rg -n '^5\. |^6\. ' prompt/builder-prompt-h3-codex-macbook.md · 18:49  7 users, load averages: 6.15 3.29 2.57 · Exit status: 0 · SHA-256 f88251f6524648c2d2256ac5e53d09b2ff34ca5e8af1eefffc0ad3ec2fded105
++- 521-baseline-install-wait.log · Read one-minute load every 30 seconds for up to 20 minutes · 18:49  7 users, load averages: 5.66 3.23 2.56 · Exit status: 0 · SHA-256 b2f95adc55ec2d36d8c4b99dac14af5ea16c158009c9aee8d6f3967e08291b85
++- 522-baseline-lock-before.log · shasum -a 256 tui/bun.lock · 18:49  7 users, load averages: 5.45 3.23 2.56 · Exit status: 0 · SHA-256 87953b301fd30ce13d241260d3aceb06cad229c1d2d75b0feee5a9c1d1b53989
++- 523-h3-authority.log · git -C tui show HEAD:docs/decisions/DEC-20261201-01-m4-records-and-h3.md · 18:49  7 users, load averages: 5.22 3.25 2.58 · Exit status: 0 · SHA-256 9628ca159f89e94fc0c69b1274fb1e4ca84eddafcaf967c007fb943e5da1895f
++- 524-h3-authority-hash.log · git -C tui show HEAD:docs/decisions/DEC-20261201-01-m4-records-and-h3.md | shasum -a 256 · 18:50  7 users, load averages: 5.35 3.34 2.62 · Exit status: 0 · SHA-256 d2bc6210348dcd603fadd43183158db951bb84e01f385ab083493eca5b0fe225
++- 525-first-report-tests.log · rg -n -A 28 'tests by file|Twenty-two|22 tests|Tests added' pr/h3-report-1.md · 18:50  7 users, load averages: 5.00 3.30 2.61 · Exit status: 1 · SHA-256 2cdb861b9eb1665e132f73de4a87ceacb7b315cf194f2d79ece77e7fd216826b
++- 526-first-report-list.log · head -n 120 pr/h3-report-1.md · 18:50  7 users, load averages: 4.68 3.27 2.60 · Exit status: 0 · SHA-256 86f96f7b5805a4b0a5f705a54e0b356af66ba61383f0398d28793e4a5ef8e369
++- 527-report-test-section.log · rg -n '^4\.|^R[1-7] |2219 pass' pr/h3-report-1.md · 18:50  7 users, load averages: 4.63 3.32 2.63 · Exit status: 0 · SHA-256 276a0a6e935c77caf7dcb80675dcf36fee31f6c7778cca85b55a1be355f6444a
++- 528-baseline-install.log · cd tui; verify pinned Bun paths and digest; bun install --frozen-lockfile · 20:09  up 1 day, 23:06, 7 users, load averages: 1.80 1.73 1.67 · Tue Dec  8 01:09:51 UTC 2026 to Tue Dec  8 01:09:54 UTC 2026 · Exit status: 0 · SHA-256 2de869ec58d192aeacd4f2ba3654d807ea367a6db02b21f21e60eea9fddd3816
++- 529-baseline-lock-after.log · shasum -a 256 tui/bun.lock · 20:10  7 users, load averages: 1.91 1.76 1.68 · Exit status: 0 · SHA-256 356eb5af5433272f38a23b846aaa2da72e4090e35a6eca6bdd549d3f17553a95
++- 530-baseline-install-status.log · git -C tui status --porcelain --untracked-files=all · 20:10  7 users, load averages: 1.91 1.76 1.68 · Exit status: 0 · SHA-256 d9d452b8db8b28c89e47db8abc4a71dc2390cbf1342949b671ea8386d992c9ae
++- 531-install-mode-change.log · git -C tui diff --summary -- packages/founder-act/src/main.ts · 20:10  7 users, load averages: 2.80 1.95 1.75 · Exit status: 0 · SHA-256 e4f4863b3141ec4c690fbdd4f1f22a477e47dd59c592a355ea4a306a1eb5cbaa
++- 532-install-mode-restored.log · chmod a-x tui/packages/founder-act/src/main.ts && git -C tui status --porcelain --untracked-files=all · 20:10  7 users, load averages: 2.97 2.00 1.77 · Exit status: 0 · SHA-256 9cec9f94d8a7ae90701375f176985d8a480aa56ba1563545a074f79c57f3ec4c
++- 533-baseline-tsc.log · cd tui; verify pinned Bun paths and digest; bunx tsc --noEmit · 20:14  up 1 day, 23:11, 7 users, load averages: 1.79 1.95 1.80 · Tue Dec  8 01:14:51 UTC 2026 to Tue Dec  8 01:14:55 UTC 2026 · Exit status: 0 · SHA-256 be83e41b9e81b85c5e6459e616d722070f972a86d7e9b377359a465891f73d55
++- 534-baseline-suite-runtime.log · Verify pinned Bun, then run bun --version and bun -e 'process.stdout.write(Bun.revision)' · 20:15  up 1 day, 23:12, 7 users, load averages: 2.15 2.03 1.84 · Tue Dec  8 01:15:31 UTC 2026 to Tue Dec  8 01:15:32 UTC 2026 · Exit status: 0 · SHA-256 0b06a8f4cad1f6c4a7f59793f9c436add45e4923e7461cf276cbe35bb0d56c9b
++- 535-baseline-suite-wait.log · Read one-minute load every 30 seconds for up to 20 minutes · 20:29  up 1 day, 23:26, 7 users, load averages: 2.26 1.99 1.91 · Exit status: 0 · SHA-256 92867956e43bf9b1a4840eafa3c4f18ff81a43cc900fbe727e42ea553fd1ae6b
++- 537-baseline-suite.log · cd tui; verify pinned Bun paths and digest; bun test · 20:29  up 1 day, 23:26, 7 users, load averages: 1.78 1.90 1.88 · Tue Dec  8 01:29:58 UTC 2026 to Tue Dec  8 01:36:36 UTC 2026 · Exit status: 0 · SHA-256 6724f08a5974dd60e3fd5e2888a617356defbb4f47734b6e5a9c713393f0db26
++- 538-terminator-source.log · sed -n 540,615p tui/packages/supervisor/src/build.ts · 20:29  7 users, load averages: 2.16 1.98 1.91 · Exit status: 0 · SHA-256 55de6e9a7e51ff6cc2d80c596484bb5e4c5ba12c63948d99386975ce1941d459
++- 539-close-and-tests.log · Read closeActive and H3 containment test names · 20:29  7 users, load averages: 1.98 1.94 1.90 · Exit status: 0 · SHA-256 df00d2de359c1392c8b1913e541c48d8ad29a4df10f1f1208a8ea6f51d4e9c7b
++- 540-authority-list.log · Extract authority path and SHA-256 pairs from the binding prompt · 20:29  7 users, load averages: 1.93 1.93 1.89 · Exit status: 0 · SHA-256 404a464e0116955c12bc1ab7772d41f463b056193368bfdf62611c29aeef18c3
++- 541-authority-checks.log · Verify authority hashes against git -C tui show HEAD:PATH and check issued acts for signatures · 20:30  7 users, load averages: 2.19 1.98 1.91 · Exit status: 0 · SHA-256 c410760265bc27883126708c6c9b94663fcd0e2ae2cae73af86ec2c249628ad6
++- 542-first-session-added-tests.log · sed -n 220,254p pr/h3-report-1.md · 20:30  7 users, load averages: 2.62 2.08 1.95 · Exit status: 0 · SHA-256 dcc4d5dbbdd61659cf912d5eea13223f83704991811e3f9964aca43da449cd1a
++- 543-authority-signatures.log · Read signature blocks of three authority documents with alternate signature formats · 20:30  7 users, load averages: 3.18 2.28 2.02 · Exit status: 0 · SHA-256 451abbbf1f245e9c7b61a5641baa40d6a4c5a891d6937a75cfd206da2ea653be
++- 544-authority-documents.log · git -C tui show HEAD:PATH for every authority document in log 541 · 20:30  7 users, load averages: 3.00 2.25 2.01 · Exit status: 0 · SHA-256 39b91d845c255362b06b9d070af3d6cededa3461e67ac2b65afbc0df28de8e4d
++- 545-h3-test-seams.log · Read H3 fixture helpers and the pinned escalation implementation · 20:30  7 users, load averages: 2.84 2.24 2.01 · }Exit status: 0 · SHA-256 acf0d73414833303f034b1e537b4e298f838a35dad3179085da6cf49cf195c12
++- 546-h3-fixtures.log · Read H3 close, rejection and fixture helpers · 20:31  7 users, load averages: 2.65 2.29 2.04 · Exit status: 0 · SHA-256 210be6ae1cf0e38cc814246fecce5c492f0d9737885799fe31750fcfba968c7f
++- 547-baseline-progress.log · tail -n 12 logs/537-baseline-suite.log · 20:32  7 users, load averages: 2.94 2.37 2.08 · Exit status: 0 · SHA-256 f00c09c6e16bc832544a636efeb568d8b95161242cfeb8cd72e5fe2964cce80c
++- 548-escalation-stages.log · sed -n 1130,1256p tui/packages/broker/src/pty-host-supervisor.ts · 20:33  7 users, load averages: 3.46 2.62 2.19 · Exit status: 0 · SHA-256 f8f1d4c7a7202c810532c4683fec112b9e3a83b24562239d2489171409c0bece
++- 549-commission-clauses.log · Extract H3 commission sections B14 through B25 from log 523 · 20:33  7 users, load averages: 3.83 2.81 2.27 · Exit status: 0 · SHA-256 dbf1c1f5566559b227a824732fea46106a6c05fd6a0fc6fc42d9a993e796c595
++- 550-starting-test-list.log · List file, full test name and result from log 537 · 20:36  7 users, load averages: 3.57 3.39 2.62 · Exit status: 0 · SHA-256 d33575bfa7cdf2c66a69db563847507e73b67932647c76c65e5ecddd50f31e67
++- 551-base-test-list.log · Subtract the 22 tests listed in pr/h3-report-1.md from the starting list · 20:36  7 users, load averages: 3.48 3.37 2.62 · Exit status: 0 · SHA-256 379efb8fe37b194278c23adc5fa73dcce097b3367c6cff9209c29ec9bf1e9b52
++- 552-terminator-edit.log · patch the live terminator, then update the build.ts digest pin · 20:37  7 users, load averages: 15.18 5.99 3.58 · Exit status: 2 · SHA-256 518fdea1a5777dbb41d1d7462d579792a827fdd42aca94553c2f4c53ad8c6019
++- 553-terminator-edit-corrected.log · git -C tui apply --recount for the terminator; update the build.ts digest pin · 20:37  7 users, load averages: 11.12 5.91 3.64 · Exit status: 0 · SHA-256 524b6c924987ad30591a43540eb0f1dce7cbba1ffd31c452281b418c21de16a7
++- 554-containment-tests-edit.log · Write h3-containment.ts and extend h3-termination.test.ts with four cases · 20:38  7 users, load averages: 7.25 5.45 3.55 · Exit status: 0 · SHA-256 6f1642e27560e24ba7bb0652931abe384477bc724ac04a4dd42da3e5b9f5af2a
++- 555-correction-a-runtime.log · Verify pinned Bun, then run bun --version and bun -e 'process.stdout.write(Bun.revision)' · 21:22  up 2 days, 19 mins, 7 users, load averages: 3.21 2.36 2.09 · Tue Dec  8 02:22:25 UTC 2026 to Tue Dec  8 02:22:26 UTC 2026 · Exit status: 0 · SHA-256 7a8204a75457ebc34eed9b20a5b3616efe2a1cd811bf8c6fa26510fc72f3888f
++- 556-correction-a-wait.log · Read one-minute load every 30 seconds for up to 20 minutes · 21:35  up 2 days, 32 mins, 7 users, load averages: 10.98 5.60 3.63 · Exit status: 0 · SHA-256 a4fc32df3e2b03dd52cd4a3348d855798b02fa0a0bc72be4612756e67c2ffed1
++- 558-correction-a-tests.log · cd tui; verify pinned Bun paths and digest; bun test packages/supervisor/test/h3-termination.test.ts test/phase3a/harness-separation.test.ts · 21:41  up 2 days, 37 mins, 7 users, load averages: 1.41 3.12 3.10 · Tue Dec  8 02:41:14 UTC 2026 to Tue Dec  8 02:41:38 UTC 2026 · Exit status: 0 · SHA-256 88b089f86ce02f0ae519ef49fc21a7283c2a02b25e697932892d29f498f1d2f3
++- 559-session-scratch.log · mktemp -d /private/tmp/h3-s2.XXXXXX · 21:35  7 users, load averages: 10.58 5.61 3.64 · Exit status: 0 · SHA-256 8710b3eea69aec192acd647121e9629c793ac63cd8f81b2cd84cd75411a62799
++- 560-correction-a-message.log · Write the correction A commit message in session scratch · 21:36  7 users, load averages: 9.26 5.49 3.62 · Exit status: 0 · SHA-256 291b2b9025eee9772122bede1e22f54123ca77f8cf6220e68f3b28dbe7601b8f
++- 561-correction-a-message-check.log · Check correction A message line widths and attribution trailers · 21:36  7 users, load averages: 8.15 5.37 3.60 · Exit status: 0 · SHA-256 6438c51bfd73111643ebef62a74c1329a6c8a06578f84329a5706fff104a7f0f
++- 562-work-order-excerpt.log · rg -n -A 2 '^THE WORK|^BREAKS' prompt/builder-prompt-h3-codex-macbook.md · 21:36  7 users, load averages: 7.58 5.30 3.59 · Exit status: 0 · SHA-256 4d9e3e63bc46d4039329e15d3b84a3851ef94df9fd1bda9eaf9fe2c1f141e253
++- 563-break-procedure.log · rg -n 'break.*test file|test file.*break' prompt/builder-prompt-h3-codex-macbook.md · 21:36  7 users, load averages: 6.64 5.20 3.58 · Exit status: 0 · SHA-256 1383043908857ad6f63c1a1f0f6a17c378b90afe7308ecf35130eccf800469a4
++- 564-private-broker-helpers.log · Read H3 private broker and ledger append observations · 21:37  7 users, load averages: 5.23 5.01 3.58 · Exit status: 1 · SHA-256 28cbba4e0e2c8f1959c1837c79f1bd4a035025aa0caea596217a189d103106b3
++- 565-correction-a-diff.log · Review correction A worktree diff and changed-path inventory · 21:37  7 users, load averages: 3.78 4.67 3.51 · Exit status: 0 · SHA-256 daf2165b0eabdc97f314a0f5305ba81c12b7d07ac5d50842eada7001dcb96012
++- 566-resume-quotations.log · Preserve both signed second-session resume messages for the closing build log · 21:38  7 users, load averages: 2.81 4.21 3.42 · Exit status: 0 · SHA-256 526381a4ba9c2824ae817ae14e08207bc402209e838f4e171934575567163b58
++- 567-correction-a-commit.log · Stage the four correction A paths and git commit -F /private/tmp/h3-s2.MRa85D/commit-a.txt · 21:41  7 users, load averages: 1.65 3.02 3.06 · Exit status: 0 · SHA-256 3b55e86d36a43e003c26fa3eae4c2fd661393e35faace5659e34a16c9461bc2e
++- 568-break-5a-diff.log · Apply break 5a: take the first escalation out of its try; show git diff · 21:41  7 users, load averages: 1.63 2.97 3.05 · Exit status: 0 · SHA-256 48f27ded5e7225e1a85b3a58c1dd74a9f5b65de21fba227496db029130ba037a
++- 569-break-5a-runtime.log · Check pinned Bun paths and digest, bun --version and bun -e 'process.stdout.write(Bun.revision)' · 21:42  up 2 days, 39 mins, 7 users, load averages: 2.04 2.98 3.04 · Tue Dec  8 02:42:17 UTC 2026 to Tue Dec  8 02:42:17 UTC 2026 · Exit status: 0 · SHA-256 b867cf64b076332048e6709a12b75a32a2495aaa15bdff2286f89b6717345b60
++- 570-break-5a-wait.log · Read one-minute load every 30 seconds for up to 20 minutes · 21:42  up 2 days, 39 mins, 7 users, load averages: 2.04 2.98 3.04 · Exit status: 0 · SHA-256 300bb2fd7ce171dab74d51e958aedf3a35ee28dd86fce11372cb499a6d10f8c4
++- 572-break-5a-test.log · cd tui; verify pinned Bun paths and digest; bun test packages/supervisor/test/h3-termination.test.ts · 21:42  up 2 days, 39 mins, 7 users, load averages: 1.69 2.80 2.98 · Tue Dec  8 02:42:47 UTC 2026 to Tue Dec  8 02:43:08 UTC 2026 · Exit status: 1 · SHA-256 a9f11d94c9694818c16cc3da419d41cb33433647b07d96fa0b63b02a2553761b
++- 573-run-checks-helper.log · Write reusable load wait and pinned-path checks in session scratch · 21:42  7 users, load averages: 1.69 2.80 2.98 · Exit status: 0 · SHA-256 60160d848b87dd0ab36616ac527145416da1ca965201a0d4a1997cf2abe7d77f
++- 574-break-5a-restore.log · Restore break 5a from commit A, check clean status and equal digests · 21:43  7 users, load averages: 1.95 2.76 2.95 · Exit status: 127 · SHA-256 8c63739b53daaf10c6d8e1e343e27f20adc8999dbcf64e7fdba4c1186f13ec1c
++- 575-break-5a-restored.log · Restore break 5a from commit A, check clean status and equal digests · 21:43  7 users, load averages: 1.95 2.74 2.95 · Exit status: 0 · SHA-256 c2dd7146017b3357de93f4ded9992fc361623c350b1c6a887d256f69b02ca56e
++- 576-break-5b-diff.log · Confirm break 5a assertion, then apply break 5b using Promise.all · 21:43  7 users, load averages: 1.81 2.69 2.92 · Exit status: 1 · SHA-256 970b7c7cd490072f54cd88935d694c7d5af1ab75121f34561a96c1c761db2e76
++- 577-break-5b-diff.log · Apply break 5b using Promise.all and remove its unused settled-results handling · 21:43  7 users, load averages: 1.84 2.66 2.91 · Exit status: 0 · SHA-256 4ccdf649a182ae4715d147b6ebab5f773decb867cbaef43ac8923b5d10df2e25
++- 578-break-5b-runtime.log · h3_pinned_paths; bun --version; bun -e 'process.stdout.write(Bun.revision)' · 21:43  up 2 days, 40 mins, 7 users, load averages: 2.21 2.71 2.92 · Tue Dec  8 02:43:54 UTC 2026 to Tue Dec  8 02:43:54 UTC 2026 · Exit status: 0 · SHA-256 e1ec4799dfb963d4430dfdf4ab9853db292f6d9a3fe7ff067fa307309bfdb4d7
++- 579-break-5b-wait.log · Read one-minute load with uptime every 30 seconds for up to 20 minutes · 21:43  up 2 days, 40 mins, 7 users, load averages: 2.21 2.71 2.92 · Exit status: 0 · SHA-256 36005cbc454edcba19ad6d634a0c4be171bdd415a2294ea5fbe8de9fbbe8f154
++- 581-break-5b-test.log · h3_pinned_paths; cd tui; bun test packages/supervisor/test/h3-termination.test.ts · 21:44  up 2 days, 41 mins, 7 users, load averages: 1.87 2.58 2.87 · Tue Dec  8 02:44:24 UTC 2026 to Tue Dec  8 02:44:46 UTC 2026 · Exit status: 1 · SHA-256 678cc6524878cb31abc87e6e3b4d98ae0b0d15586cd4832ac0d2e8ea6f8c29fb
++- 582-first-session-break-locations.log · rg -n 'Break 1[c-g]|^### 1[c-g]|^#### 1[c-g]|^1[c-g]$' on the first-session build log · 21:44  7 users, load averages: 1.95 2.64 2.90 · Exit status: 0 · SHA-256 a595a9ede8ecabc347ff0cc1dc308a7edb53545a4f6e2258a594d82d88896e1c
++- 583-first-session-breaks.log · Read first-session breaks 1c through 1g and their assertions · 21:44  7 users, load averages: 2.04 2.64 2.90 · Exit status: 0 · SHA-256 1d81fba3950b73a3658869d59ef057a75fa7019ccec642658a14ce068e7b195a
++- 584-break-5b-restored.log · Restore break 5b from commit A and verify its status and SHA-256 · 21:44  7 users, load averages: 2.47 2.65 2.88 · Exit status: 0 · SHA-256 324e93c31f2d6a567a273682435c323c33fe9e68807046f2c87a9ccd02ab5530
++- 585-break-5c-diff.log · Confirm break 5b assertion, then remove the PID and group probe guards for break 5c · 21:44  7 users, load averages: 2.47 2.65 2.88 · Exit status: 0 · SHA-256 2b1dd27db20b71dd87da5a7dec9f2e35e68a0527c25be37f36861f7acfb71037
++- 586-break-5c-runtime.log · h3_pinned_paths; bun --version; bun -e 'process.stdout.write(Bun.revision)' · 21:45  up 2 days, 42 mins, 7 users, load averages: 1.85 2.46 2.80 · Tue Dec  8 02:45:51 UTC 2026 to Tue Dec  8 02:45:52 UTC 2026 · Exit status: 0 · SHA-256 2b4edefed55e79908b265da27e073d30fcd4aae7d71980132e3cfc624aeb3c18
++- 587-break-5c-wait.log · Read one-minute load with uptime every 30 seconds for up to 20 minutes · 21:45  up 2 days, 42 mins, 7 users, load averages: 1.85 2.46 2.80 · Exit status: 0 · SHA-256 c984da0668145a5dac84764c1c8278f19db3748bc092edd7ebb0360da46e1760
++- 589-break-5c-test.log · h3_pinned_paths; cd tui; bun test packages/supervisor/test/h3-termination.test.ts · 21:45  up 2 days, 42 mins, 7 users, load averages: 1.85 2.46 2.80 · Tue Dec  8 02:45:52 UTC 2026 to Tue Dec  8 02:46:27 UTC 2026 · Exit status: 1 · SHA-256 76af48d278dd439390b4c55adc4bad7f4784c814f0d5ed43ce5978fa65cd8df7
++- 590-break-5c-restored.log · Confirm the three break 5c assertion failures; restore build.ts and verify status and digest · 21:46  7 users, load averages: 2.40 2.54 2.81 · Exit status: 0 · SHA-256 0562629f13d639736bc071397f2780568b95afbd75875c0ad7685d6a4bf6a287
++- 591-close-active-edit.log · Apply correction B to closeActive and allow its new child fixture entry · 21:46  7 users, load averages: 2.16 2.48 2.78 · Exit status: 0 · SHA-256 c3ec47c27ac69adb8debdc7f4a054cd82b34cd48f6fdc52e910910e05f20c9c7
++- 592-ledger-append-shape.log · rg -n 'append\(|async interrupt|session_closed' on ledger and broker source · 21:46  7 users, load averages: 2.31 2.50 2.79 · Exit status: 0 · SHA-256 17181bc24b29491f4247d7e85c61aac8257f5c9e99190d7ee75816a9c095dbd7
++- 593-interrupted-close-tests.log · Write interrupted-close fixtures and three regression tests · 21:47  7 users, load averages: 2.00 2.40 2.74 · Exit status: 0 · SHA-256 ba37b5b9e2429cdbc60bb844783ef161e704d656f3d10a5ee672b768b221e4df
++- 594-correction-b-runtime.log · h3_pinned_paths; bun --version; bun -e 'process.stdout.write(Bun.revision)' · 21:47  up 2 days, 44 mins, 7 users, load averages: 1.77 2.33 2.70 · Tue Dec  8 02:47:51 UTC 2026 to Tue Dec  8 02:47:51 UTC 2026 · Exit status: 0 · SHA-256 fdbffc49c6a8d333a822010a729d6ab50fd4b9308210438d901f229d345b2a8f
++- 595-correction-b-wait.log · Read one-minute load with uptime every 30 seconds for up to 20 minutes · 21:47  up 2 days, 44 mins, 7 users, load averages: 1.77 2.33 2.70 · Exit status: 0 · SHA-256 5f767225d020abeacf9e4f75fbfa2fef9e224f6016d0be74306c9d5127259039
++- 597-correction-b-tests.log · h3_pinned_paths; cd tui; bun test test/phase3b/h3-close-active.test.ts test/phase3b/h3-composition-failures.test.ts · 21:47  up 2 days, 44 mins, 7 users, load averages: 1.77 2.33 2.70 · Tue Dec  8 02:47:51 UTC 2026 to Tue Dec  8 02:48:11 UTC 2026 · Exit status: 0 · SHA-256 12933f30c056d06cd17094e27f71d007fc1ce15cb856e0194f192b1ffcf41be1
++- 598-correction-b-message.log · Write correction B commit message in session scratch · 21:48  7 users, load averages: 1.57 2.27 2.68 · Exit status: 0 · SHA-256 50852abb1c4ccb2540cd28f8b80ba773003d3342fad8b21d0312474f15663806
++- 599-correction-b-message-check.log · Check correction B message line widths and attribution trailers · 21:48  7 users, load averages: 1.57 2.27 2.68 · Exit status: 0 · SHA-256 152d8d63bb611866cb34cd1f9310de60128186ed7b0b36f166326a2973e06183
++- 600-correction-b-commit.log · Stage the five correction B paths and git commit -F /private/tmp/h3-s2.MRa85D/commit-b.txt · 21:48  7 users, load averages: 1.31 2.17 2.64 · Exit status: 0 · SHA-256 26013ed3c62fb637ef684a65ac46fd207d3daff967f77401cbec85df2a4d73a3
++- 601-composition-break-targets.log · Get the correction B composition source line numbers for controlled breaks · 21:48  7 users, load averages: 1.40 2.16 2.63 · Exit status: 0 · SHA-256 ac756ff2d5cc10f63f7954e4512a9f5ca01cffb5b28c708c36f7cb18b756c05d
++- 602-composition-break-helper.log · Write the composition break mutations and restoration check in session scratch · 21:48  7 users, load averages: 0.99 2.00 2.56 · Exit status: 0 · SHA-256 e638274f2b8b7d3a447bd871f26a5e0c08fc13e7460380be0d29a9277cfe9318
++- 603-break-5d-diff.log · h3_break_composition 5d · 21:48  7 users, load averages: 0.99 2.00 2.56 · Exit status: 0 · SHA-256 034c0525db7e730ed14dd6383d595cf1e2ffc3a6051a749efd420a9da8c16405
++- 604-break-5d-runtime.log · h3_pinned_paths; bun --version; bun -e 'process.stdout.write(Bun.revision)' · 21:49  up 2 days, 45 mins, 7 users, load averages: 0.91 1.94 2.52 · Tue Dec  8 02:49:06 UTC 2026 to Tue Dec  8 02:49:06 UTC 2026 · Exit status: 0 · SHA-256 2e874f8c8868a3b5ed34f5fe9b3f1ac7bbac8cf8860deb0cd7b205eafa112cb4
++- 605-break-5d-wait.log · Read one-minute load with uptime every 30 seconds for up to 20 minutes · 21:49  up 2 days, 45 mins, 7 users, load averages: 0.91 1.94 2.52 · Exit status: 0 · SHA-256 6833dfd6511d5e08340ceb3c20577d7879eb4626dd3d10ba39f232301afbfd0d
++- 607-break-5d-test.log · h3_pinned_paths; cd tui; bun test test/phase3b/h3-close-active.test.ts · 21:49  up 2 days, 45 mins, 7 users, load averages: 0.91 1.94 2.52 · Tue Dec  8 02:49:06 UTC 2026 to Tue Dec  8 02:49:22 UTC 2026 · Exit status: 1 · SHA-256 6bb6c86128e511d5076f03e7d73dd7d8e149c5ad2bfb78a6ed04bcd87e84229a
++- 608-composition-assertion-lines.log · Read correction B assertion line numbers · 21:49  7 users, load averages: 0.99 1.88 2.48 · Exit status: 0 · SHA-256 a6647b0ba8fc3e4791a5e694633b314be09cb1a4fed746243e26029d2d6e0c38
++- 609-break-5d-restored.log · Confirm break 5d target assertion and restore composition.ts · 21:50  7 users, load averages: 0.82 1.72 2.40 · Exit status: 0 · SHA-256 d864900ccf62b8991989bc7e6f7e1b9d5fc8e9bf59d9edb409f2789e673f6dd9
++- 610-break-5e-diff.log · h3_break_composition 5e · 21:50  7 users, load averages: 0.82 1.72 2.40 · Exit status: 0 · SHA-256 9457b413941dbe5abe7e194f52205a5c726abb82927462120f31e5105329e6a6
++- 611-break-5e-runtime.log · h3_pinned_paths; bun --version; bun -e 'process.stdout.write(Bun.revision)' · 21:50  up 2 days, 46 mins, 7 users, load averages: 0.82 1.72 2.40 · Tue Dec  8 02:50:13 UTC 2026 to Tue Dec  8 02:50:14 UTC 2026 · Exit status: 0 · SHA-256 4a9d4547debfa2a81d02188468d86d274d381a0c8e9559f30f147862ad287bf0
++- 612-break-5e-wait.log · Read one-minute load with uptime every 30 seconds for up to 20 minutes · 21:50  up 2 days, 46 mins, 7 users, load averages: 0.82 1.72 2.40 · Exit status: 0 · SHA-256 3e55890157c960f79a4a43ddc8ea6c80c4661eb2b99b25cfc4ed3d7e51534bd3
++- 614-break-5e-test.log · h3_pinned_paths; cd tui; bun test test/phase3b/h3-close-active.test.ts · 21:50  up 2 days, 46 mins, 7 users, load averages: 0.82 1.72 2.40 · Tue Dec  8 02:50:14 UTC 2026 to Tue Dec  8 02:50:36 UTC 2026 · Exit status: 1 · SHA-256 7918df8867dc0e27c8c7ca646a4414985136adce99b69d6cd23a6244592a6228
++- 615-break-5e-restored.log · Confirm break 5e target assertion; restore composition.ts and compare status and digest · 21:50  7 users, load averages: 1.34 1.76 2.39 · Exit status: 0 · SHA-256 43f9f9d6e8318d4471240c2bb688d98885bb7310bbf42294be74db5a306d49fe
++- 616-break-5f-diff.log · h3_break_composition 5f · 21:50  7 users, load averages: 1.34 1.76 2.39 · Exit status: 0 · SHA-256 f3f9eb41c534243e9af31a07b3ddb0ab578b0a2f387b201b79d821f57a0b4b5a
++- 617-break-5f-runtime.log · h3_pinned_paths; bun --version; bun -e 'process.stdout.write(Bun.revision)' · 21:50  up 2 days, 47 mins, 7 users, load averages: 1.34 1.76 2.39 · Tue Dec  8 02:50:38 UTC 2026 to Tue Dec  8 02:50:38 UTC 2026 · Exit status: 0 · SHA-256 e561bca97447983f97aa2267a2afb395a9e96e08657ab9c7b98d9f7d1d8a605c
++- 618-break-5f-wait.log · Read one-minute load with uptime every 30 seconds for up to 20 minutes · 21:50  up 2 days, 47 mins, 7 users, load averages: 1.34 1.76 2.39 · Exit status: 0 · SHA-256 dc20d46e7fe7016a9193e3d9690e8fe68c4fd1daba733c36c3dee739d504cb73
++- 620-break-5f-test.log · h3_pinned_paths; cd tui; bun test test/phase3b/h3-close-active.test.ts · 21:50  up 2 days, 47 mins, 7 users, load averages: 1.34 1.76 2.39 · Tue Dec  8 02:50:38 UTC 2026 to Tue Dec  8 02:51:03 UTC 2026 · Exit status: 1 · SHA-256 a4f74912972e3d4f987f58509afc5723b4fb069fa5ae7239ec3fbc4278e88867
++- 621-break-5f-restored.log · Confirm break 5f target assertion; restore composition.ts and compare status and digest · 21:51  7 users, load averages: 1.26 1.71 2.35 · Exit status: 0 · SHA-256 dd62ce044e782751dd306680e8a69a9825532e6340327105d5d87838956fcba8
++- 622-break-1c-diff.log · h3_break_composition 1c · 21:51  7 users, load averages: 1.26 1.71 2.35 · Exit status: 0 · SHA-256 b90f4b99045e8273eeb56c065616822567fdfc60c8947142d06ca5fe7f54b08e
++- 623-break-1c-runtime.log · h3_pinned_paths; bun --version; bun -e 'process.stdout.write(Bun.revision)' · 21:51  up 2 days, 48 mins, 7 users, load averages: 1.25 1.68 2.33 · Tue Dec  8 02:51:23 UTC 2026 to Tue Dec  8 02:51:23 UTC 2026 · Exit status: 0 · SHA-256 c44b4d78f5ef2ed665e08d982f8712af21de03106a0928843e003d73c1780814
++- 624-break-1c-wait.log · Read one-minute load with uptime every 30 seconds for up to 20 minutes · 21:51  up 2 days, 48 mins, 7 users, load averages: 1.25 1.68 2.33 · Exit status: 0 · SHA-256 3f8247e3d04cbab41ae81d75c340ecaab1d06270a9ccfb33b907ce1abfb51af5
++- 626-break-1c-test.log · h3_pinned_paths; cd tui; bun test test/phase3b/h3-close-active.test.ts · 21:51  up 2 days, 48 mins, 7 users, load averages: 1.25 1.68 2.33 · Tue Dec  8 02:51:23 UTC 2026 to Tue Dec  8 02:51:43 UTC 2026 · Exit status: 1 · SHA-256 f5af71d54f7a5aeaba3b3407941566b8be22f068eafa5af14ee448f3bbef7be5
++- 627-break-1c-restored.log · Confirm break 1c target assertion; restore composition.ts and compare status and digest · 21:51  7 users, load averages: 1.37 1.68 2.31 · Exit status: 0 · SHA-256 97ffb94beb6b969aceecf6c48dced58672f865aeca3c8a6f9284dc0d6e98b4ca
++- 628-break-1d-diff.log · h3_break_composition 1d · 21:51  7 users, load averages: 1.37 1.68 2.31 · Exit status: 0 · SHA-256 0309037c4a70fa6b0823a2f89e894aa31dd2d632265d8852f401a62e17a3e095
++- 629-break-1d-runtime.log · h3_pinned_paths; bun --version; bun -e 'process.stdout.write(Bun.revision)' · 21:52  up 2 days, 49 mins, 7 users, load averages: 1.47 1.65 2.27 · Tue Dec  8 02:52:27 UTC 2026 to Tue Dec  8 02:52:27 UTC 2026 · Exit status: 0 · SHA-256 0ea7790f4105cf3040203e720c830e78b5fb49a4c50ad02c6c06f1215cd8aed4
++- 630-break-1d-wait.log · Read one-minute load with uptime every 30 seconds for up to 20 minutes · 21:52  up 2 days, 49 mins, 7 users, load averages: 1.47 1.65 2.27 · Exit status: 0 · SHA-256 a959315f4788e17b1b5fcf02417b25f72f9914b52038862dd05f74d2bde66bd7
++- 632-break-1d-test.log · h3_pinned_paths; cd tui; bun test test/phase3b/h3-close-active.test.ts · 21:52  up 2 days, 49 mins, 7 users, load averages: 1.47 1.65 2.27 · Tue Dec  8 02:52:27 UTC 2026 to Tue Dec  8 02:52:52 UTC 2026 · Exit status: 1 · SHA-256 06fe5ad9d482b601858d35b06ad24f75f7f892e5226384bcdf4d71eddc99de3b
++- 633-break-1d-restored.log · Confirm break 1d target assertion; restore composition.ts and compare status and digest · 21:52  7 users, load averages: 1.51 1.65 2.25 · Exit status: 0 · SHA-256 8fbed966a6102e6a58f49a9e0a0228d799f27814c021cbd5e660a88b2da67111
++- 634-break-1e-diff.log · h3_break_composition 1e · 21:52  7 users, load averages: 1.51 1.65 2.25 · Exit status: 0 · SHA-256 52bcd24ce58a974c818fe14cc745a9d9035dbc8dec799aaf6b84e4958f45a2e8
++- 635-break-1e-runtime.log · h3_pinned_paths; bun --version; bun -e 'process.stdout.write(Bun.revision)' · 21:52  up 2 days, 49 mins, 7 users, load averages: 1.51 1.65 2.25 · Tue Dec  8 02:52:55 UTC 2026 to Tue Dec  8 02:52:55 UTC 2026 · Exit status: 0 · SHA-256 6928eb4d09b4465b96fa19e8d6b7556aed8b00b95ec0378ddb873ed0838a29c5
++- 636-break-1e-wait.log · Read one-minute load with uptime every 30 seconds for up to 20 minutes · 21:52  up 2 days, 49 mins, 7 users, load averages: 1.51 1.65 2.25 · Exit status: 0 · SHA-256 7d3170ff1c9534680527a0894159e8111fdd022ff971baad9fe9cb297e569935
++- 638-break-1e-test.log · h3_pinned_paths; cd tui; bun test test/phase3b/h3-close-active.test.ts · 21:52  up 2 days, 49 mins, 7 users, load averages: 1.51 1.65 2.25 · Tue Dec  8 02:52:55 UTC 2026 to Tue Dec  8 02:53:25 UTC 2026 · Exit status: 1 · SHA-256 3f781f94eda27aa9d46676bc4c0718dd81f196447522c6ff626a6f3568cc104c
++- 639-break-1e-restored.log · Confirm break 1e target assertion; restore composition.ts and compare status and digest · 21:53  7 users, load averages: 1.25 1.56 2.19 · Exit status: 0 · SHA-256 52c98b4b6e9e9882fe2f2ac0eaeec305685ac0626c71d616961fd3ae3c1b5174
++- 640-break-1f-diff.log · h3_break_composition 1f · 21:53  7 users, load averages: 1.25 1.56 2.19 · Exit status: 0 · SHA-256 b348186cfce26be5e1231af913a7baf84e76ed6f6a2506e8e7d475484345f181
++- 641-break-1f-runtime.log · h3_pinned_paths; bun --version; bun -e 'process.stdout.write(Bun.revision)' · 21:53  up 2 days, 50 mins, 7 users, load averages: 1.25 1.56 2.19 · Tue Dec  8 02:53:27 UTC 2026 to Tue Dec  8 02:53:27 UTC 2026 · Exit status: 0 · SHA-256 64dfb9102ae64bd20b042790bc8fa9ae892c1ce9976bb0db0fa745ed6c032460
++- 642-break-1f-wait.log · Read one-minute load with uptime every 30 seconds for up to 20 minutes · 21:53  up 2 days, 50 mins, 7 users, load averages: 1.25 1.56 2.19 · Exit status: 0 · SHA-256 0710aae05da5dabbad6924e34183ac2026af55ff9d18635aaf547dea5d179784
++- 644-break-1f-test.log · h3_pinned_paths; cd tui; bun test test/phase3b/h3-composition-failures.test.ts · 21:53  up 2 days, 50 mins, 7 users, load averages: 1.25 1.56 2.19 · Tue Dec  8 02:53:27 UTC 2026 to Tue Dec  8 02:53:28 UTC 2026 · Exit status: 1 · SHA-256 852c15d27711469fa7fc78ded3ee867348db2a4a060d2ae01588ba17ff35e9af
++- 645-break-1f-restored.log · Confirm break 1f target assertion; restore composition.ts and compare status and digest · 21:53  7 users, load averages: 1.25 1.56 2.19 · Exit status: 0 · SHA-256 77040b75fccdc2f1dc7699a432b60f5ceb9c8dc878a504a2eed79e1de7a3896a
++- 646-break-1g-diff.log · h3_break_composition 1g · 21:53  7 users, load averages: 1.25 1.56 2.19 · Exit status: 0 · SHA-256 4432d7d1eb3987accf6c4484de4cb4606b44f872ff638dc715a6df93e479ac8b
++- 647-break-1g-runtime.log · h3_pinned_paths; bun --version; bun -e 'process.stdout.write(Bun.revision)' · 21:53  up 2 days, 50 mins, 7 users, load averages: 1.23 1.55 2.18 · Tue Dec  8 02:53:32 UTC 2026 to Tue Dec  8 02:53:32 UTC 2026 · Exit status: 0 · SHA-256 16d1b0107c912443a73cdbb1beb2df62ee48e54fe07b73cde25fa41e5f958f3b
++- 648-break-1g-wait.log · Read one-minute load with uptime every 30 seconds for up to 20 minutes · 21:53  up 2 days, 50 mins, 7 users, load averages: 1.23 1.55 2.18 · Exit status: 0 · SHA-256 c29a6c39194164f8629b24b68cb09a4750f6b9a42c11ced8480d72f91fafc6b2
++- 650-break-1g-test.log · h3_pinned_paths; cd tui; bun test test/phase3b/h3-composition-failures.test.ts · 21:53  up 2 days, 50 mins, 7 users, load averages: 1.23 1.55 2.18 · Tue Dec  8 02:53:32 UTC 2026 to Tue Dec  8 02:53:32 UTC 2026 · Exit status: 1 · SHA-256 3aaf334405a30c46f175ae7f3f7a65dfcfc041637836585230dfa3dd80d192cb
++- 651-break-1g-restored.log · Confirm break 1g target assertion; restore composition.ts and compare status and digest · 21:53  7 users, load averages: 1.23 1.55 2.18 · Exit status: 0 · SHA-256 15bc61d692ab4fca7c01d28183fb4aa69338c1f5716cbcdaf8bea7d2a49af348
++- 652-evidence-inputs.log · Read R7 invocation, current evidence packet, and the evidence script entry · 21:53  7 users, load averages: 1.42 1.58 2.18 · Exit status: 0 · SHA-256 18dc6b359289d00f8e8469eac635e51c715ebcf2f0d765fe5cb8a9766ea191a1
++- 653-evidence-directory.log · Verify commit B is clean and mkdir evidence/corrected-2 · 21:53  7 users, load averages: 1.39 1.57 2.18 · Exit status: 0 · SHA-256 5cf4d580a4d38fd6d2f1f0f6f178f3e365c23ef4b2d982554e81e57cb91ffd27
++- 654-evidence-runtime.log · h3_pinned_paths; bun --version; bun -e 'process.stdout.write(Bun.revision)' · 21:54  up 2 days, 50 mins, 7 users, load averages: 1.33 1.55 2.16 · Tue Dec  8 02:54:00 UTC 2026 to Tue Dec  8 02:54:00 UTC 2026 · Exit status: 0 · SHA-256 6064f1b5256c9b9ebefb21b3b87c35f867d86c30c03429aee8dfa11a39994667
++- 655-evidence-wait.log · Read one-minute load with uptime every 30 seconds for up to 20 minutes · 21:54  up 2 days, 50 mins, 7 users, load averages: 1.33 1.55 2.16 · Exit status: 0 · SHA-256 670753c21c3e39692e6c16a485237efdce8a21c4d88c2f46a9a918b774e7657f
++- 657-evidence-run.log · h3_pinned_paths; cd tui; bun run scripts/phase3b/h3-evidence.ts /Users/michaeldaley/builds/h3-r1/evidence/corrected-2 · 21:54  up 2 days, 50 mins, 7 users, load averages: 1.33 1.55 2.16 · Tue Dec  8 02:54:00 UTC 2026 to Tue Dec  8 02:54:11 UTC 2026 · Exit status: 0 · SHA-256 cb45207f51f53491234df7c2d219e9f4f60160c1eb4316850bb1a2794ee9427e
++- 658-evidence-imports-and-restated-breaks.log · Check jq, relative imports and the current statements of breaks 1a and 1b · 21:54  7 users, load averages: 1.43 1.56 2.16 · Exit status: 0 · SHA-256 c3045eac40f4f8903a404734b6c4915eef2a58a9512d4d0aaa7eb5ff0e98db00
++- 659-evidence-manifest.log · Write evidence/SHA256.txt over the four corrected-2 transcripts and verify it · 21:54  7 users, load averages: 1.83 1.64 2.18 · Exit status: 0 · SHA-256 97792372b7746950ce75705125f3e41159e08bcabd1df2c80e77c561b20eb4d1
++- 660-evidence-packet-diff.log · Update the evidence packet from the verified corrected-2 transcripts · 21:54  7 users, load averages: 1.55 1.60 2.14 · Exit status: 0 · SHA-256 17e0d253f89eabec300123c0d67cc042bb2e2b2de2c73d68e5248585c96a5693
++- 661-correction-c-message.log · Write correction C commit message in session scratch · 21:54  7 users, load averages: 1.63 1.61 2.14 · Exit status: 0 · SHA-256 9f164d19f42f9a38d6bc76f04b19cceac1d2ea9e3ec2b0311cd1559224536065
++- 662-correction-c-message-check.log · Check correction C message line widths and attribution trailers · 21:54  7 users, load averages: 1.63 1.61 2.14 · Exit status: 0 · SHA-256 c343a7722078ac8b00cbeb6c530d06669424a8c8541066968cbbffe218a8455f
++- 663-correction-c-commit.log · Stage only the evidence packet and git commit -F /private/tmp/h3-s2.MRa85D/commit-c.txt · 21:55  7 users, load averages: 1.66 1.62 2.14 · Exit status: 0 · SHA-256 f2a78e6d09d3915a103f3c073a089a71aec54aae6c7e997f75e64dc0c6b49c6d
++- 664-full-runtime.log · h3_pinned_paths; bun --version; bun -e 'process.stdout.write(Bun.revision)' · 21:55  up 2 days, 52 mins, 7 users, load averages: 1.32 1.53 2.09 · Tue Dec  8 02:55:40 UTC 2026 to Tue Dec  8 02:55:40 UTC 2026 · Exit status: 0 · SHA-256 75379553d51ad302d75d172156aca9bf5d73170e5860cccb032b418aa00aff1f
++- 665-full-lock-before.log · Verify correction C, clean status and bun.lock SHA-256 before full install · 21:55  7 users, load averages: 1.32 1.53 2.09 · Exit status: 0 · SHA-256 0ff00903696a3d92af60125a60316281087aa99005dbfcf36a4833f6baf39bf4
++- 666-full-install.log · h3_pinned_paths; cd tui; bun install --frozen-lockfile · 21:55  up 2 days, 52 mins, 7 users, load averages: 1.37 1.54 2.09 · Tue Dec  8 02:55:41 UTC 2026 to Tue Dec  8 02:55:41 UTC 2026 · Exit status: 0 · SHA-256 6ea4127dc6b8d6eae49d89ac61830d1e7ea298dba3b4c16f8c55b841ed6c5fca
++- 667-full-lock-after.log · Verify the full-run lock digest and clean worktree; restore the documented install mode change if present · 21:55  7 users, load averages: 1.37 1.54 2.09 · Exit status: 0 · SHA-256 4588b3aff1e45f262236305d4c363ba461bfb3d5dc0cb9f2c7deb0ccf4da8c1e
++- 668-full-tsc.log · h3_pinned_paths; cd tui; bunx tsc --noEmit · 21:55  up 2 days, 52 mins, 7 users, load averages: 1.37 1.54 2.09 · Tue Dec  8 02:55:42 UTC 2026 to Tue Dec  8 02:55:45 UTC 2026 · Exit status: 0 · SHA-256 70d34c3cea12dbf5c7f3dbe2db140293de65b10e0cbd0c18a75f4b0d0da1ec1d
++- 669-full-suite-runtime.log · h3_pinned_paths; bun --version; bun -e 'process.stdout.write(Bun.revision)' · 21:55  up 2 days, 52 mins, 7 users, load averages: 1.32 1.52 2.07 · Tue Dec  8 02:55:56 UTC 2026 to Tue Dec  8 02:55:56 UTC 2026 · Exit status: 0 · SHA-256 459fa0fc3d67862f5d2d805f1e0a64f6c60d5b50e6edce86fd4a7c3f5848eef3
++- 670-full-suite-wait.log · Read one-minute load with uptime every 30 seconds for up to 20 minutes · 21:55  up 2 days, 52 mins, 7 users, load averages: 1.37 1.53 2.07 · Exit status: 0 · SHA-256 01044b9091901d24d0fa5a82ef098dd3f2611cc29674f3d756c875c892eb5e32
++- 672-full-suite.log · h3_pinned_paths; cd tui; bun test · 21:55  up 2 days, 52 mins, 7 users, load averages: 1.37 1.53 2.07 · Tue Dec  8 02:55:56 UTC 2026 to Tue Dec  8 03:02:25 UTC 2026 · Exit status: 0 · SHA-256 ad50a5651e64d31f299b1176f78c1e2a8d55c341a3ff800ae46262835509a088
++- 673-report-source-lines.log · Read corrected break sites and their existing assertion lines · 21:56  7 users, load averages: 1.39 1.53 2.07 · Exit status: 0 · SHA-256 f20fbcd83612fa5cdb6f84bd6a6ab753d82ddfaf0aace927292580c4667a883a
++- 674-build-log-draft.log · Draft the second-session build-log account in session scratch · 21:57  7 users, load averages: 1.03 1.37 1.95 · Exit status: 0 · SHA-256 e947f98fcc16a61edb61b6d60a682c075cf235b410dc02ae6093958f08f0257a
++- 675-test-comparison-helpers.log · Write reusable test listing and multiset comparison in session scratch · 21:58  7 users, load averages: 1.29 1.41 1.95 · Exit status: 0 · SHA-256 37460fb9f379538ae388fe36ebe2cef7f86b55c10700e5a1baadd2f80343dce6
++- 676-pr-artifact-source.log · Read first-session PR title, opening and delivery sections for the refreshed artifacts · 21:58  7 users, load averages: 1.28 1.39 1.93 · Exit status: 0 · SHA-256 e3abd17c17883be8d0524046e39aae485a5b37d2630a422bb6a862e7a8381243
++- 677-first-session-importer-commands.log · Read the first-session importer checks and their corrections · 21:58  7 users, load averages: 1.43 1.42 1.93 · Exit status: 0 · SHA-256 5ac62c4d2688bd8f6c39208e7b5878c4cf65a252cf7a9530e5c18bc8cbf54bef
++- 678-receipt-helpers.log · Write receipt and quotation helpers in session scratch · 21:59  7 users, load averages: 1.51 1.44 1.92 · Exit status: 0 · SHA-256 74bc44ec3bd7ad2509a610fbba8e81112037fbfbc80073a0ebe44fc02e4a109f
++- 679-pr-artifact-draft.log · Draft refreshed pull request content and deviations in session scratch · 22:00  7 users, load averages: 2.05 1.57 1.93 · Exit status: 0 · SHA-256 073d925d992e417538346d491e973f1d66c043edd07fcabb201551cfc2742d18
++- 680-full-test-list.log · List full-run file, full test name and result from log 672 · 22:02  7 users, load averages: 2.09 1.64 1.89 · Exit status: 0 · SHA-256 c510000c022909539b145c81551f6407d93b7111c94e5ba2520fc79d450f09a5
++- 681-full-test-comparison.log · Compare the full run with both the binding base and second-session starting lists · 22:02  7 users, load averages: 2.09 1.64 1.89 · Exit status: 0 · SHA-256 e7647311c53ccdfeff25ac0f4ced868ffbdddcc92eae9d2f6f951cc26a4dcc9c
++- 682-full-diff-check.log · git -C tui diff --check af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD · 22:03  7 users, load averages: 2.13 1.68 1.89 · Exit status: 0 · SHA-256 8ed09013f3cf2f15c996b9dac2cd5405287b4eed331650c332e3bf0316d96ff0
++- 683-full-paths.log · git -C tui diff --name-status af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD and B28 path verification · 22:03  7 users, load averages: 2.13 1.68 1.89 · Exit status: 0 · SHA-256 8d224198790ca8e723d8a2f94a8f5821a76f481b23de61589695fc4516313845
++- 684-full-existing-path-diffs.log · git -C tui diff af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD of the eight authorized existing paths · 22:03  7 users, load averages: 2.13 1.68 1.89 · Exit status: 0 · SHA-256 db921dd71d3166548cb9e0d6133b7aed73339c837d62cc8ff4c061beb94126a1
++- 685-full-existing-path-diffs.log · git -C tui diff af3099e187e8f87b9e751eade18f8641fd5ffd3c HEAD of the eight authorized existing paths · 22:03  7 users, load averages: 2.48 1.78 1.93 · Exit status: 0 · SHA-256 7f39a6aa7f2d83359d57f80d82613f1ad0c4fa665bc819053589a5ed285ac673
++- 686-full-importers.log · git grep at HEAD for precondition 4 importers, live terminator, isolated stand-in, and timer names · 22:03  7 users, load averages: 2.48 1.78 1.93 · Exit status: 0 · SHA-256 c7396143bec2f1708fe50c95508399ac2022aa3caf4e04823f3ca00313f427e9
++- 687-full-status.log · git -C tui status -sb; git -C tui ls-files --others --exclude-standard · 22:03  7 users, load averages: 2.48 1.78 1.93 · Exit status: 0 · SHA-256 8ebc34e889a8f997a14d19b4b6425d8c638b662fd669f1b7ab8b4cbfc2905e86
++- 688-second-session-diff.log · git -C tui diff 65883f2f137efc7eff2ea47bc0cee27975216d80 HEAD · 22:03  7 users, load averages: 2.47 1.83 1.94 · Exit status: 0 · SHA-256 2a473cf984782e03d94898ccdb12595fb69caccb0183d1f46c7dd7b287c4f815
++- 689-full-implementation-diff.log · Binding-base diff stat and full implementation diff excluding the build log and evidence packet · 22:03  7 users, load averages: 2.47 1.83 1.94 · Exit status: 0 · SHA-256 46cddf17b94c33c6eaf6642ca6d6243448b39b9e67faf93fc2456e659f2981d6
++- 690-full-boundary-assertions.log · Assert full-run importer boundaries and verify the harness pin · 22:03  7 users, load averages: 2.47 1.83 1.94 · Exit status: 0 · SHA-256 c276a63ac59e5b32aab143ff25874cd9ae3972975ad7f3b4b83200d3982423ea
++- 691-build-log-message.log · Write the closing build-log commit message in session scratch · 22:03  7 users, load averages: 1.99 1.75 1.91 · Exit status: 0 · SHA-256 981ea7df02953637f28394938605e7dd33a7d944e48225c7b7b93d92d4fc9cd2
++- 692-build-log-message-check.log · Check the closing commit message line widths and attribution trailers · 22:03  7 users, load averages: 1.99 1.75 1.91 · Exit status: 0 · SHA-256 5e48bb0dab9cddaae657f9b22d69791f568d7c0a675d71a1bd3ac0dbb232bfa0
++
++The following numbers were reserved for second load waits. The first waits admitted their runs.
++- 536
++- 557
++- 571
++- 580
++- 588
++- 596
++- 606
++- 613
++- 619
++- 625
++- 631
++- 637
++- 643
++- 649
++- 656
++- 671
++
++- 693-build-log-append.log · Assemble and append the second-session build log from the recorded receipts · 22:04  7 users, load averages: 4.37 2.30 2.10 · Exit status: 0 · SHA-256 d493d9c573ecfc0bdd9b038b6cc4dfa84e54b2ffdd8ecd1650ec8ecd3c6afd8b
++- 694-build-log-commit.log · Verify closing break excerpts and commit only the appended build log · 22:04  7 users, load averages: 6.13 2.81 2.28 · Exit status: 1 · SHA-256 04a55a264061568c106eb7fe6611fd79c3971e17471e8319e2d7cd54e8b84572
++- 695-build-log-excerpt-correction.log · Populate the break excerpts with portable awk and re-verify the append-only log · 22:05  7 users, load averages: 5.14 2.75 2.27 · Exit status: 2 · SHA-256 89bedcc1edda9ff0bbb1d0fe0500d26b7f8666b698e6aaae56dc88001bd872d7
++
++Log 694 stopped before staging because the excerpt selection used unsupported BSD sed alternation. The first correction in log 695 used an awk reserved function name. Log 696 restored the excerpts from the complete source logs, and log 697 stages and commits the build log alone with the checked message. The final report carries both closing receipts.
+diff --git a/docs/verification/phase-3b-h3-evidence.md b/docs/verification/phase-3b-h3-evidence.md
+index 9ea32fd..7dc2c9d 100644
+--- a/docs/verification/phase-3b-h3-evidence.md
++++ b/docs/verification/phase-3b-h3-evidence.md
+@@ -1,10 +1,10 @@
+ # H3 offline evidence
+ 
+-DEC-20261201-01 B29. Bun 1.4.2 on Darwin arm64. The real broker, ledger and session controls handled the requests. The four cited transcripts are in the corrected subdirectory of the builder’s evidence directory. The original run is retained at its root. Its SHA256.txt has SHA-256 ff933a4b63bf64e02c179fcd105a3255bb6324b824705dcad3a8f174b88144d3.
++DEC-20261201-01 B29. Bun 1.4.2 on Darwin arm64. The real broker, ledger and session controls handled the requests. The four transcripts are under evidence/corrected-2/ and are listed in evidence/SHA256.txt, SHA-256 8e672107afce276d40cfd0c2efa71021e8e7261c632b135afc034b0367a46d62. The record of the eight first-session transcripts at 65883f2f137efc7eff2ea47bc0cee27975216d80 is first-session/evidence-SHA256.txt, SHA-256 ff933a4b63bf64e02c179fcd105a3255bb6324b824705dcad3a8f174b88144d3.
+ 
+ ## Offline · Founder close
+ 
+-composeLiveSession launched the M2 end-stand-ins through two real PTY hosts. The founder client supplied their launched identities through its active snapshot. Signal 0 probed both hosts, both children and both groups immediately before the original session_closed append. Source corrected/founder-close.json, SHA-256 50087770a0da4b808ad22b5bdd08bc2572ad255d002ccf8d0b859c74effe9831.
++composeLiveSession launched the M2 end-stand-ins through two real PTY hosts. The founder client supplied their launched identities through its active snapshot. Signal 0 probed both hosts, both children and both groups immediately before the original session_closed append. Source corrected-2/founder-close.json, SHA-256 e32ea343f50519cfd8248720acbaddf11218049b0f37a26ab394cbb29fec872e.
+ 
+ Both probe arrays omit the numeric host, child and group identifiers. Rows contains the final three entries. The initial hint and the intermediate words array are omitted. All displayed values are verbatim.
+ 
+@@ -14,27 +14,27 @@ Both probe arrays omit the numeric host, child and group identifiers. Rows conta
+ 
+ ## Offline · Rejected founder close
+ 
+-A stand-in handle over a private child withheld the end of its fact stream. SessionControl used the in-process founder client of a real RuntimeBroker. Source corrected/rejection-founder.json, SHA-256 0a622fef0ecad67e9c65368c31503606c27ea2672bb49bd867b245cc4d017afa.
++A stand-in handle over a private child withheld the end of its fact stream. SessionControl used the in-process founder client of a real RuntimeBroker. Source corrected-2/rejection-founder.json, SHA-256 c5535559e2c7494f47880e0b4f0c62883ba26fc93bc5a3cc6542a82b5459da6d.
+ 
+ Elapsed is monotonic milliseconds. The excerpt keeps the last two words and the last two rows. It omits calls and propagated. All other fields and values are verbatim.
+ 
+ ```json
+-{"operation":"founder","elapsed":5001.2862079999995,"rejected":true,"phase":"closing","words":["CLOSE SENT","NO RESULT"],"rows":[{"sequence":4,"event":"session_closing"},{"sequence":5,"event":"fencing_token_invalidated"}]}
++{"operation":"founder","elapsed":5001.361166,"rejected":true,"phase":"closing","words":["CLOSE SENT","NO RESULT"],"rows":[{"sequence":4,"event":"session_closing"},{"sequence":5,"event":"fencing_token_invalidated"}]}
+ ```
+ 
+ ## Offline · Rejected interruption
+ 
+-A separate owned process and stand-in handle supplied the same incomplete containment to RuntimeBroker.interrupt. Source corrected/rejection-interrupt.json, SHA-256 6e03f8c8adfdfc50b3ae02579f5b6bc9d2e85211dfdce94ad0d6f40e1ac632be.
++A separate owned process and stand-in handle supplied the same incomplete containment to RuntimeBroker.interrupt. Source corrected-2/rejection-interrupt.json, SHA-256 629429828a8d56161b287a7bbd055fa6c713a4a9d6e31b3c08f1cf0f91a8ac75.
+ 
+ Elapsed is monotonic milliseconds. Rows contains the last three entries. The excerpt omits calls and the empty words array. All other fields and values are verbatim.
+ 
+ ```json
+-{"operation":"interrupt","elapsed":5000.179665999999,"rejected":true,"propagated":true,"phase":"closing","rows":[{"sequence":4,"event":"session_interrupted"},{"sequence":5,"event":"fencing_token_invalidated"},{"sequence":6,"event":"session_closing"}]}
++{"operation":"interrupt","elapsed":5001.129334,"rejected":true,"propagated":true,"phase":"closing","rows":[{"sequence":4,"event":"session_interrupted"},{"sequence":5,"event":"fencing_token_invalidated"},{"sequence":6,"event":"session_closing"}]}
+ ```
+ 
+ ## Offline · PTY termination refusal
+ 
+-The live founder client, its execution adapter’s client and an in-process founder client used the private transport stand-ins. Observers forwarded each host send and compared the ledger before and after dispatch. Source corrected/pty-refusal.json, SHA-256 2fac16c10734d1fdb617853ec9327d3222ffef59fcf4ceb9169e3e9072d221db.
++The live founder client, its execution adapter’s client and an in-process founder client used the private transport stand-ins. Observers forwarded each host send and compared the ledger before and after dispatch. Source corrected-2/pty-refusal.json, SHA-256 2fac16c10734d1fdb617853ec9327d3222ffef59fcf4ceb9169e3e9072d221db.
+ 
+ The excerpt includes the entire legal array and omits the mismatch and closed cases. All displayed fields and values are verbatim.
+ 
+@@ -46,7 +46,11 @@ The excerpt includes the entire legal array and omits the mismatch and closed ca
+ 
+ All governed surface children were stand-ins. The healthy close used real PTY hosts. Rejection used stand-in host handles. No real surface ran. Nonlive builds through runTransactionalBuild or its internal seam retain the base callback at build.ts lines 698–709, which returns without waiting for process exit. B26 closes three process-timing failures without an identified cause. The ledger omits a control’s reason.
+ 
+-Composition has the single 5,000 ms host-drain timer authorized by ruling 1. The existing timer scans match names and do not detect it. Ruling 2’s B27 item 4 test uses a module stand-in in an isolated child before importing composition. The stand-in returns a successful preflight and synthetic build and rejects an unexpected rollback.
++Composition holds the one 5,000 ms outer deadline timer of ruling 1. Under second-session item 2c, an in-flight close uses the same deadline and AbortController for the fact drain and the wait for closed. The 10 ms scheduler waits pace consecutive snapshot reads under that signal and add no separate deadline. Once a read observes closed, closeActive aborts the controller and releases the resources. The name-based timer scans do not detect the scheduler calls. On Bun 1.4.2 the in-flight close child test finished in 74.79 ms with exit code 0 and empty standard error. Break 5f kept that child alive past the 2,500 ms assertion.
++
++Ruling 2’s B27 item 4 test uses a module stand-in in an isolated child before importing composition. The stand-in returns a successful preflight and synthetic build and rejects an unexpected rollback.
++
++The MacBook reinstall removed the first session’s command logs and source transcripts, as Addendum 1 A3 records. The first-session log index and evidence manifest carry their record.
+ 
+ ### Relative source imports
+ 
+@@ -83,3 +87,9 @@ The following H3 files add or retain relative package-source imports, including
+ - test/phase3b/h3-rejection.ts — ../../packages/broker/src/pty-host-supervisor, ../../packages/supervisor/src/build.
+ 
+ The ruling 2 child, test/phase3b/h3-composition-child.ts, also addresses ../../packages/supervisor/src/index for its isolated stand-in. The evidence script imports application composition and the H3 test observers by relative path.
++
++The second session changed or added these files with relative package-source imports. The preceding list already covers composition.ts, build.ts and h3-close-active.ts.
++
++- packages/supervisor/test/h3-termination.test.ts — ../src/build.
++- test/phase3b/h3-containment.ts — ../../packages/broker/src/pty-host-supervisor.
++- test/phase3b/h3-interrupted-close.ts — ../../packages/broker/src/pty-host-supervisor, ../../packages/supervisor/src/build, ../../apps/madbridge/src/tui/live/composition.
+diff --git a/packages/supervisor/src/build.ts b/packages/supervisor/src/build.ts
+index 590edfe..8c58faf 100644
+--- a/packages/supervisor/src/build.ts
++++ b/packages/supervisor/src/build.ts
+@@ -564,7 +564,13 @@ export async function terminateLiveGovernedProcesses(
+   children: readonly BuildChildResource[],
+ ): Promise<void> {
+   const deadline = performance.now() + HOST_DEADLINES_MS.outerBound;
+-  await Promise.all(hosts.map(async host => {
++  const incomplete = new Error("live host containment incomplete");
++  const results = await Promise.allSettled(hosts.map(async host => {
++    const errors: unknown[] = [];
++    const attempt = (action: () => void): void => {
++      try { action(); } catch (error) { errors.push(error); }
++    };
++    const killGroup = () => attempt(() => host.handle.killPgid());
+     const child = children.find(resource => resource.executionId === host.executionId);
+     const pids = new Set([host.hostPid]);
+     const groups = new Set<number>();
+@@ -578,28 +584,45 @@ export async function terminateLiveGovernedProcesses(
+         if (fact.kind !== "launched") continue;
+         pids.add(fact.childPid);
+         groups.add(fact.pgid);
+-        if (bypassed) host.handle.killPgid();
++        if (bypassed) killGroup();
+       }
+     };
+     // A failed pump is terminal too. Neither stream outcome proves PID absence.
+     void drain().then(() => { ended = true; }, () => { ended = true; });
+     const pgid = child?.pgid ?? 0;
+-    const outcome = await escalateWedgedHost(host.handle, pgid, host.hostPid);
+-    bypassed = outcome.state !== "S1";
+-    host.handle.closeStdin();
+-    if (bypassed) host.handle.killPgid();
++    let delegated = false;
++    try {
++      const outcome = await escalateWedgedHost(host.handle, pgid, host.hostPid);
++      delegated = outcome.state === "S1";
++    } catch (error) {
++      errors.push(error);
++    }
++    bypassed = !delegated;
++    attempt(() => host.handle.closeStdin());
++    if (bypassed) killGroup();
+ 
+     while (performance.now() < deadline) {
+-      if (ended && [...pids].every(pid => !rollbackProcessAlive(pid))
+-        && [...groups].every(group => !rollbackProcessAlive(-group))) return;
++      if (ended && [...pids].every(pid => !(pid > 0 && rollbackProcessAlive(pid)))
++        && [...groups].every(group => !(group > 1 && rollbackProcessAlive(-group)))) {
++        if (errors.length > 0) throw new AggregateError(errors, "live host containment failed");
++        return;
++      }
+       await Bun.sleep(Math.min(10, Math.max(1, deadline - performance.now())));
+     }
+     // A delegated ladder that exhausted its completion bound permits bypass.
+     bypassed = true;
+-    if (outcome.state === "S1") await escalateWedgedHost(host.handle, pgid, host.hostPid);
+-    host.handle.killPgid();
+-    throw new Error("live host containment incomplete");
++    if (delegated) {
++      try { await escalateWedgedHost(host.handle, pgid, host.hostPid); }
++      catch (error) { errors.push(error); }
++    }
++    killGroup();
++    throw incomplete;
+   }));
++  const failures = results.flatMap(result => result.status === "rejected" ? [result.reason] : []);
++  if (failures.length === 0) return;
++  if (failures.every(error => error === incomplete)) throw incomplete;
++  if (failures.length === 1) throw failures[0];
++  throw new AggregateError(failures, "live host containment failed");
+ }
+ 
+ export function runLiveTransactionalBuild(input: LiveBuildInput): Promise<BuildResult> {
+diff --git a/packages/supervisor/test/h3-termination.test.ts b/packages/supervisor/test/h3-termination.test.ts
+index 1aa407d..bb2d497 100644
+--- a/packages/supervisor/test/h3-termination.test.ts
++++ b/packages/supervisor/test/h3-termination.test.ts
+@@ -1,6 +1,8 @@
+ import { expect, test } from "bun:test";
++import { startContainmentHost } from "../../../test/phase3b/h3-containment";
+ import { privateFixture } from "../../../test/phase3b/h3-fixture";
+ import { observeRejection } from "../../../test/phase3b/h3-rejection";
++import { terminateLiveGovernedProcesses } from "../src/build";
+ 
+ const cases = [
+   ["direct", "The live terminator rejects a host without a completed fact stream at the outer bound"],
+@@ -35,3 +37,41 @@ for (const [operation, name] of cases) {
+     } finally { fixture.dispose(); }
+   }, 10000);
+ }
++
++test("A throwing escalation still closes and kills both hosts before the terminator rejects", async () => {
++  const fixture = privateFixture();
++  try {
++    const first = await startContainmentHost(fixture, "builder", true);
++    try {
++      const second = await startContainmentHost(fixture, "reviewer");
++      try {
++        const rejected = await terminateLiveGovernedProcesses([first.host, second.host], [first.resource, second.resource])
++          .then(() => false, () => true);
++        expect(rejected).toBe(true);
++        const reached = [first, second].map(({ calls }) => [calls.includes("closeStdin"), calls.includes("killPgid")]);
++        expect(reached).toEqual([[true, true], [true, true]]);
++      } finally {
++        await second.finish();
++        await second.owner;
++      }
++    } finally { await first.finish(); }
++  } finally { fixture.dispose(); }
++}, 10000);
++
++const invalidIdentities = [
++  ["group-zero", "The terminator resolves without probing launched child process group 0"],
++  ["group-one", "The terminator resolves without probing launched child process group 1"],
++  ["pid-zero", "The terminator resolves without probing launched child PID 0"],
++] as const;
++
++for (const [identity, name] of invalidIdentities) {
++  test(name, async () => {
++    const fixture = privateFixture();
++    try {
++      const standIn = await startContainmentHost(fixture, "builder", false, identity);
++      try {
++        await expect(terminateLiveGovernedProcesses([standIn.host], [standIn.resource])).resolves.toBeUndefined();
++      } finally { await standIn.finish(); }
++    } finally { fixture.dispose(); }
++  }, 10000);
++}
+diff --git a/test/phase3a/harness-separation.test.ts b/test/phase3a/harness-separation.test.ts
+index 444d667..a27bef8 100644
+--- a/test/phase3a/harness-separation.test.ts
++++ b/test/phase3a/harness-separation.test.ts
+@@ -27,7 +27,7 @@ const EXCEPTIONS: Readonly<Record<string, { sha256: string; call?: string }>> =
+     sha256: "9210012a505848a7379ab7b9cf9d840f33197de58f85b23c359653760479c603", call: "PAYLOAD_SHAPE[knownType](payload)",
+   },
+   "packages/supervisor/src/build.ts": {
+-    sha256: "85e963de3099f75deec235b4ea61871505de58602a8d0660c80e20b302356509", call: "host.handle.facts()[Symbol.asyncIterator]()",
++    sha256: "6008fbf34221558b40698831460c34dd516c1580ce7d9cacc49d298b3c7f7287", call: "host.handle.facts()[Symbol.asyncIterator]()",
+   },
+ };
+ 
+diff --git a/test/phase3b/h3-close-active.test.ts b/test/phase3b/h3-close-active.test.ts
+index 2c76cb0..8e7e872 100644
+--- a/test/phase3b/h3-close-active.test.ts
++++ b/test/phase3b/h3-close-active.test.ts
+@@ -1,5 +1,6 @@
+ import { expect, test } from "bun:test";
+ import { observeChild, observeDrain } from "./h3-close-active";
++import { observeInterruptedClose } from "./h3-interrupted-close";
+ 
+ const cases = [
+   ["return", "A returning close bounds the fact drain and releases every resource"],
+@@ -31,3 +32,26 @@ test("A settled fact stream immediately cancels the close deadline in a child ru
+   expect(observation.released).toEqual(["builder", "reviewer", "client", "ledger"]);
+   expect(observation.outcome).toBe("returned");
+ }, 10000);
++
++test("An in-flight interruption appends session_closed before closeActive releases the ledger", async () => {
++  const observation = await observeInterruptedClose("completes");
++  expect(observation.order).toEqual(["session_closed", "builder", "reviewer", "client", "ledger"]);
++  expect(observation.outcome).toBe("returned");
++  expect(observation.elapsed).toBeLessThan(5000);
++}, 10000);
++
++test("A stalled interruption rejects within the close bound and releases every resource", async () => {
++  const observation = await observeInterruptedClose("stalls");
++  expect(observation.outcome).not.toBe("ceiling");
++  expect(observation.elapsed).toBeLessThan(6500);
++  expect(observation.outcome).toBe("session close deadline");
++  expect(observation.order).toEqual(["builder", "reviewer", "client", "ledger"]);
++}, 10000);
++
++test("An interruption that reaches closed immediately cancels the deadline in a child runtime", async () => {
++  const child = await observeChild("h3-interrupted-close-child.ts");
++  expect(child.elapsed).toBeLessThan(2500);
++  expect(child.stderr).toBe("");
++  expect(child.code).toBe(0);
++  expect(JSON.parse(child.stdout).outcome).toBe("returned");
++}, 10000);
+diff --git a/test/phase3b/h3-close-active.ts b/test/phase3b/h3-close-active.ts
+index 6a66802..d7c3f9a 100644
+--- a/test/phase3b/h3-close-active.ts
++++ b/test/phase3b/h3-close-active.ts
+@@ -67,7 +67,7 @@ export async function observeDrain(mode: "return" | "reject" | "interrupted" | "
+   }
+ }
+ 
+-export async function observeChild(helper: "h3-drain-child.ts" | "h3-composition-child.ts") {
++export async function observeChild(helper: "h3-drain-child.ts" | "h3-composition-child.ts" | "h3-interrupted-close-child.ts") {
+   const fixture = privateFixture();
+   let timer: ReturnType<typeof setTimeout> | undefined;
+   try {
+diff --git a/test/phase3b/h3-containment.ts b/test/phase3b/h3-containment.ts
+new file mode 100644
+index 0000000..d95174c
+--- /dev/null
++++ b/test/phase3b/h3-containment.ts
+@@ -0,0 +1,56 @@
++import { spawn } from "node:child_process";
++import { once } from "node:events";
++import { fileURLToPath } from "node:url";
++import type { PtyHostHandle } from "../../packages/broker/src/pty-host-supervisor";
++import type { privateFixture } from "./h3-fixture";
++
++type InvalidIdentity = "group-zero" | "group-one" | "pid-zero";
++
++export async function startContainmentHost(
++  fixture: ReturnType<typeof privateFixture>,
++  executionId: string,
++  throwOnSend = false,
++  invalidIdentity?: InvalidIdentity,
++) {
++  const child = spawn(process.execPath, ["--no-env-file", fileURLToPath(new URL("./h3-process.ts", import.meta.url))], {
++    cwd: fixture.work, env: fixture.env, detached: true, stdio: ["pipe", "pipe", "ignore"],
++  });
++  const exited = once(child, "exit");
++  const factsEnded = Promise.withResolvers<void>();
++  const groupReached = Promise.withResolvers<void>();
++  const calls: string[] = [];
++  let stopping: Promise<void> | undefined;
++  const finish = () => stopping ??= (async () => {
++    if (child.pid !== undefined && child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
++    try { await exited; } finally { factsEnded.resolve(); }
++  })();
++  try {
++    const ready = await Promise.race([once(child.stdout, "data").then(([data]) => String(data)), exited.then(() => "")]);
++    const hostPid = child.pid;
++    if (ready !== "ready\n" || hostPid === undefined || hostPid <= 1) throw new Error("Private process failed to start");
++    const childPid = invalidIdentity === "pid-zero" ? 0 : hostPid;
++    const pgid = invalidIdentity === "group-zero" ? 0 : invalidIdentity === "group-one" ? 1 : hostPid;
++    const handle: PtyHostHandle = {
++      hostPid,
++      async *facts() {
++        yield { kind: "launched", hostPid, childPid, pgid, executionId };
++        await factsEnded.promise;
++      },
++      send(frame) {
++        calls.push(frame.kind);
++        if (throwOnSend) throw new Error("Synthetic send rejection.");
++      },
++      closeStdin() { calls.push("closeStdin"); },
++      killPgid() { calls.push("killPgid"); groupReached.resolve(); },
++    };
++    const owner = groupReached.promise.then(finish);
++    return {
++      host: { executionId, hostPid, handle },
++      resource: { executionId, hostPid, childPid: null, pgid: null, killPgid: handle.killPgid },
++      calls, finish, owner,
++    };
++  } catch (error) {
++    await finish();
++    throw error;
++  }
++}
+diff --git a/test/phase3b/h3-interrupted-close-child.ts b/test/phase3b/h3-interrupted-close-child.ts
+new file mode 100644
+index 0000000..e4693d6
+--- /dev/null
++++ b/test/phase3b/h3-interrupted-close-child.ts
+@@ -0,0 +1,3 @@
++import { observeInterruptedClose } from "./h3-interrupted-close";
++
++if (import.meta.main) process.stdout.write(JSON.stringify(await observeInterruptedClose("completes")));
+diff --git a/test/phase3b/h3-interrupted-close.ts b/test/phase3b/h3-interrupted-close.ts
+new file mode 100644
+index 0000000..5d9fc41
+--- /dev/null
++++ b/test/phase3b/h3-interrupted-close.ts
+@@ -0,0 +1,88 @@
++import { parseSurfaceId } from "@madventures/protocol";
++import type { PtyHostHandle } from "../../packages/broker/src/pty-host-supervisor";
++import type { PartialBuildState } from "../../packages/supervisor/src/build";
++import { closeActive } from "../../apps/madbridge/src/tui/live/composition";
++import { privateBroker } from "./h3-broker";
++import { privateFixture } from "./h3-fixture";
++
++export async function observeInterruptedClose(mode: "completes" | "stalls") {
++  const fixture = privateFixture();
++  const entered = Promise.withResolvers<void>();
++  const termination = Promise.withResolvers<void>();
++  const order: string[] = [];
++  let timer: ReturnType<typeof setTimeout> | undefined;
++  try {
++    const { ledger, broker, client } = await privateBroker(fixture.root, () => {
++      entered.resolve();
++      return termination.promise;
++    });
++    const append = ledger.append.bind(ledger);
++    ledger.append = event => {
++      const row = append(event);
++      if (event.event_type === "session_closed") order.push("session_closed");
++      return row;
++    };
++    const closeLedger = ledger.close.bind(ledger);
++    let ledgerReleased = false;
++    ledger.close = () => {
++      order.push("ledger");
++      closeLedger();
++      ledgerReleased = true;
++      // Let cleanup finish even if a break releases the ledger before polling.
++      if (mode === "completes") termination.resolve();
++    };
++    let drained = false, subsequentReads = 0;
++    const handle: PtyHostHandle = {
++      get hostPid(): number { throw new Error("Fact drain has no process identity"); },
++      async *facts() { drained = true; },
++      send() { throw new Error("Unexpected frame"); },
++      closeStdin() { throw new Error("Unexpected host close"); },
++      killPgid() { throw new Error("Unexpected group signal"); },
++    };
++    const state: PartialBuildState = {
++      sessionId: "offline-close", completedSteps: [], resources: [], storage: null, ledgerPath: null,
++      ledger, sessionOpenRow: null, broker,
++      client: {
++        ...client,
++        async getSnapshot() {
++          const snapshot = await client.getSnapshot();
++          if (drained && mode === "completes" && ++subsequentReads === 2) termination.resolve();
++          return snapshot;
++        },
++        async close() { order.push("client"); await client.close(); },
++      },
++      lifelines: [], hosts: [{ executionId: "builder", get hostPid(): number { return handle.hostPid; }, handle }],
++      children: [], reattestations: [], fencingToken: null, fencingTokenRow: null, fencingTokenIssued: false,
++      sessionActivatedRow: null, adapters: ["builder", "reviewer"].map(executionId => ({
++        executionId, surface: parseSurfaceId(executionId === "builder" ? "claude-code" : "madv-surface"),
++        client, host: handle, async disconnect() { order.push(executionId); },
++      })),
++    };
++    const interruption = broker.interrupt("child_failure", "Synthetic interruption.", "high", "incident", null, null)
++      .then(() => {}, () => {});
++    try {
++      await Promise.race([entered.promise, interruption.then(() => {
++        throw new Error("Interruption ended before entering the terminator");
++      })]);
++      const started = performance.now();
++      const completion = closeActive(state).then(() => "returned", (error: Error) => error.message);
++      const outcome = await Promise.race([completion, new Promise<"ceiling">(resolve => {
++        timer = setTimeout(() => resolve("ceiling"), 6500);
++      })]);
++      const observation = { outcome, elapsed: performance.now() - started, order: [...order] };
++      // Finish a deliberately stalled interruption only after recording the close outcome.
++      if (ledgerReleased) termination.reject(new Error("Synthetic cleanup refusal."));
++      else termination.resolve();
++      await completion;
++      return observation;
++    } finally {
++      termination.resolve();
++      await interruption;
++      await client.close();
++      if (!ledgerReleased) closeLedger();
++    }
++  } finally {
++    clearTimeout(timer);
++    fixture.dispose();
++  }
++}
