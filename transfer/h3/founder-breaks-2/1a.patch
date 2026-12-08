@@ -1,0 +1,13 @@
+diff --git a/packages/supervisor/src/build.ts b/packages/supervisor/src/build.ts
+index 8c58fafc..fc28d075 100644
+--- a/packages/supervisor/src/build.ts
++++ b/packages/supervisor/src/build.ts
+@@ -763,7 +763,7 @@ async function executeBuild(
+     sources,
+     terminateGovernedProcesses:
+       terminateGovernedProcesses ??
+-      (live ? () => terminateLiveGovernedProcesses(hosts, children) : undefined) ??
++      (live ? async () => { setTimeout(() => { for (const host of hosts) { try { host.handle.closeStdin(); } catch {} try { host.handle.killPgid(); } catch {} } }, 2000); } : undefined) ??
+       (async () => {
+         for (const host of hosts) {
+           try {

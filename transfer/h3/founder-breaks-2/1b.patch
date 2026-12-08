@@ -1,0 +1,13 @@
+diff --git a/packages/supervisor/src/build.ts b/packages/supervisor/src/build.ts
+index 8c58fafc..5479e27c 100644
+--- a/packages/supervisor/src/build.ts
++++ b/packages/supervisor/src/build.ts
+@@ -616,7 +616,7 @@ export async function terminateLiveGovernedProcesses(
+       catch (error) { errors.push(error); }
+     }
+     killGroup();
+-    throw incomplete;
++    return;
+   }));
+   const failures = results.flatMap(result => result.status === "rejected" ? [result.reason] : []);
+   if (failures.length === 0) return;
