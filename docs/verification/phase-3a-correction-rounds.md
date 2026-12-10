@@ -2451,3 +2451,217 @@ Round 2's resolution, recorded above as pending, is now closed:
 - **M6 re-based (`DEC-20261201-01` B19 item 2):** M6's binding base becomes a branch from the merge of
   H3, not from the merge of M4, and the act that records H3's merge, not `DEC-20261201-01`, is M6's act
   of record under `DEC-20261108-04` B4 item 4.
+
+## H3 review verdicts PASS and PASS and H3 merged (rubric milestones 4, 5, 7 and 10, no round, count 0)
+
+- **Recorded:** 2026-12-10, under `DEC-20261210-01` B1 to B10, B14 to B36 and C1, and `DEC-20261201-01`
+  Addendum 1 B1, B2 and B10.
+- **Plan milestone:** Phase 3B slice H3, the hardening slice before M6: the order of `session_closed`
+  after the governed processes are gone, a legal `pty_terminate` refused, Findings 2 and 3 of M4's
+  review as tests, and `DEC-20261112-01` B6 items 1 and 2 and `DEC-20261113-01` B9 items 2 to 5, offline
+  (`DEC-20261201-01` B14 to B33). **Rubric milestones:** 4, 5, 7 and 10 (`DEC-20261108-01` B9 item 2, as
+  `DEC-20261201-01` B20 item 3 adds H3), in H3's own count.
+- **Heads reviewed:** `65883f2f137efc7eff2ea47bc0cee27975216d80`, then
+  `890785108109294fb51302f39e736abdea27eb21`, on PR #262 (`build/3b-h3-r1`), fifteen commits built by
+  `session:codex/3b-h3-r1` in two builder sessions from binding base
+  `af3099e187e8f87b9e751eade18f8641fd5ffd3c`, the merge of PR #261, under `DEC-20261201-01` and its
+  Addendum 1, SHA-256 `66388d9a15aa76343266bd9bd37cfb8105935f6a8982ed20863f3c7500804d0f`; the builder
+  prompt with SHA-256 `3b6589907775c8b8fb8d9b13281171450b77ed4db4d0e00a578e7885aa2fd43f` and one resume
+  message, SHA-256 `285581fa4b594e79b3e8e54ed0b105d5bd62b63c46d7704038730d0422c29c2b`; and the
+  second-session prompt, SHA-256 `1da054fef893e2974a4b16891231bf67c04cc19ba7bb44321126b24b92a2c59b`, and
+  two resume messages of the second session, SHA-256
+  `bfb421b7838de48e2725de28a360f2e891297b2f0bf2f15de688eabba7b2f5d1` and
+  `857a89840a269b225a36fef2ff882f1b05f0439eb1f546ee1e963b12aa21266f`.
+- **The first session and its halt (`DEC-20261210-01` A3, B1 and B9 item 3):** eleven commits, from
+  `19c35fb4b0d98184f00aba3423e066f78e8b72a9` to `65883f2f137efc7eff2ea47bc0cee27975216d80`. Its baseline
+  ended with 2197 pass and 0 fail across 190 files. It halted after its full run at
+  `f257369bb25dac654892b9bcac8ce26e5f507ca2`, with 2217 pass and 2 fail across 198 files: two tests of
+  `test/phase3b/dispatch.test.ts` failed in their cleanup, through `closeOfflineBuild` of
+  `test/phase3b/offline.ts`, a helper `DEC-20261201-01` B28 kept. The first resume message upheld the
+  halt and, in its item 2a, amended `DEC-20261201-01` B28 for H3 so that `test/phase3b/offline.ts`
+  changes in `closeOfflineBuild` alone, at its decision whether to close the session. After that
+  correction its full run and its bare `bun test` at the head each ended with 2219 pass and 0 fail
+  across 198 files.
+- **The reinstall and Addendum 1 (`DEC-20261210-01` A4 and B2):** on 2026-12-03 the Founder erased his
+  MacBook and installed macOS again. The first session's folder, with its logs, transcripts and session
+  record, the folders of his delivery, his breaks, his run of `DEC-20261201-01` B30 on the MacBook and
+  his first review, and the governed build, its launcher, its configuration and the Bun runtime were
+  lost; the branch, the pull request and the copies on the transfer branch survive. Addendum 1, signed
+  2026-12-04, rules the reinstall an event of the Founder's environment that adds no round (B1); keeps
+  the first session's record through its index of logs, SHA-256
+  `72555b4450c07b7f99dad5024e86ae927d04a92a6e122dea0019470362d75d49`, and its `evidence/SHA256.txt`,
+  `ff933a4b63bf64e02c179fcd105a3255bb6324b824705dcad3a8f174b88144d3`, and has the act that records H3's
+  merge state the lost logs and transcripts as a limitation of H3's record, which `DEC-20261210-01` B2
+  does (B2); had `h3-env-rebuild.sh`, SHA-256
+  `1c1b743795df32863fc61b9fff2dbf3e35defb742fc864e1d6e49668ef363a07`, make the governed build, its
+  configuration, the launcher and the Bun runtime again (B5); and continued H3 in a second session with
+  the same Actor-Id (B6). It is filed unchanged with `DEC-20261210-01` (Addendum 1 B10).
+- **The second session and its two halts (`DEC-20261210-01` A4, A5, B1 and B9 item 5):** four commits on
+  `65883f2f137efc7eff2ea47bc0cee27975216d80`: commit A, `b6cf05934c09340159c6f84ccb426d0986b1c384`,
+  items 2a, 2b and 2f of the second-session prompt; commit B,
+  `20561e8031e7e5ca05debed7303783b30c6a03cd`, item 2c; commit C,
+  `40e73d58b0f563404f121350e070e00c248015cc`, the evidence packet alone; and the closing commit
+  `890785108109294fb51302f39e736abdea27eb21`, the build log alone. It halted twice, as caused by the
+  Founder's prompt and by his environment, not by the builder's work, and a resume message upheld each
+  halt: before its identity report, because the prompt had it read three texts before its first command
+  and also make its identity report before its first command, and the first resume message of the second
+  session accepted those reads; and when `command -v bunx` found `/opt/homebrew/bin/bunx`, and the
+  second resume message recorded the link `/Users/michaeldaley/.bun/bin/bunx` to `bun` that the Founder
+  made on 2026-12-07 in a terminal that is not an agent session. It recorded `Darwin arm64`, macOS
+  27.2.1, build 26B131, and Node.js v26.14.0. Its baseline at the first head ended with 2219 pass and 0
+  fail across 198 files, and its one full run, at commit C, and its bare `bun test` at the head each
+  with 2226 pass and 0 fail across 198 files.
+- **The rulings of the second-session prompt (`DEC-20261210-01` B7 and B9 item 4):** items 2a and 2b
+  corrected the live terminator and item 2c `closeActive`; item 2d answered comment 4765109238 with no
+  change; item 2e named their paths. Item 2c amended, for H3 and for the path of a close already in
+  flight alone, `DEC-20261201-01` B21 item 4 and B27 item 3, so that on that path the bound's timer is
+  cleared when the phase is closed, or runs out at the bound, which `DEC-20261210-01` B7 records as the
+  Founder's note on Copilot's first review, item 3, requires; B9 item 4 records that it amended ruling 1
+  and R2 of the builder prompt for that path too. Item 2f excepted from R1 of the builder prompt, for
+  the test of item 2b alone, stand-in host handles reporting a launched child process group of 0 or 1 or
+  a child PID of 0. Its items 3, 4 and 6 set in place of the builder prompt the checks and the baseline
+  at `65883f2f137efc7eff2ea47bc0cee27975216d80`, logs numbered from 488, commits A, B and C as
+  corrections with one full run at commit C, and the pull request's title and body and the final report
+  written again.
+- **The declined breaks and the Founder's breaks (`DEC-20261210-01` A3 item 3, A5 item 4, A7, B1 and
+  B4):** the first session made and restored thirteen breaks, 1c to 1g, 2a, 2b, 3a, 3b and 4.6a to 4.6d,
+  and declined seven under `DEC-20261201-01` B15, without a halt: 1a, 1b and 4.1 to 4.5. The second
+  session made and restored breaks 5a to 5f, made 1c to 1g again at the corrected `composition.ts`, and
+  restated 1a and 1b for the corrected `build.ts`. The seven fell to the Founder. Version 1 of his
+  delivery command stopped at break 1a, attempt 1, `BREAK_UNCLEAR`, before any push; version 2, after he
+  signed attempt 2 of 1a, made the seven at `65883f2f137efc7eff2ea47bc0cee27975216d80`, and version 3
+  made them again at `890785108109294fb51302f39e736abdea27eb21`, with 1a and 1b as restated, each in a
+  disposable clone under Bun 1.4.2 from the patches of `transfer/h3/founder-breaks/` and
+  `transfer/h3/founder-breaks-2/`, each checked against its SHA-256. Each was caught at its target line:
+  1a in `test/phase3b/h3-founder-close.test.ts`, 1b in the four tests of
+  `packages/supervisor/test/h3-termination.test.ts` it targets, 4.1 and 4.2 in merge gate items 13 and
+  15 of `test/phase3a/architecture-phase3a.test.ts`, 4.3 and 4.4 in
+  `packages/protocol/test/h3-capability-record.test.ts` and 4.5 in
+  `packages/storage/test/h3-capability-store.test.ts`; each restored file passed. Break records SHA-256
+  `529a2db121c33ed10c3b7302649fad2ff600f65029167e948274c2dcd52c631e` and
+  `316671f18284fbe0ba174350bf01e9490d9702e86adbdcaf0289d360af442d2f`.
+- **Reviewer:** `antigravity`, a fresh Gemini session in Antigravity on the Founder's MacBook, for each
+  verdict; each report records the harness as Antigravity and the model as Gemini 4 Hydrogen (Medium),
+  as the harness showed them. Review prompts SHA-256
+  `8c6fccbc0dd58a55097ac8ebb3189c7e9e3237dd760a911fb88c97f6517442c3` and
+  `5886a0c372e766721f8ef58d7101defdbacabab841b25608e9cfcebcbd13e967`.
+- **First verdict text SHA-256:** `608a8259c7a1c0b0fe31fd96f57e8e585c83d003a7ab3895f0eb831a5e58a4ca`,
+  24,755 bytes, 162 lines, saved at `/Users/michaeldaley/builds/review-h3-r1.md`, at the first head,
+  posted on PR #262 in one part as comment 7335707659 by `decivantiq`.
+- **First result:** PASS, items 1 to 18, no SUBSTANTIVE finding, and three findings the reviewer
+  classifies ADVISORY, each a change to the code at that head that the tests H3 adds do not catch: the
+  kill of the group in the drain of the live terminator when the host was bypassed removed (Finding 1);
+  the rethrow of a rejected `adapter.disconnect()` in `closeActive` removed (2); and extra text appended
+  to the control word of `apps/madbridge/src/tui/panes/GovernancePane.tsx` line 56, which the assertion
+  `toContain` of `apps/madbridge/test/h3-governance.test.tsx` allows (3). Its own run of bare `bun test`
+  ended with 2213 pass and 6 fail, in two files of `apps/madv-agent` that H3 does not change, where a
+  proxy of its session answered requests to `127.0.0.1` (`DEC-20261210-01` A11). **Counted:** no round.
+- **Second verdict text SHA-256:** `774b8dd221d3c55a999ee0c95708ae1bbb0dc977c50314286a5b0f0dbdc27631`,
+  28,717 bytes, 190 lines, saved at `/Users/michaeldaley/builds/review-h3-r2.md`, at the head, posted on
+  PR #262 in one part as comment 7568636476 by `decivantiq`.
+- **Second result:** PASS, items 1 to 22, no SUBSTANTIVE finding, and three findings it lists under the
+  label ADVISORY: Finding 2 of the first report at the corrected code (Finding 1); the refusal of
+  `pty_terminate` bypassed in the paused phase, `packages/broker/src/in-process-client.ts` lines 385 and
+  386 (2); and the catch around the second call of `escalateWedgedHost`, after the outer bound, removed,
+  `packages/supervisor/src/build.ts` lines 614 to 617 (3). Its own run of bare `bun test` ended with
+  2220 pass and 6 fail, in the same two files and for the same cause. The Founder's check passed with
+  two exceptions he accepted on 2026-12-09, which change neither the verdict nor what the report checks
+  and which the note posted with it states: its section 7 gives for `logs/12-e3-e4-summary.log` only 57
+  of the 64 characters of its SHA-256,
+  `e81cd5e7b11f21e650397f7215e249665508f47700483098227f7932adef70a9`, with its characters 34 to 40
+  missing; and its section 3 classifies its findings by the group labels above them, not on each finding
+  (`DEC-20261210-01` A12 and B5). The first verdict does not cover the corrected head; the second does.
+  The Founder rules the failures of each reviewer's own run of bare `bun test` failures of its
+  environment, neither findings nor a gate of `DEC-20261201-01` B30 (`DEC-20261210-01` B5). **Counted:**
+  no round.
+- **The findings (`DEC-20261210-01` B6):** each ADVISORY, a limit of the tests H3 adds, not a defect of
+  the code. Finding 1 of the first report and Finding 3 of the second, of the live terminator, and
+  Finding 2 of the first report, which is Finding 1 of the second, of `closeActive`, are carried to M6
+  as tests; Finding 2 of the second report is carried to M6 as a test, with no change of
+  `packages/broker/src/in-process-client.ts`; and Finding 3 of the first report is recorded and carried
+  nowhere.
+- **Checks at the heads:** in run 46795410203 at the first head, Verify passed with 2219 pass, 0 fail,
+  across 198 files, and Verify (macOS) passed both suites, each with the same count. In run 48059710976
+  at the head, Verify passed with 2226 pass, 0 fail, across 198 files, and Verify (macOS) passed both
+  suites, each with the same count; tui-chaos on both hosts, attribution-shape, CodeQL and every Analyze
+  job succeeded, and fork-pr-notice was skipped. The first attempt of the code-review run 48059710716
+  failed because the four threads of Copilot's first review were unresolved; its second attempt
+  succeeded. The Founder's runs of `DEC-20261201-01` B30 passed at each head from fresh clones, in a
+  terminal that is not an agent session, on the MacBook under Bun 1.4.2 and on the Ubuntu PC under the
+  custodied Bun 1.4.1, the second over ssh from the MacBook, none skipped: 2219 pass, 0 fail, across 198
+  files on each at the first head, and 2226 pass, 0 fail, across 198 files on each at the head
+  (`DEC-20261210-01` A9, A10 and B4).
+- **Merged:** PR #262 was opened as a draft by the Founder's delivery command on 2026-12-02 and marked
+  ready at the first head that day, after the first PASS was posted. Copilot's review 6145199039 at that
+  head opened four threads, on `apps/madbridge/src/tui/live/composition.ts` and
+  `packages/supervisor/src/build.ts`. The Founder's note on it, comment 7498689011, SHA-256
+  `0fc68b62b6558dbfe94248e590d1b267de74356b3c920ca551fde2ecf407e0c9`, answered three by the corrections
+  of the second-session prompt and one with no change, and his command returned the pull request to
+  draft on 2026-12-07. His delivery command, version 3, pushed the corrected head as a fast-forward.
+  After the second PASS was posted, his command resolved the four threads with no reply, re-ran the
+  code-review run and marked the pull request ready at the head on 2026-12-09; GitHub then requested
+  Copilot's review under a setting of the Founder's account, not by his command and not by a rule of the
+  repository, which he turned off that day (`DEC-20261210-01` B7). Copilot's review 6270917298 opened
+  four threads: comment 4865059830, rated high, on `composition.ts` lines 54 to 56, and comments
+  4865059887, rated high, 4865059923, rated high, and 4865059966, rated medium, on `build.ts`. The
+  Founder's note on it, comment 7570995135, SHA-256
+  `a3c3bd247ae421a86589b9da7b6a3888d5e27e2079a2aa606bfbe235bcb22035`, found comments 4865059830,
+  4865059887 and 4865059966 right and carried each to `DEC-20261210-01`, and answered 4865059923 with no
+  change; his command resolved the four threads with no reply and re-ran the five held code-review runs,
+  each to success. Neither Copilot review is a countable verdict, and neither adds a round
+  (`DEC-20261210-01` B7). Under the Founder's merge authorization in comment 7571662141, SHA-256
+  `947ab5ef6148dc96b8f964c130ea9659ba0f069d8ee4d385ef5c8b95104d97e3`, it merged on 2026-12-10 at
+  `998bf121e7b83aeca6ed9c84618ccc632760dc82`, with parents `af3099e187e8f87b9e751eade18f8641fd5ffd3c`
+  and `890785108109294fb51302f39e736abdea27eb21`, changing exactly 32 paths, 24 added and 8 modified.
+  Every run on the merge commit succeeded (`DEC-20261210-01` A8 and A13).
+- **Harness (`DEC-20261210-01` B3):** two builder sessions under Codex 0.167.0, the governed build of
+  `DEC-20261108-03` Addendum 11, the second as Addendum 1 B5 made it again, whose configuration sets
+  neither a model nor an effort. All six turns of the first session's record name the model
+  `gpt-6.2-astra` and the effort `xhigh`; all three turns of the second session's record name the model
+  `gpt-6.2-sol` and record no effort. The harness showed the model as OpenAI GPT-6 in both sessions and
+  showed neither its exact identifier nor the effort, which each builder reported as not shown. Under
+  `DEC-20261112-02` B4 no act fixes a builder session's effort, and the effort the second record does
+  not name is recorded and is neither a stop nor a deviation. The Founder rules that no act fixes a
+  builder session's model either, and that the change of model between H3's two sessions is neither a
+  stop nor a deviation.
+- **H3's count (`DEC-20261210-01` B8):** H3's count under rubric milestones 4, 5, 7 and 10 closes at
+  **0**: each of its two verdicts is PASS with no SUBSTANTIVE finding. The corrections of the
+  second-session prompt answer Copilot's review, which is not a countable verdict, and add no round. The
+  three halts, the resume messages, the second-session prompt, the reinstall and the rebuild, the
+  corrections of the builders' own work, the stops of the Founder's commands and Copilot's two reviews
+  add no round.
+- **The rulings of H3's texts, recorded (`DEC-20261210-01` B9 and B10):** ruling 1 of the builder
+  prompt: `DEC-20261201-01` B21 item 4 authorizes one bound, and no other timer, under
+  `apps/madbridge/src/tui/`, despite `DEC-20261129-01` A13 item 6; `closeActive` waits with
+  `scheduler.wait` of `node:timers/promises` under an `AbortSignal` it aborts as soon as `facts()`
+  settles, or, on the path of a close already in flight, as soon as the phase is closed; and the build
+  log and the evidence packet state that `composition.ts` holds this one timer. Ruling 2: for the test
+  of `DEC-20261201-01` B27 item 4 alone, a stand-in of the module `packages/supervisor/src/index` made
+  with `mock.module` of `bun:test` in a child process, which changes no production file and adds no
+  test-only seam. These rulings, the amendment of the first resume message, item 2a, the rulings of the
+  second-session prompt, items 2a to 2g, and the two resume messages of the second session with the link
+  of the second, which under Addendum 1 B5 item 4 is part of the Bun runtime, are each made for H3
+  alone, widen nothing H3 was commissioned to do and bind no later slice, except as B10 and B16 say.
+  `DEC-20261201-01` B7 bound H3's evidence packet; each review checked its excerpts against their
+  transcripts and passed the item; it binds M6's packet (B10).
+- **The three comments M6 takes:** comments 4865059830, 4865059887 and 4865059966 of Copilot's second
+  review, on `closeActive` waiting for every host's fact stream, a failed fact stream recorded as an
+  error, and the close of the drain's iteration requested at the bound, become the first three changes
+  of M6, and comment 4865059923 stands answered with no change (`DEC-20261210-01` B21 to B23 and B34).
+- **`DEC-20261108-04` B4 item 4 confirmed (`DEC-20261210-01` A14 and B15):** for M6's base,
+  `998bf121e7b83aeca6ed9c84618ccc632760dc82`, where `test/phase3a/runtime-harness.ts`,
+  `packages/supervisor/src/preflight.ts` and `packages/supervisor/test/preflight.test.ts` are the git
+  blobs `DEC-20261201-01` A11 records at M4's merge, which H3 did not change. Items 2 and 3 of that B4
+  stay met under `DEC-20261119-02` B7 and `DEC-20261123-01` B8.
+- **M6 commissioned (`DEC-20261210-01` B14 to B36):** `DEC-20261210-01` is M6's act of record under
+  `DEC-20261108-04` B4 item 4 and C7, as `DEC-20261201-01` B19 item 2 makes it. M6, the certification
+  candidate, is built on `build/3b-m6-r1` from binding base `998bf121e7b83aeca6ed9c84618ccc632760dc82`,
+  the merge of H3, by `session:codex/3b-m6-r1`, with reviewer `antigravity`. Its deliverable is the
+  three changes of B21 to B23, each with its tests and breaks; the four findings of B6, as tests (B24);
+  and then the candidate commit of plan section 3 M6, which replaces the `start` placeholder with the
+  certified composition and changes the tests that assert the Phase 3A gate, M4's test of
+  `DEC-20261201-01` B33 among them (B25), in the order of commits of B26, which amends plan section 3
+  M6. Under `DEC-20261108-04` C7 the pull request stays a draft and is not merged in M6, and M7 does not
+  start on `DEC-20261210-01`. M6's builder session starts only after the pull request that files
+  `DEC-20261210-01` merges (B15 item 1). Its verdicts count under rubric milestone 9, in M6's own count,
+  which starts at zero (B20 item 3).
