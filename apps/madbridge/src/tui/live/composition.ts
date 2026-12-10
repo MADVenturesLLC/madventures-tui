@@ -1,3 +1,4 @@
+import { scheduler } from "node:timers/promises";
 import type { BrokerClient } from "@madventures/broker";
 import { parseTaskEnvelope, type TaskEnvelopeV1 } from "@madventures/protocol";
 import { attestClaudeSession } from "@madventures/adapter-claude-code";
@@ -40,15 +41,40 @@ export function createStartAttesters(): LiveBuildInput["attesterFor"] {
   };
 }
 
-async function closeActive(state: PartialBuildState): Promise<void> {
-  const phase = (await state.client!.getSnapshot()).phase;
-  if (phase === "active" || phase === "paused") await state.broker!.founderClose(crypto.randomUUID());
-  for (const host of state.hosts) {
-    for await (const _ of host.handle.facts()) { /* Wait for host exit before releasing the ledger. */ }
+export async function closeActive(state: PartialBuildState): Promise<void> {
+  let closeInFlight = false;
+  try {
+    try {
+      const phase = (await state.client!.getSnapshot()).phase;
+      closeInFlight = phase === "interrupted" || phase === "closing";
+      if (phase === "active" || phase === "paused") await state.broker!.founderClose(crypto.randomUUID());
+    } finally {
+      const controller = new AbortController();
+      try {
+        const drained = Promise.all(state.hosts.map(async host => {
+          for await (const _ of host.handle.facts()) { /* Drain until the host finishes. */ }
+        }));
+        let waitingForClosed = false;
+        const waitForClosed = async () => {
+          waitingForClosed = true;
+          for (;;) {
+            controller.signal.throwIfAborted();
+            if ((await state.client!.getSnapshot()).phase === "closed") return;
+            await scheduler.wait(10, { signal: controller.signal });
+          }
+        };
+        // HOST_DEADLINES_MS.outerBound in packages/pty-host/src/signals.ts.
+        const deadline = scheduler.wait(5000, { signal: controller.signal }).then(() => {
+          throw new Error(waitingForClosed ? "session close deadline" : "host fact drain deadline");
+        });
+        await Promise.race([closeInFlight ? drained.finally(waitForClosed) : drained, deadline]);
+      } finally { controller.abort(); }
+    }
+  } finally {
+    const releases = await Promise.allSettled(state.adapters.map(async adapter => adapter.disconnect()));
+    try { await state.client?.close(); } finally { state.ledger?.close(); }
+    for (const release of releases) if (release.status === "rejected") throw release.reason;
   }
-  for (const adapter of state.adapters) await adapter.disconnect();
-  await state.client!.close();
-  state.ledger!.close();
 }
 
 export async function composeLiveSession(start: Start): Promise<Result> {
@@ -78,11 +104,11 @@ export async function composeLiveSession(start: Start): Promise<Result> {
     let closing: Promise<void> | undefined;
     const close = () => closing ??= closeActive(built.state);
     if (!built.state.client || built.snapshot.phase !== "active") {
-      await close();
+      await close().catch(() => {});
       return failed("activate");
     }
     try { await start.present(built.state.client); }
-    catch { await close(); return failed("present"); }
+    catch { await close().catch(() => {}); return failed("present"); }
     return { exitCode: 0, close };
   } finally {
     caller.removeEventListener("abort", abort);
