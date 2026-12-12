@@ -1,0 +1,141 @@
+Summarize the repeated break 4.1 check, restore build.ts and verify its committed digest
+17:21  9 users, load averages: 1.81 1.90 1.84
+logs/162-repeat-41-termination-test.log
+
+ 8 pass
+ 0 fail
+ 42 expect() calls
+Ran 8 tests across 1 file. [21.37s]
+Sat Dec 12 22:20:31 UTC 2026
+Exit status: 0
+logs/165-repeat-41-founder-close-test.log
+
+ 1 pass
+ 0 fail
+ 8 expect() calls
+Ran 1 test across 1 file. [546.00ms]
+Sat Dec 12 22:20:32 UTC 2026
+Exit status: 0
+logs/168-repeat-41-exit-causes-test.log
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.81s]
+Sat Dec 12 22:20:40 UTC 2026
+Exit status: 0
+logs/171-repeat-41-live-port-test.log
+
+ 2 pass
+ 0 fail
+ 12 expect() calls
+Ran 2 tests across 1 file. [1340.00ms]
+Sat Dec 12 22:20:42 UTC 2026
+Exit status: 0
+logs/174-repeat-41-child-end-test.log
+
+ 18 pass
+ 0 fail
+ 68 expect() calls
+Ran 18 tests across 1 file. [7.21s]
+Sat Dec 12 22:20:49 UTC 2026
+Exit status: 0
+logs/177-repeat-41-composition-test.log
+
+ 8 pass
+ 0 fail
+ 83 expect() calls
+Ran 8 tests across 1 file. [4.03s]
+Sat Dec 12 22:20:54 UTC 2026
+Exit status: 0
+logs/180-repeat-41-dispatch-test.log
+
+ 4 pass
+ 0 fail
+ 68 expect() calls
+Ran 4 tests across 1 file. [4.85s]
+Sat Dec 12 22:20:59 UTC 2026
+Exit status: 0
+logs/183-repeat-41-pty-terminate-test.log
+
+ 2 pass
+ 0 fail
+ 24 expect() calls
+Ran 2 tests across 1 file. [727.00ms]
+Sat Dec 12 22:21:00 UTC 2026
+Exit status: 0
+logs/186-repeat-41-controls-test.log
+
+ 6 pass
+ 0 fail
+ 43 expect() calls
+Ran 6 tests across 1 file. [1.83s]
+Sat Dec 12 22:21:02 UTC 2026
+Exit status: 0
+logs/189-repeat-41-findings-test.log
+
+ 7 pass
+ 0 fail
+ 47 expect() calls
+Ran 7 tests across 1 file. [1.97s]
+Sat Dec 12 22:21:04 UTC 2026
+Exit status: 0
+logs/192-repeat-41-identity-test.log
+
+ 6 pass
+ 0 fail
+ 46 expect() calls
+Ran 6 tests across 1 file. [2.31s]
+Sat Dec 12 22:21:07 UTC 2026
+Exit status: 0
+logs/195-repeat-41-results-test.log
+
+ 2 pass
+ 0 fail
+ 103 expect() calls
+Ran 2 tests across 1 file. [1.90s]
+Sat Dec 12 22:21:09 UTC 2026
+Exit status: 0
+logs/198-repeat-41-malformed-test.log
+
+ 1 pass
+ 0 fail
+ 26 expect() calls
+Ran 1 test across 1 file. [1.53s]
+Sat Dec 12 22:21:11 UTC 2026
+Exit status: 0
+logs/201-repeat-41-producer-test.log
+
+ 2 pass
+ 0 fail
+ 6 expect() calls
+Ran 2 tests across 1 file. [1.62s]
+Sat Dec 12 22:21:13 UTC 2026
+Exit status: 0
+logs/204-repeat-41-frames-test.log
+
+ 1 pass
+ 0 fail
+ 66 expect() calls
+Ran 1 test across 1 file. [1.62s]
+Sat Dec 12 22:21:15 UTC 2026
+Exit status: 0
+logs/207-repeat-41-separation-test.log
+
+ 2 pass
+ 0 fail
+ 6 expect() calls
+Ran 2 tests across 1 file. [820.00ms]
+Sat Dec 12 22:21:16 UTC 2026
+Exit status: 0
+logs/210-repeat-41-usable-input-test.log
+
+ 2 pass
+ 0 fail
+ 24 expect() calls
+Ran 2 tests across 1 file. [1.88s]
+Sat Dec 12 22:21:18 UTC 2026
+Exit status: 0
+6008fbf34221558b40698831460c34dd516c1580ce7d9cacc49d298b3c7f7287  tui/packages/supervisor/src/build.ts
+6008fbf34221558b40698831460c34dd516c1580ce7d9cacc49d298b3c7f7287  -
+Exit status: 0
