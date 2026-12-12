@@ -1,0 +1,6 @@
+Confirm the break 1a guarded assertion failed, then restore and verify composition.ts
+12:10  9 users, load averages: 1.63 2.17 1.99
+27:      at <anonymous> (/Users/michaeldaley/builds/m6-r1/tui/test/phase3b/m6-close-active.test.ts:7:41)
+28:(fail) closeActive releases every resource after the last host stream settles despite a rejected peer [11.75ms]
+b3db5116edbbc4ab1730fca70dd9bd14d74f40fd4ad290000c7da9b4dd759056  - b3db5116edbbc4ab1730fca70dd9bd14d74f40fd4ad290000c7da9b4dd759056  tui/apps/madbridge/src/tui/live/composition.ts
+Exit status: 0
