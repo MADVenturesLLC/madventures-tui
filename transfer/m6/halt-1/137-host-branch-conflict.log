@@ -1,0 +1,103 @@
+Compare the closed OS branch table with M6 scope and required host freshness fields
+12:15  9 users, load averages: 2.19 2.26 2.08
+   196	**Operating-system branches.** Code may branch on the operating system only
+   197	where an operating-system facility differs (`DEC-20261010-02` B3). No code
+   198	branches on a host's identity, such as its host name or user. The permitted
+   199	branches are exactly these:
+   200	
+   201	| # | Location | macOS | Linux | Kind |
+   202	| --- | --- | --- | --- | --- |
+   203	| 1 | `packages/pty-host/src/main.ts`, `isZombiePid` | runs `ps -o state= -p <pid>` | reads `/proc/<pid>/stat` | production |
+   204	| 2 | `apps/madbridge/src/commands/doctor.ts`, `checkPlatform` | reports `ok` | reports `ok` | production; any other platform reports `warn`; it reports support, admits nothing, and does not establish the Linux profile above |
+   205	| 3 | `test/phase3a/spike/bun-terminal-spike.ts`, `fdInventory` | runs `lsof -p <pid>` | lists `/proc/<pid>/fd` | spike |
+   206	| 4 | `packages/broker/test/pty-host-supervisor.test.ts`, the environment-forwarding fixture | `/usr/bin/awk` iterating `ENVIRON` | `/usr/bin/cut -z -s -d = -f 1 /proc/self/environ`, emitting NUL-terminated key names, read until the host's `drained` fact | test |
+   207	| 5 | `packages/tui-chaos/src/pty/bridge.mjs`, `repairSpawnHelper` | restores the executable bit on `node-pty`'s `darwin-*` prebuilt helper | no repair | test tooling; selects by prebuild directory name |
+   208	| 6 | `.github/actions/setup-qualified-bun/action.yml`, platform archive selection | `Darwin-arm64` archive | `Linux-x86_64` archive | CI |
+   209	| 7 | `test/phase3a/adversarial/descriptor-hygiene.test.ts`, descriptor enumeration (plan Task 52, not yet built) | runs `lsof -p <pid>` | lists `/proc/<pid>/fd` | test |
+   210	| 8 | `apps/madbridge/src/tui/live/managed-settings.ts`, `managedSettingsDirectory` (Phase 3B M1, not yet built) | `/Library/Application Support/ClaudeCode` | `/etc/claude-code` | production; Claude Code's managed-settings folder, which holds `managed-settings.json`, `managed-settings.d/` and `managed-mcp.json`; any other platform has no folder, and the production caller fails closed before preflight (`DEC-20261119-02`) |
+   211	
+   212	Each branch must be exercised on its own operating system by the CI jobs and at
+   213	certification; a branch that is not is a finding. This list is closed. Adding,
+   214	removing, or changing an operating-system branch requires a Founder act that
+   215	amends this table before the change lands. The Linux `TMPDIR` rule of
+   216	`PLAN-OPEN-2` adds no branch: the supervisor applies one validation on both
+   217	operating systems, and if the launcher that sets `TMPDIR` on Linux is ever
+    18	import { KNOWN_ROLES, type ExecutionRole } from "./task-envelope";
+    19	
+    20	/** The pre-H2 macOS shape; optional never keys are absent from every record. */
+    21	export interface MacOSCapabilityHostV1 {
+    22	  readonly arch: string;
+    23	  readonly macos_version: string;
+    24	  readonly macos_build: string;
+    25	  readonly bun_version: string;
+    26	  readonly bun_path: string;
+    27	  readonly bun_sha256: string;
+    28	  readonly term: string;
+    29	  readonly shell: string;
+    30	  readonly os_name?: never;
+    31	  readonly os_version?: never;
+    32	  readonly kernel_release?: never;
+    33	  readonly reported_model?: never;
+    34	  readonly adapter_registration?: never;
+    35	}
+    36	
+    37	/** DEC-20261108-04 B5: other host facts reuse the record's existing fields. */
+    38	export interface LinuxCapabilityHostV1 {
+    39	  readonly os_name: string;
+    40	  readonly os_version: string;
+    41	  readonly kernel_release: string;
+    42	  readonly reported_model: string;
+    43	  readonly adapter_registration: SurfaceId;
+    44	  readonly arch?: never;
+    45	  readonly macos_version?: never;
+    46	  readonly macos_build?: never;
+    47	  readonly bun_version?: never;
+    48	  readonly bun_path?: never;
+    49	  readonly bun_sha256?: never;
+    50	  readonly term?: never;
+    51	  readonly shell?: never;
+   409	export function evaluateCapabilityFreshness(
+   410	  record: CapabilityRecordV1,
+   411	  now: string,
+   412	  observed: ObservedSurfaceFacts,
+   413	): { readonly fresh: true } | { readonly fresh: false; readonly reason: StalenessReason } {
+   414	  const nowMs = canonicalTimestampMs(now, "invalid_now", "now");
+   415	  if (record.binary_sha256 !== observed.binary_sha256) return stale("binary_hash_changed");
+   416	  if (record.cli_version !== observed.cli_version) return stale("cli_version_changed");
+   417	  if (record.host.os_name !== undefined) {
+   418	    if (observed.host.os_name === undefined) return stale("host_changed");
+   419	    for (const field of LINUX_FRESHNESS_FIELDS) {
+   420	      if (record.host[field] !== observed.host[field]) return stale("host_changed");
+   421	    }
+   422	  } else {
+   423	    if (observed.host.os_name !== undefined) return stale("host_changed");
+   424	    for (const field of HOST_FIELDS) {
+   425	      if (record.host[field] !== observed.host[field]) return stale("host_changed");
+   426	    }
+   427	  }
+   428	  // Stale when now >= expires_at, with no grace period. Written as "not
+   429	  // strictly before" so a record built without the parser whose expires_at
+   430	  // does not parse reads as expired, never fresh.
+   431	  if (!(nowMs < new Date(record.expires_at).getTime())) return stale("horizon_expired");
+   432	  return Object.freeze({ fresh: true } as const);
+   433	}
+   185	B25. **The deliverable, part E: the candidate commit.** Under plan §3 M6, Phase 3A design §4.2 and Phase 3B design §2.1 and §5, one commit:
+   186	1. replaces the `start` placeholder of `apps/madbridge/src/commands/start.ts` with the certified composition: `start` calls `composeLiveSession` of `apps/madbridge/src/tui/live/composition.ts`, presents the TUI with the composed client only after the health barrier reports every required component healthy, and fails closed with the component named, as Phase 3B design §2.1 says; how `start` takes the inputs of `composeLiveSession` is task detail, which the build log names, on these terms, for each field of `PreflightInput` (`packages/supervisor/src/preflight.ts` lines 19 to 32) and of the `Start` of `composition.ts` (lines 10 to 17): the inputs the operator chooses, the task envelope and the folders, are explicit arguments of the command that its help names, and `repositoryRoot`, `worktree`, `workingDirectory`, `configFolder` and `managedFolder` are among the operator's folders; `invocationArguments` are the command's own arguments; `start` makes `signal`; the `envelope` and `settingsSources` that `PreflightInput` receives are those `composeLiveSession` supplies from the task envelope and the folders (`composition.ts` lines 81 to 96); `ambient` is the process environment, passed whole; no field of `installation` is taken from `ambient`, and the build log names its source; `hostCapabilities`, `observedHostFacts` and `now` are read from the host, as the build log names; `storageRootOverride` is `MADV_STORAGE_DIR` of the process environment, or absent, as `apps/madbridge/src/commands/init.ts` line 31 reads it, and `preflight.ts` line 222 proposes the root, with no new way to set it; no other environment variable selects or bypasses any part of the composition; and a missing or invalid input ends `start` fail-closed, with a typed error, before `composeLiveSession` calls `runPurePreflight`;
+   187	2. changes line 59 of `apps/madbridge/src/cli.ts`, the help line of `start`, to state what the certified `start` does, and nothing else in that file;
+   188	3. changes each existing test of A15 item 7 that runs `start` or asserts its gate, deliberately and only as far as the candidate requires, as Phase 3A design §4.2 requires, and the build log lists each with its diff: merge gate items 12 and 13 assert that production `start` reaches the composition and never `test/phase3a/runtime-harness.ts`, the test tree or any test-only seam, as plan §3 M6 requires; merge gate item 15 and the test at line 1785 of `test/phase3a/architecture-phase3a.test.ts` keep asserting that no production entry point creates `broker.sock`; M4's test of `DEC-20261201-01` B33 asserts that the modules under `apps/madbridge/src/tui/live/` that `apps/madbridge/src/cli.ts` reaches are those the candidate's `start` reaches and no others, listed by name; and no changed test runs `start` other than as B27 allows;
+   189	4. cites by path, in its message, the evidence of Phase 3B design §3 rows 1 and 2 that exists before it, among them the three host spike reports of A15 item 8, and the earlier slices' packets and capability records, as Phase 3B design §5 item 3 names them, and names the procedure of Phase 3B design §5 for the evidence its own head produces.
+   190	The candidate commit changes no file that B21 to B24 change, and no other production file.
+   191	
+   192	B26. **The order of M6's commits.** I amend plan §3 M6, which has M6 as one commit on its branch, so that `build/3b-m6-r1` holds, in this order: the opening of the build log, the build log alone; the change of B21 with its tests; the change of B22 with its tests; the change of B23 with its tests; the tests of B24, in one commit or with the change whose function they test; the evidence packet of B30, with the evidence script it needs; the candidate commit of B25, which is the only commit that changes `apps/madbridge/src/commands/start.ts`, line 59 of `apps/madbridge/src/cli.ts` or a test that asserts the gate; and the closing part of the build log, the build log alone, as the last commit. Each commit that changes `packages/supervisor/src/build.ts` also changes line 30 of `test/phase3a/harness-separation.test.ts` alone, to that file's SHA-256 at that commit, under `DEC-20261024-01` B1 and B2. The head of the branch at the builder's final report is the candidate head that M7 runs.
+   228	B36. **What this does not open.** B14 to B35 authorize no live call, no real key, no change in `MADVenturesLLC/madventures-surface`, no start of a governed session, no production `start`, no run of `start` past the point B27 allows, no change to the gate of Phase 3A design §4.2 on `main`, no approval source, no merge and no slice other than M6, and change no registration. M6's candidate changes the `start` gate on its own branch alone, as plan §1 item 2 and §2 reserve it to the M6 candidate, and it reaches `main` only through the merge of M7, under its own act and my authorization. They change earlier rulings only as:
+   229	1. B14 commissions M6 under `DEC-20261108-04` C7, as `DEC-20261201-01` B19 item 2 made this act its act of record, and C7's "Deliverable and evidence: plan §3 M6" is read as B14 to B32 set them;
+   230	2. B16 extends to M6 the amendment of `DEC-20261129-01` B11 item 4 and B27 that `DEC-20261201-01` B15 made for H3, and ruling 1 of H3's builder prompt; and B16 and B17 set the terms of M6's build and my commands for it as `DEC-20261201-01` B15 and B16 set them for H3;
+   231	3. B19 applies `DEC-20261129-01` B14 and Addendum 1 B9 to M6; and B20 item 1 rules for M6, as B3 rules for H3, that a change of model is neither a stop nor a deviation, which `DEC-20261112-02` does not say;
+   232	4. B21 to B23 rule, in M6, on what my note on Copilot's second review, items 1, 2 and 4, carries to this act, and B24 on what B6 carries;
+   233	5. B25 changes, in the candidate alone, the tests of A15 item 7 that assert the Phase 3A gate, as Phase 3A design §4.2 and plan §2 require a slice act to name them, M4's test of `DEC-20261201-01` B33 among them;
+   234	6. B26 amends plan §3 M6, so that the three changes, the tests and the build log are separate commits around the one candidate commit, and applies `DEC-20261024-01` B1 and B2 to M6; the "one commit" of Phase 3B design §5 is read as that candidate commit, and plan §2A's evidence of M6, Track 4, is read with the build log and the packet of B30;
+   235	7. B27 reads Phase 3B design §5 item 1, under which the production `start` path is exercised only by M7's runs at the candidate head: a test that runs `start` only as B27 allows, ending before `runPurePreflight`, does not exercise that path;
+   236	8. B29 is the amendment plan §1 item 1 requires for each path of M6 outside plan §2's list;
+   237	9. B32 adds to plan §3 M6 a Tier-2 review of M6's head, which counts under rubric milestone 9, before M7's act.
+   238	B34 item 1 rules nothing for M7; it is a note for the act that commissions it.
+Exit status: 0
