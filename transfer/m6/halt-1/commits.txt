@@ -1,0 +1,29 @@
+4695d61c447ec64e278909dd4ba78fbc5f96649f 998bf121e7b83aeca6ed9c84618ccc632760dc82
+docs(verification): open the M6 build log
+Record the binding base, offline baseline, and task detail for R1–R6
+under DEC-20261210-01 B14, B15, B26 and B30.
+Add docs/verification/phase-3b-m6-build-log.md.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m6-r1
+Execution-Surface: codex
+
+-- files:
+
+A	docs/verification/phase-3b-m6-build-log.md
+ec243635dc7bbb28e57114c97e9abaa650f7277a 4695d61c447ec64e278909dd4ba78fbc5f96649f
+fix(tui): settle all host fact streams before close cleanup
+Implement R1 under DEC-20261210-01 B21 and B28 item 1.
+Update apps/madbridge/src/tui/live/composition.ts.
+Add test/phase3b/m6-close-active.test.ts and its observer
+test/phase3b/m6-close-observation.ts.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m6-r1
+Execution-Surface: codex
+
+-- files:
+
+M	apps/madbridge/src/tui/live/composition.ts
+A	test/phase3b/m6-close-active.test.ts
+A	test/phase3b/m6-close-observation.ts
