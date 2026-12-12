@@ -1,0 +1,7 @@
+Diagnose the failed link query with the pinned PATH, without starting Bun
+17:24  9 users, load averages: 2.51 2.14 1.95
+/usr/bin/readlink
+bun
+PATH readlink exit status: 0
+bun
+Exit status: 0
