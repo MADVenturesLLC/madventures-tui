@@ -12,7 +12,7 @@ M=b8e39d52dcf85839332acfc612ebe8e6dcc109e5; M2=fd899d71656f163fecf33f42fc2e334fc
 SIX=".github/workflows/code-review.yml .github/workflows/verify.yml docs/decisions/DEC-20261201-01-addendum-1-reinstall.md docs/decisions/DEC-20261210-01-addendum-1-job-time-limits.md docs/decisions/DEC-20261210-01-h3-records-and-m6.md docs/verification/phase-3a-correction-rounds.md"
 L=$ME/builds/codex-governed; LX=2b2735adbe0716568bcd346281113b3a3043da6c9f6f9cac03405f18d35f7c19
 G=$ME/builds/codex-governed-0.167.0; JX=e14fc83739c13c1074b12bd1acce4010c893c7f6fbfc1593b4a31d74cabb57af; NX=030316ecfbb41f4e7946e584b0063ef333b7a36cd312ba349f2f6869e39b62cc
-CH=$ME/.codex-governed; CFG=$CH/config.toml; CX=d97ca562845df7c5f5428e6ba97773e4036e86b7075d03deced0dc51c6adbfd4
+CH=$ME/.codex-governed; CFG=$CH/config.toml; CX=ff6ec0e8d58d89ec66971b253d7db6cfc390908069b19b44257728dab8c9cc66
 RD=$ME/.bun/bin; RB=$RD/bun; RX=35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5; RV=744846f844374847c902b5e7fd59b4342a51ef99
 FEAT="multi_agent multi_agent_v2 image_generation goals browser_use browser_use_external browser_use_full_cdp_access in_app_browser skill_mcp_dependency_install tool_suggest in_app_local_automation daemon_auto_start in_app_updates plugins remote_plugin plugin_discovery_prefetch plugin_sharing apps computer_use hooks memories chronicle"
 P1=builder-prompt-m6-codex-macbook.md; X1=e83adc1506ee0ab713a87ac6f1fba63bf4004c675ce81f3c560200611ef3b9f3
@@ -33,12 +33,12 @@ echo "programs working in them, idle shells not counted: $NC$BUSY; naming them: 
 test "$NC" = 0 && test "$NP" = 0 || die "stop what works in or names the madv-harness folders first"
 HNM="her"; HNM="${HNM}mes"; HP="[${HNM:0:1}]${HNM:1}"
 NH=$(ps -axo command= | grep -i -e "$HP" | grep -v -e chrome-devtools-mcp | wc -l | tr -d " ")
-echo "processes naming $HNM, counts only: $NH"; test "$NH" = 0 || die "stop $HNM first by its launch agent: $NH processes name it (DEC-20261210-01 B19; DEC-20261201-01 Addendum 1 B9)"
-echo "=== the governed environment of DEC-20261201-01 Addendum 1 B5, with the link of DEC-20261210-01 B9 item 5"
+echo "processes naming $HNM, counts only: $NH, recorded; this command uses no decivantiq credential and does not stop for it (DEC-20261129-01 B14; DEC-20261210-01 B19 and Addendum 2 B5)"
+echo "=== the governed environment of DEC-20261201-01 Addendum 1 B5, with the configuration of DEC-20261210-01 Addendum 2 B1 and the link of DEC-20261210-01 B9 item 5"
 test "$(h256 "$L")" = "$LX" || die "the launcher is not $LX of Addendum 1 B5"
 test "$(h256 "$G/node_modules/@openai/codex/bin/codex.js")" = "$JX" || die "codex.js is not that of Addendum 11 A5"
 test "$(h256 "$G/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/bin/codex")" = "$NX" || die "the governed executable is not that of Addendum 11 A5"
-test "$(h256 "$CFG")" = "$CX" || die "the governed configuration is not $CX of Addendum 1 B5"
+test "$(h256 "$CFG")" = "$CX" || die "the governed configuration is not $CX of DEC-20261210-01 Addendum 2 B1"
 V=$("$L" --version 2>&1 | tail -1); echo "launcher: $V"; test "$V" = "codex-cli 0.167.0" || die "the launcher stopped or is not codex-cli 0.167.0"
 FL=$(mktemp) || die "cannot make a temporary file"
 CODEX_HOME="$CH" "$G/node_modules/.bin/codex" features list > "$FL" 2>/dev/null || { rm -f "$FL"; die "features list failed"; }
