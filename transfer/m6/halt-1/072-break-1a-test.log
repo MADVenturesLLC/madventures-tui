@@ -1,0 +1,35 @@
+cd tui && bun test test/phase3b/m6-close-active.test.ts with break 1a
+12:10  up 6 days, 15:07, 9 users, load averages: 1.52 2.15 1.98
+Sat Dec 12 17:10:22 UTC 2026
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-close-active.test.ts:
+2 | import { observeAllHostDrains } from "./m6-close-observation";
+3 | 
+4 | test("closeActive releases every resource after the last host stream settles despite a rejected peer", async () => {
+5 |   const observation = await observeAllHostDrains();
+6 |   expect(observation.outcome).not.toBe("ceiling");
+7 |   expect(observation.beforePeerSettled).toEqual(["stream rejected"]);
+                                            ^
+error: expect(received).toEqual(expected)
+
+  [
+    "stream rejected",
++   "builder adapter",
++   "reviewer adapter",
++   "client",
++   "ledger",
+  ]
+
+- Expected  - 0
++ Received  + 4
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-r1/tui/test/phase3b/m6-close-active.test.ts:7:41)
+(fail) closeActive releases every resource after the last host stream settles despite a rejected peer [11.75ms]
+
+ 0 pass
+ 1 fail
+ 2 expect() calls
+Ran 1 test across 1 file. [29.00ms]
+Sat Dec 12 17:10:22 UTC 2026
+Exit status: 1
