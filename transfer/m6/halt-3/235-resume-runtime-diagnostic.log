@@ -1,0 +1,38 @@
+Diagnostic runtime check, second resume message item 3
+Quoted command steps:
+> export PATH="/Users/michaeldaley/.bun/bin:$PATH"
+> command -v bun
+> command -v bunx
+> /bin/ls -l /Users/michaeldaley/.bun/bin/bunx
+> /usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+> /usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+> Verify all five exit statuses and compare the outputs to the pinned paths, link and digest.
+> Only after all prerequisites pass, run:
+> /Users/michaeldaley/.bun/bin/bun --version
+> /Users/michaeldaley/.bun/bin/bun -e 'process.stdout.write(Bun.revision)'
+> Verify both exit statuses, version 1.4.2 and revision 744846f844374847c902b5e7fd59b4342a51ef99.
+22:25  up 7 days,  1:22, 9 users, load averages: 5.16 3.81 2.58
+Sun Dec 13 03:25:43 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/bin/ls -l /Users/michaeldaley/.bun/bin/bunx
+lrwxr-xr-x@ 1 michaeldaley  staff  3 Dec  7 18:29 /Users/michaeldaley/.bun/bin/bunx -> bun
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+/Users/michaeldaley/.bun/bin/bun --version
+1.4.2
+Step exit status: 0
+/Users/michaeldaley/.bun/bin/bun -e 'process.stdout.write(Bun.revision)'
+744846f844374847c902b5e7fd59b4342a51ef99
+Step exit status: 0
+Sun Dec 13 03:25:44 UTC 2026
+Exit status: 0
