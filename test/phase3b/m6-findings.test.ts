@@ -25,7 +25,7 @@ test("a throwing second escalation still attempts the group kill and rejects at 
 for (const kind of ["in-process", "live"] as const) {
   test(`the ${kind} founder client refuses legal PTY termination in active and paused`, async () => {
     const observations = await observePausedPtyRefusal(kind);
-    expect(observations).toEqual(["active", "paused"].map(phase => ({
+    expect(observations).toEqual((["active", "paused"] as const).map(phase => ({
       phaseBefore: phase, phaseAfter: phase, unchangedRows: true, frames: [],
       result: {
         ok: false, commandId: "offline-" + phase, error: "invariant_failure", detail: "pty termination unavailable",
