@@ -8,12 +8,14 @@ import { privateFixture } from "./h3-fixture";
 
 export const M6_CLOSE_CEILING_MS = 6500;
 
-export async function observeAllHostDrains() {
+export async function observeAllHostDrains(failureSource: "stream" | "adapter" = "stream") {
   const fixture = privateFixture();
   const rejectPeer = Promise.withResolvers<void>();
   const releasePeer = Promise.withResolvers<void>();
   const entered = Promise.withResolvers<void>();
-  const failure = new Error("Synthetic host fact stream failure.");
+  const failure = new Error(failureSource === "stream"
+    ? "Synthetic host fact stream failure."
+    : "Synthetic adapter disconnect failure.");
   const order: string[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
@@ -35,8 +37,8 @@ export async function observeAllHostDrains() {
     });
     const failedHost = makeHost(async function* () {
       await rejectPeer.promise;
-      order.push("stream rejected");
-      throw failure;
+      order.push(failureSource === "stream" ? "stream rejected" : "stream settled");
+      if (failureSource === "stream") throw failure;
     });
     const openHost = makeHost(async function* () {
       entered.resolve();
@@ -57,7 +59,10 @@ export async function observeAllHostDrains() {
       adapters: [
         {
           executionId: "builder", surface: parseSurfaceId("claude-code"), client, host: failedHost,
-          async disconnect() { order.push("builder adapter"); },
+          async disconnect() {
+            order.push("builder adapter");
+            if (failureSource === "adapter") throw failure;
+          },
         },
         {
           executionId: "reviewer", surface: parseSurfaceId("madv-surface"), client, host: openHost,
