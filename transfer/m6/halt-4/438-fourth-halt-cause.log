@@ -1,0 +1,236 @@
+Command: verify base identity of both failing tests and the rollback path
+18:11  9 users, load averages: 1.58 1.77 2.06
+test/phase3a/evidence-pipeline.test.ts
+130aa53f255792b30975b1b107b7b295583ccaad
+130aa53f255792b30975b1b107b7b295583ccaad
+packages/adapter-madv-surface/test/exit-causes.test.ts
+91f4ab2e97254571a4bd8dc32fae9cd9105d96b7
+91f4ab2e97254571a4bd8dc32fae9cd9105d96b7
+test/phase3b/offline.ts
+6ca0627eb8cb182980f8f9e0bd838f4a247bba4c
+6ca0627eb8cb182980f8f9e0bd838f4a247bba4c
+packages/broker/src/pty-host-supervisor.ts
+def0d2b82f9a8254e594c8c852f7108d3385ff96
+def0d2b82f9a8254e594c8c852f7108d3385ff96
+test("no capability record is treated as a live authorization", async () => {
+  const listing = Bun.spawnSync(["git", "ls-files", "-z", "--", "apps", "packages"], { cwd: TASK57_ROOT });
+  expect(listing.exitCode).toBe(0);
+  const callers = new Set<string>();
+  for (const path of listing.stdout.toString().split("\0").filter(path => /\/src\/.*\.tsx?$/.test(path))) {
+    const source = task57Ts.createSourceFile(path, readFileSync(join(TASK57_ROOT, path), "utf8"), task57Ts.ScriptTarget.Latest, true);
+    const names = new Set(["readCapabilityRecords", "latestFreshRecord"]);
+    task57Walk(source, node => {
+      if (task57Ts.isImportSpecifier(node) && names.has((node.propertyName ?? node.name).text)) names.add(node.name.text);
+    });
+    task57Walk(source, node => {
+      if (!task57Ts.isCallExpression(node)) return;
+      const expression = node.expression;
+      const name = task57Ts.isIdentifier(expression) ? expression.text
+        : task57Ts.isPropertyAccessExpression(expression) ? expression.name.text : "";
+      if (names.has(name) || name === "freshRecord") callers.add(path);
+    });
+  }
+  expect([...callers].sort()).toEqual(["packages/storage/src/capability-store.ts", "packages/supervisor/src/preflight.ts"]);
+  const passing = task57Preflight();
+  expect((await passing.run()).ok).toBe(true);
+  expect(passing.calls).toEqual(["identity", "auth", "identity", "auth", "record", "record"]);
+  for (const kind of ["identity", "auth"]) {
+    const fixture = task57Preflight();
+    fixture.rejectProbe(kind);
+    expect(await fixture.run()).toEqual({ ok: false, failure: kind === "identity" ? "identity_mismatch" : "auth_not_ready",
+      detail: kind === "identity" ? "identity_mismatch" : "auth_not_ready" });
+    expect(fixture.calls).toEqual(kind === "identity" ? ["identity"] : ["identity", "auth"]);
+  }
+  for (const record of [null, { overall: "fail" }, { overall: "pass", requested_model: "other-model" },
+    { overall: "pass", requested_model: "task57-model", role_eligibility: [] },
+    { overall: "pass", requested_model: "task57-model", role_eligibility: ["builder", "independent-reviewer"], independent_review_eligible: false }]) {
+    const fixture = task57Preflight();
+    fixture.setRecord(record);
+    expect(await fixture.run()).toEqual({ ok: false, failure: "capability_record_stale", detail: "capability_record_stale" });
+    expect(fixture.calls.slice(0, 4)).toEqual(["identity", "auth", "identity", "auth"]);
+  }
+});
+
+function task57FieldLines(report: string): string[] {
+  let fence: string | undefined;
+  return report.split("\n").filter(line => {
+    if (fence !== undefined) {
+      if (line === fence) fence = undefined;
+      return false;
+    }
+    const opening = /^(`{3,})\w*$/.exec(line);
+    if (opening) { fence = opening[1]; return false; }
+     1	import { expect, test } from "bun:test";
+     2	import { attestClaudeSession } from "../../adapter-claude-code/src/live";
+     3	import { closeOfflineBuild } from "../../../test/phase3b/offline";
+     4	import { prepareM2 } from "../../../test/phase3b/m2-offline";
+     5	import { attestationEvents } from "../../../test/phase3b/end-stand-in";
+     6	import { wireFacts } from "../../../test/phase3b/wire-facts";
+     7	import { runLiveTransactionalBuild, runPurePreflight } from "../../supervisor/src/index";
+     8	import { attestMadvSession } from "../src/live";
+     9	
+    10	const exits = [
+    11	  { code: 0, reason: "child_exited" },
+    12	  { code: 1, reason: "provider_error" },
+    13	  { code: 3, reason: "identity_unavailable" },
+    14	  { code: 4, reason: "identity_mismatch" },
+    15	  { code: 5, reason: "auth_failed" },
+    16	  { code: 6, reason: "endpoint_refused" },
+    17	  { code: 7, reason: "model_refused" },
+    18	  { code: 42, reason: "provider_error" },
+    19	  { code: null, reason: "provider_error" },
+    20	] as const;
+    21	
+    22	for (const { code, reason } of exits) {
+    23	  for (const stage of ["before", "after"] as const) {
+    24	    const cause = code === 0 && stage === "before" ? "identity_unavailable" : reason;
+    25	    const name = code === null ? "signal" : "code " + code;
+    26	    test("madv " + name + " gives " + cause + " " + stage + " activation", async () => {
+    27	      const f = prepareM2("madv-surface", false, "Founder close");
+    28	      const wire = wireFacts();
+    29	      const exit = { kind: "exited", code, signal: code === null ? "SIGTERM" : null };
+    30	      const reported: string[] = [];
+    31	      try {
+    32	        const preflight = await runPurePreflight(f.input);
+    33	        if (!preflight.ok) throw new Error("offline preflight failed");
+    34	        const build = await runLiveTransactionalBuild({ sessionId: "offline-exit-cause", envelope: f.envelope,
+    35	          plan: preflight.plan, signal: f.input.signal, attesterFor: surface => {
+    36	            if (surface === "claude-code") return input => attestClaudeSession(input);
+    37	            if (surface !== "madv-surface") return undefined;
+    38	            return input => {
+    39	              const verdict = attestMadvSession({ ...input, host: wire.host, reportFailure(actual) {
+    40	                reported.push(actual);
+    41	                input.reportFailure(actual);
+    42	                wire.end();
+    43	              } });
+    44	              const events = attestationEvents("madv-surface", input.model);
+    45	              if (stage === "after") wire.events(...events);
+    46	              else { wire.events(events[0]); wire.push(exit); }
+    47	              return verdict;
+    48	            };
+    49	          } });
+    50	        try {
+    51	          if (stage === "after") {
+    52	            expect(build.ok).toBe(true);
+    53	            if (!build.ok) throw new Error("active build required");
+    54	            const client = build.state.client!;
+    55	            expect((await client.getSnapshot()).phase).toBe("active");
+    56	            expect(reported).toEqual([]);
+    57	            wire.push(exit);
+    58	            const deadline = performance.now() + 5000;
+    59	            while ((await client.getSnapshot()).phase !== "closed") {
+    60	              if (performance.now() >= deadline) throw new Error("offline close deadline");
+    61	              await Bun.sleep(5);
+    62	            }
+    63	          } else {
+    64	            expect(build.ok).toBe(false);
+    65	            if (build.ok) throw new Error("failed build required");
+    66	            expect(build.failure).toBe("reattestation_failed");
+    67	            expect(build.detail).toBe("step=reattest execution=reviewer failure=reattestation_failed surface=madv-surface cause=" + cause);
+    68	          }
+    69	          expect(reported).toEqual([cause]);
+    70	        } finally { wire.end(); await closeOfflineBuild(build); }
+    71	      } finally { wire.end(); f.dispose(); }
+    72	    }, 20_000);
+    73	  }
+    74	}
+    67	    throw error;
+    68	  }
+    69	}
+    70	
+    71	export async function closeOfflineBuild(result: BuildResult): Promise<void> {
+    72	  if (!result.ok) {
+    73	    await rollbackBuild(result.partialState);
+    74	    return;
+    75	  }
+    76	  const state = result.state;
+    77	  const phase = (await state.client!.getSnapshot()).phase;
+    78	  if (phase === "closing") {
+    79	    const deadline = performance.now() + 10_000;
+    80	    while ((await state.client!.getSnapshot()).phase !== "closed") {
+    81	      const remaining = deadline - performance.now();
+    82	      if (remaining <= 0) throw new Error("Offline cleanup waited 10,000 ms for session closure");
+    83	      await Bun.sleep(Math.min(10, remaining));
+    84	    }
+   309	    } });
+   310	    if ((child.childPid !== null && rollbackProcessAlive(child.childPid)) || rollbackProcessAlive(-child.pgid)) {
+   311	      throw new Error(`rollback: surviving child PID ${child.childPid}`);
+   312	    }
+   313	  });
+   314	
+   315	  for (const host of [...state.hosts].reverse()) await attempt(async () => {
+   316	    const child = state.children.find(child => child.executionId === host.executionId);
+   317	    let pgid = child?.pgid ?? 0;
+   318	    const localChildren = new Set(child?.childPid == null ? [] : [child.childPid]);
+   319	    let settled = false;
+   320	    let bypassed = false;
+   321	    const facts = (async () => {
+   322	      for await (const fact of host.handle.facts()) {
+   323	        if (fact.kind === "launched") {
+   324	          pgid = fact.pgid;
+   325	          localChildren.add(fact.childPid);
+   326	          childPids.add(fact.childPid);
+   327	          if (bypassed) host.handle.killPgid();
+   328	        }
+   329	      }
+   330	    })().catch(error => { errors.push(error); }).finally(() => { settled = true; });
+   331	    const started = performance.now();
+   332	    let delegated = false;
+   333	    await attempt(async () => {
+   334	      delegated = (await escalateWedgedHost(host.handle, pgid, host.hostPid)).state === "S1";
+   335	      bypassed = !delegated;
+   336	      if (bypassed) host.handle.killPgid();
+   337	    });
+   338	    const lifeline = state.lifelines.find(line => line.executionId === host.executionId);
+   339	    await attempt(() => {
+   340	      if (lifeline !== undefined) {
+   341	        lifeline.close(); closedLifelines.add(lifeline); descriptorsClosed += 1;
+   342	      } else host.handle.closeStdin();
+   343	    });
+   344	    const absent = () => settled && !rollbackProcessAlive(host.hostPid)
+   345	      && [...localChildren].every(pid => !rollbackProcessAlive(pid))
+   346	      && (pgid <= 1 || !rollbackProcessAlive(-pgid));
+   347	    while (!absent() && performance.now() - started < HOST_DEADLINES_MS.outerBound) await Bun.sleep(10);
+   348	    if (!absent() && delegated) {
+   349	      // S1 acknowledges delegation; only an expired completion bound permits bypass.
+   350	      await escalateWedgedHost(host.handle, pgid, host.hostPid);
+   351	      bypassed = true;
+@@ -581,0 +582 @@ export async function terminateLiveGovernedProcesses(
+@@ -583 +584,2 @@ export async function terminateLiveGovernedProcesses(
+@@ -591 +593,4 @@ export async function terminateLiveGovernedProcesses(
+@@ -613,0 +619,5 @@ export async function terminateLiveGovernedProcesses(
+../logs/436-candidate-full-suite.log:85:(fail) no capability record is treated as a live authorization [172.54ms]
+../logs/436-candidate-full-suite.log:6947:(pass) the launched history fact feeds killPgid even when facts() is never consumed [3338.89ms]
+../logs/436-candidate-full-suite.log:7227:(fail) madv code 42 gives provider_error before activation [445.39ms]
+../logs/436-candidate-full-suite.log:7981:(pass) supervisor clean exit terminates every governed child [407.75ms]
+../logs/436-candidate-full-suite.log:8066:(pass) an unrecordable interruption is completed by next-start reconciliation [431.10ms]
+../logs/436-candidate-full-suite.log:8130:(fail) no capability record is treated as a live authorization [172.54ms]
+../logs/436-candidate-full-suite.log:8131:(fail) madv code 42 gives provider_error before activation [445.39ms]
+../logs/436-candidate-full-suite.log:8133: 2262 pass
+../logs/436-candidate-full-suite.log:8134: 2 fail
+../logs/436-candidate-full-suite.log:8136:Ran 2264 tests across 204 files. [429.28s]
+../logs/273-addendum-3-suite.log:66:(pass) no capability record is treated as a live authorization [315.75ms]
+../logs/273-addendum-3-suite.log:6886:(pass) the launched history fact feeds killPgid even when facts() is never consumed [3331.94ms]
+../logs/273-addendum-3-suite.log:7143:(pass) madv code 42 gives provider_error before activation [401.44ms]
+../logs/273-addendum-3-suite.log:7897:(pass) supervisor clean exit terminates every governed child [386.85ms]
+../logs/273-addendum-3-suite.log:7982:(pass) an unrecordable interruption is completed by next-start reconciliation [372.58ms]
+../logs/273-addendum-3-suite.log:8045: 2229 pass
+../logs/273-addendum-3-suite.log:8046: 0 fail
+../logs/273-addendum-3-suite.log:8048:Ran 2229 tests across 200 files. [408.22s]
+../logs/028-baseline-suite.log:47:(pass) no capability record is treated as a live authorization [321.86ms]
+../logs/028-baseline-suite.log:6860:(pass) the launched history fact feeds killPgid even when facts() is never consumed [3316.82ms]
+../logs/028-baseline-suite.log:7117:(pass) madv code 42 gives provider_error before activation [381.88ms]
+../logs/028-baseline-suite.log:7871:(pass) supervisor clean exit terminates every governed child [366.29ms]
+../logs/028-baseline-suite.log:7956:(pass) an unrecordable interruption is completed by next-start reconciliation [393.08ms]
+../logs/028-baseline-suite.log:8019: 2226 pass
+../logs/028-baseline-suite.log:8020: 0 fail
+../logs/028-baseline-suite.log:8022:Ran 2226 tests across 198 files. [407.62s]
+bdfe8730cfaffe70a9b43d34b601e3f37330008456d83c4e2a46adfb4e12916d  ../logs/429-candidate-runtime.log
+ab5892f91645348bc2fe554e31cf593cf6d6e672e9c5d3f31fa2651890e3e6e7  ../logs/430-candidate-frozen-install.log
+635fe20e25804a19cc13b721a6d7d29e8fc6049adc86d440f7cb6c5c52dc77e4  ../logs/431-candidate-frozen-lock.log
+a5bce227cddf899458070c34ca9240ccad8ba5ba09d096579de936effe7dce2e  ../logs/432-candidate-typecheck.log
+6c509f7113bc2dcdeccb1cbe6b9496e9da75de9297caca7edbd497c446f9bf45  ../logs/433-candidate-suite-runtime.log
+0268aecf347fbb8a8e393202174e5ad85705cabcecaebe5a5e28b484e8528988  ../logs/434-candidate-suite-wait.log
+c68da5ff6e6080ccaf866326353d38e22458f81150a906f60c43053c2c0b5b9d  ../logs/436-candidate-full-suite.log
+5bcd2b55d56aac4a6849c13e677ad1c132c422dc23710f426268c5e5dc6892ac  ../logs/437-candidate-suite-failure-scope.log
+exit status: 0
