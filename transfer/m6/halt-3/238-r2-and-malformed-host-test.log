@@ -1,0 +1,60 @@
+> cd tui
+> export PATH="/Users/michaeldaley/.bun/bin:$PATH"
+> command -v bun
+> command -v bunx
+> /bin/ls -l /Users/michaeldaley/.bun/bin/bunx
+> /usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+> /usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+> Verify all exit statuses and compare the outputs to the pinned paths, link and digest.
+> If every prerequisite passed, run:
+> bun test test/phase3b/m6-termination.test.ts test/phase3b/malformed-host.test.ts
+22:29  up 7 days,  1:26, 9 users, load averages: 1.65 2.79 2.43
+Sun Dec 13 03:29:44 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/bin/ls -l /Users/michaeldaley/.bun/bin/bunx
+lrwxr-xr-x@ 1 michaeldaley  staff  3 Dec  7 18:29 /Users/michaeldaley/.bun/bin/bunx -> bun
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-termination.test.ts:
+(pass) the live terminator rejects a failed fact stream after its processes exit [275.47ms]
+(pass) a failed fact stream leaves founder close at durable session_closing [294.79ms]
+
+test/phase3b/malformed-host.test.ts:
+101 |   state: LifecycleState,
+102 |   allowed: readonly LifecyclePhase[],
+103 |   eventType: string,
+104 | ): void {
+105 |   if (!allowed.includes(state.phase)) {
+106 |     throw new ReducerError(
+                ^
+ReducerError: session_closing requires phase active, found closing
+ kind: "invalid_phase_precondition",
+
+      at requirePhase (/Users/michaeldaley/builds/m6-r1/tui/packages/ledger/src/rebuild.ts:106:11)
+      at reduceLedgerEvent (/Users/michaeldaley/builds/m6-r1/tui/packages/ledger/src/rebuild.ts:249:9)
+      at persist (/Users/michaeldaley/builds/m6-r1/tui/packages/broker/src/runtime-broker.ts:385:5)
+      at founderClose (/Users/michaeldaley/builds/m6-r1/tui/packages/broker/src/runtime-broker.ts:371:10)
+      at closeAndDrain (/Users/michaeldaley/builds/m6-r1/tui/test/phase3b/malformed-observation.ts:64:80)
+      at async close (/Users/michaeldaley/builds/m6-r1/tui/test/phase3b/transport.ts:67:19)
+      at async malformedObservation (/Users/michaeldaley/builds/m6-r1/tui/test/phase3b/malformed-observation.ts:106:13)
+      at async <anonymous> (/Users/michaeldaley/builds/m6-r1/tui/test/phase3b/malformed-host.test.ts:8:28)
+(fail) malformed payloads and unknown tags interrupt each live monitor without client bytes [2263.26ms]
+
+ 2 pass
+ 1 fail
+ 6 expect() calls
+Ran 3 tests across 2 files. [2.87s]
+Sun Dec 13 03:29:47 UTC 2026
+Exit status: 1
