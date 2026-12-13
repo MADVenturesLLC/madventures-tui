@@ -54,14 +54,14 @@ export async function malformedObservation(surface: Surface, fault: keyof typeof
     } catch (error) {
       if (!armed || !(error instanceof MalformedFrameError)) throw error;
       failure.decodeError = error.name + ": " + error.message;
-      await observed(async () => !observing || (await t.client.getSnapshot()).phase === "closed");
+      await interruptionSettled.promise;
     }
   }
 
   async function closeAndDrain(build: BuildResult) {
     if (!build.ok) throw new Error("expected active fixture");
     const state = build.state;
-    if ((await t.client.getSnapshot()).phase !== "closed") await state.broker!.founderClose("offline-close");
+    if ((await t.client.getSnapshot()).phase === "active") await state.broker!.founderClose("offline-close");
     try {
       for (const entry of state.hosts) {
         try {
@@ -84,7 +84,23 @@ export async function malformedObservation(surface: Surface, fault: keyof typeof
 
   let active = "", endPhase = "", cause: string | null = null;
   let interruptions: string[] = [];
+  let eventTypes: string[] = [];
   let watchdog: ReturnType<typeof setTimeout> | undefined;
+  const interruptionSettled = Promise.withResolvers<void>();
+  const broker = t.build.state.broker!;
+  const brokerPrototype = Object.getPrototypeOf(broker) as typeof broker;
+  const interrupt = brokerPrototype.interrupt;
+  brokerPrototype.interrupt = async function (...args) {
+    const matches = args[0] === "identity_mismatch" && args[5] === host.executionId
+      && this.snapshotProjectionInput().lifecycle.sessionId === t.build.state.sessionId;
+    try {
+      await interrupt.apply(this, args);
+    } finally {
+      // A resolve includes the durable closed row; a rejection has already
+      // returned from the terminator after recording the closing prefix.
+      if (matches) interruptionSettled.resolve();
+    }
+  };
   try {
     active = (await t.client.getSnapshot()).phase;
     // Publish the complete marker before the stand-in can open its file.
@@ -98,12 +114,15 @@ export async function malformedObservation(surface: Surface, fault: keyof typeof
     await Promise.race([observeHostFault(), deadline]);
     endPhase = (await t.client.getSnapshot()).phase;
     cause = t.failures.find(item => item.startsWith(surface + " ")) ?? null;
-    interruptions = t.build.state.ledger!.readAfter(0).map(row => JSON.parse(row.event_json))
+    const events = t.build.state.ledger!.readAfter(0).map(row => JSON.parse(row.event_json));
+    eventTypes = events.map(row => String(row.event_type));
+    interruptions = events
       .filter(row => row.event_type === "session_interrupted").map(row => String(row.reason_code));
   } finally {
     observing = false;
     clearTimeout(watchdog);
+    brokerPrototype.interrupt = interrupt;
     await t.close(closeAndDrain);
   }
-  return { surface, fault, active, endPhase, ...failure, cause, interruptions, frames };
+  return { surface, fault, active, endPhase, ...failure, cause, interruptions, frames, eventTypes };
 }

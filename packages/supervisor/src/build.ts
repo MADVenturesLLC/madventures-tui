@@ -588,7 +588,10 @@ export async function terminateLiveGovernedProcesses(
       }
     };
     // A failed pump is terminal too. Neither stream outcome proves PID absence.
-    void drain().then(() => { ended = true; }, () => { ended = true; });
+    void drain().then(() => { ended = true; }, error => {
+      errors.push(error);
+      ended = true;
+    });
     const pgid = child?.pgid ?? 0;
     let delegated = false;
     try {
