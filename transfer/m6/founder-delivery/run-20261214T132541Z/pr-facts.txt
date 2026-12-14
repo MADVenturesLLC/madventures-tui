@@ -1,0 +1,6 @@
+Pull request 264, https://github.com/MADVenturesLLC/madventures-tui/pull/264, opened by this run as decivantiq, by the delivery command of DEC-20261210-01 B17, after parts 1 and 2 passed; created on GitHub 2026-12-14T13:26:01Z; last updated 2026-12-14T13:26:01Z.
+Main at the push: b8e39d52dcf85839332acfc612ebe8e6dcc109e5; the base of the branch: 998bf121e7b83aeca6ed9c84618ccc632760dc82. build/3b-m6-r1 at 71576fb428c0d50fb0ca4b024adcc42c7f91331f: pushed by this run, the first push of the branch.
+State: open true build/3b-m6-r1 71576fb428c0d50fb0ca4b024adcc42c7f91331f main decivantiq (state, draft, head ref, head sha, base, author); auto-merge not set.
+Title: Phase 3B M6 certification candidate (pr-title.txt a0f43d71fead45d675672bb8985a9459610c5ca12b5a7370a29a923b385da47d). Body: pr-body.md 82b7a6ceafb3d8a51c1689369182a438d4dbcc534507e74e673eab3b0a5c93c1; as GitHub stores it, with carriage returns and trailing whitespace removed, eb10ff511619951a006ef3b4c2029d453bdb171135a9e11006d1adfd9d685d13. Title and body as this run opened it.
+Comments and reviews before this run changed anything: none, the pull request is new.
+Comments and reviews at the end of part 3: none.
