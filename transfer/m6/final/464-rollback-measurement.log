@@ -1,0 +1,876 @@
+> Verify HEAD and clean checkout before the sequence.
+> cd tui and create a disposable measurement directory.
+> For each of 20 runs, record uptime and UTC start and end times.
+> export PATH="/Users/michaeldaley/.bun/bin:$PATH"
+> command -v bun
+> command -v bunx
+> /usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+> /usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+> Check each status and pinned output before starting Bun.
+> bun test packages/adapter-madv-surface/test/exit-causes.test.ts
+> Record the full output and status of each run. Only measured ENOTCONN failures on the ruled rollback path can continue the sequence.
+18:49  up 7 days, 21:46, 9 users, load averages: 1.42 1.61 1.80
+Sun Dec 13 23:49:37 UTC 2026
+Measurement run 1 of 20
+18:49  up 7 days, 21:46, 9 users, load averages: 1.42 1.61 1.80
+Sun Dec 13 23:49:37 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:49:44 UTC 2026
+Measurement run 1 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [660.55ms]
+(pass) madv code 0 gives child_exited after activation [373.76ms]
+(pass) madv code 1 gives provider_error before activation [444.36ms]
+(pass) madv code 1 gives provider_error after activation [355.04ms]
+(pass) madv code 3 gives identity_unavailable before activation [465.49ms]
+(pass) madv code 3 gives identity_unavailable after activation [353.64ms]
+(pass) madv code 4 gives identity_mismatch before activation [438.43ms]
+(pass) madv code 4 gives identity_mismatch after activation [366.02ms]
+(pass) madv code 5 gives auth_failed before activation [487.93ms]
+(pass) madv code 5 gives auth_failed after activation [403.96ms]
+(pass) madv code 6 gives endpoint_refused before activation [438.39ms]
+(pass) madv code 6 gives endpoint_refused after activation [341.95ms]
+(pass) madv code 7 gives model_refused before activation [396.79ms]
+(pass) madv code 7 gives model_refused after activation [381.02ms]
+(pass) madv code 42 gives provider_error before activation [478.62ms]
+(pass) madv code 42 gives provider_error after activation [356.05ms]
+(pass) madv signal gives provider_error before activation [394.47ms]
+(pass) madv signal gives provider_error after activation [423.68ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.58s]
+Measurement run 2 of 20
+18:49  up 7 days, 21:46, 9 users, load averages: 1.59 1.64 1.81
+Sun Dec 13 23:49:44 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:49:52 UTC 2026
+Measurement run 2 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [420.95ms]
+(pass) madv code 0 gives child_exited after activation [332.04ms]
+(pass) madv code 1 gives provider_error before activation [460.78ms]
+(pass) madv code 1 gives provider_error after activation [350.89ms]
+(pass) madv code 3 gives identity_unavailable before activation [394.25ms]
+(pass) madv code 3 gives identity_unavailable after activation [343.93ms]
+(pass) madv code 4 gives identity_mismatch before activation [484.91ms]
+(pass) madv code 4 gives identity_mismatch after activation [336.95ms]
+(pass) madv code 5 gives auth_failed before activation [399.80ms]
+(pass) madv code 5 gives auth_failed after activation [316.56ms]
+(pass) madv code 6 gives endpoint_refused before activation [409.69ms]
+(pass) madv code 6 gives endpoint_refused after activation [353.69ms]
+(pass) madv code 7 gives model_refused before activation [427.48ms]
+(pass) madv code 7 gives model_refused after activation [388.03ms]
+(pass) madv code 42 gives provider_error before activation [400.74ms]
+(pass) madv code 42 gives provider_error after activation [339.04ms]
+(pass) madv signal gives provider_error before activation [438.70ms]
+(pass) madv signal gives provider_error after activation [522.26ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.14s]
+Measurement run 3 of 20
+18:49  up 7 days, 21:46, 9 users, load averages: 1.62 1.64 1.81
+Sun Dec 13 23:49:52 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:50:00 UTC 2026
+Measurement run 3 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [472.81ms]
+(pass) madv code 0 gives child_exited after activation [342.30ms]
+(pass) madv code 1 gives provider_error before activation [415.22ms]
+(pass) madv code 1 gives provider_error after activation [410.62ms]
+(pass) madv code 3 gives identity_unavailable before activation [525.57ms]
+(pass) madv code 3 gives identity_unavailable after activation [441.20ms]
+(pass) madv code 4 gives identity_mismatch before activation [476.72ms]
+(pass) madv code 4 gives identity_mismatch after activation [361.50ms]
+(pass) madv code 5 gives auth_failed before activation [395.00ms]
+(pass) madv code 5 gives auth_failed after activation [409.63ms]
+(pass) madv code 6 gives endpoint_refused before activation [399.82ms]
+(pass) madv code 6 gives endpoint_refused after activation [344.29ms]
+(pass) madv code 7 gives model_refused before activation [410.63ms]
+(pass) madv code 7 gives model_refused after activation [435.50ms]
+(pass) madv code 42 gives provider_error before activation [506.47ms]
+(pass) madv code 42 gives provider_error after activation [462.32ms]
+(pass) madv signal gives provider_error before activation [440.19ms]
+(pass) madv signal gives provider_error after activation [342.00ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.62s]
+Measurement run 4 of 20
+18:50  up 7 days, 21:46, 9 users, load averages: 2.08 1.74 1.84
+Sun Dec 13 23:50:00 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:50:08 UTC 2026
+Measurement run 4 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [505.80ms]
+(pass) madv code 0 gives child_exited after activation [334.42ms]
+(pass) madv code 1 gives provider_error before activation [395.63ms]
+(pass) madv code 1 gives provider_error after activation [427.74ms]
+(pass) madv code 3 gives identity_unavailable before activation [483.15ms]
+(pass) madv code 3 gives identity_unavailable after activation [392.58ms]
+(pass) madv code 4 gives identity_mismatch before activation [460.30ms]
+(pass) madv code 4 gives identity_mismatch after activation [337.90ms]
+(pass) madv code 5 gives auth_failed before activation [408.21ms]
+(pass) madv code 5 gives auth_failed after activation [383.31ms]
+(pass) madv code 6 gives endpoint_refused before activation [434.68ms]
+(pass) madv code 6 gives endpoint_refused after activation [337.73ms]
+(pass) madv code 7 gives model_refused before activation [382.56ms]
+(pass) madv code 7 gives model_refused after activation [410.71ms]
+(pass) madv code 42 gives provider_error before activation [473.64ms]
+(pass) madv code 42 gives provider_error after activation [372.25ms]
+(pass) madv signal gives provider_error before activation [384.02ms]
+(pass) madv signal gives provider_error after activation [421.70ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.37s]
+Measurement run 5 of 20
+18:50  up 7 days, 21:46, 9 users, load averages: 2.15 1.76 1.85
+Sun Dec 13 23:50:08 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:50:15 UTC 2026
+Measurement run 5 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [404.80ms]
+(pass) madv code 0 gives child_exited after activation [327.69ms]
+(pass) madv code 1 gives provider_error before activation [516.25ms]
+(pass) madv code 1 gives provider_error after activation [430.77ms]
+(pass) madv code 3 gives identity_unavailable before activation [444.85ms]
+(pass) madv code 3 gives identity_unavailable after activation [348.77ms]
+(pass) madv code 4 gives identity_mismatch before activation [417.78ms]
+(pass) madv code 4 gives identity_mismatch after activation [430.45ms]
+(pass) madv code 5 gives auth_failed before activation [369.31ms]
+(pass) madv code 5 gives auth_failed after activation [388.72ms]
+(pass) madv code 6 gives endpoint_refused before activation [417.74ms]
+(pass) madv code 6 gives endpoint_refused after activation [417.45ms]
+(pass) madv code 7 gives model_refused before activation [377.40ms]
+(pass) madv code 7 gives model_refused after activation [326.63ms]
+(pass) madv code 42 gives provider_error before activation [413.59ms]
+(pass) madv code 42 gives provider_error after activation [425.81ms]
+(pass) madv signal gives provider_error before activation [394.16ms]
+(pass) madv signal gives provider_error after activation [351.53ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.22s]
+Measurement run 6 of 20
+18:50  up 7 days, 21:47, 9 users, load averages: 2.45 1.83 1.87
+Sun Dec 13 23:50:15 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:50:23 UTC 2026
+Measurement run 6 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [500.29ms]
+(pass) madv code 0 gives child_exited after activation [350.89ms]
+(pass) madv code 1 gives provider_error before activation [414.76ms]
+(pass) madv code 1 gives provider_error after activation [342.03ms]
+(pass) madv code 3 gives identity_unavailable before activation [473.69ms]
+(pass) madv code 3 gives identity_unavailable after activation [458.38ms]
+(pass) madv code 4 gives identity_mismatch before activation [435.04ms]
+(pass) madv code 4 gives identity_mismatch after activation [347.40ms]
+(pass) madv code 5 gives auth_failed before activation [415.87ms]
+(pass) madv code 5 gives auth_failed after activation [436.98ms]
+(pass) madv code 6 gives endpoint_refused before activation [421.37ms]
+(pass) madv code 6 gives endpoint_refused after activation [353.39ms]
+(pass) madv code 7 gives model_refused before activation [406.31ms]
+(pass) madv code 7 gives model_refused after activation [388.22ms]
+(pass) madv code 42 gives provider_error before activation [485.25ms]
+(pass) madv code 42 gives provider_error after activation [353.95ms]
+(pass) madv signal gives provider_error before activation [405.00ms]
+(pass) madv signal gives provider_error after activation [351.26ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.36s]
+Measurement run 7 of 20
+18:50  up 7 days, 21:47, 9 users, load averages: 2.41 1.83 1.87
+Sun Dec 13 23:50:23 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:50:30 UTC 2026
+Measurement run 7 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [429.52ms]
+(pass) madv code 0 gives child_exited after activation [322.68ms]
+(pass) madv code 1 gives provider_error before activation [483.93ms]
+(pass) madv code 1 gives provider_error after activation [424.05ms]
+(pass) madv code 3 gives identity_unavailable before activation [457.91ms]
+(pass) madv code 3 gives identity_unavailable after activation [361.39ms]
+(pass) madv code 4 gives identity_mismatch before activation [393.39ms]
+(pass) madv code 4 gives identity_mismatch after activation [428.09ms]
+(pass) madv code 5 gives auth_failed before activation [533.15ms]
+(pass) madv code 5 gives auth_failed after activation [342.59ms]
+(pass) madv code 6 gives endpoint_refused before activation [410.91ms]
+(pass) madv code 6 gives endpoint_refused after activation [349.97ms]
+(pass) madv code 7 gives model_refused before activation [463.62ms]
+(pass) madv code 7 gives model_refused after activation [343.27ms]
+(pass) madv code 42 gives provider_error before activation [393.00ms]
+(pass) madv code 42 gives provider_error after activation [368.72ms]
+(pass) madv signal gives provider_error before activation [526.32ms]
+(pass) madv signal gives provider_error after activation [402.68ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.46s]
+Measurement run 8 of 20
+18:50  up 7 days, 21:47, 9 users, load averages: 2.65 1.90 1.90
+Sun Dec 13 23:50:31 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:50:38 UTC 2026
+Measurement run 8 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [403.41ms]
+(pass) madv code 0 gives child_exited after activation [378.39ms]
+(pass) madv code 1 gives provider_error before activation [400.15ms]
+(pass) madv code 1 gives provider_error after activation [350.26ms]
+(pass) madv code 3 gives identity_unavailable before activation [411.93ms]
+(pass) madv code 3 gives identity_unavailable after activation [402.90ms]
+(pass) madv code 4 gives identity_mismatch before activation [397.86ms]
+(pass) madv code 4 gives identity_mismatch after activation [354.32ms]
+(pass) madv code 5 gives auth_failed before activation [424.37ms]
+(pass) madv code 5 gives auth_failed after activation [383.43ms]
+(pass) madv code 6 gives endpoint_refused before activation [433.09ms]
+(pass) madv code 6 gives endpoint_refused after activation [350.75ms]
+(pass) madv code 7 gives model_refused before activation [393.95ms]
+(pass) madv code 7 gives model_refused after activation [406.11ms]
+(pass) madv code 42 gives provider_error before activation [421.38ms]
+(pass) madv code 42 gives provider_error after activation [348.11ms]
+(pass) madv signal gives provider_error before activation [416.74ms]
+(pass) madv signal gives provider_error after activation [393.59ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.09s]
+Measurement run 9 of 20
+18:50  up 7 days, 21:47, 9 users, load averages: 2.60 1.91 1.90
+Sun Dec 13 23:50:38 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:50:46 UTC 2026
+Measurement run 9 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [396.56ms]
+(pass) madv code 0 gives child_exited after activation [360.38ms]
+(pass) madv code 1 gives provider_error before activation [488.45ms]
+(pass) madv code 1 gives provider_error after activation [431.07ms]
+(pass) madv code 3 gives identity_unavailable before activation [484.20ms]
+(pass) madv code 3 gives identity_unavailable after activation [357.06ms]
+(pass) madv code 4 gives identity_mismatch before activation [434.18ms]
+(pass) madv code 4 gives identity_mismatch after activation [386.61ms]
+(pass) madv code 5 gives auth_failed before activation [752.86ms]
+(pass) madv code 5 gives auth_failed after activation [348.43ms]
+(pass) madv code 6 gives endpoint_refused before activation [446.42ms]
+(pass) madv code 6 gives endpoint_refused after activation [352.61ms]
+(pass) madv code 7 gives model_refused before activation [392.24ms]
+(pass) madv code 7 gives model_refused after activation [326.73ms]
+(pass) madv code 42 gives provider_error before activation [382.69ms]
+(pass) madv code 42 gives provider_error after activation [332.13ms]
+(pass) madv signal gives provider_error before activation [391.16ms]
+(pass) madv signal gives provider_error after activation [391.84ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.48s]
+Measurement run 10 of 20
+18:50  up 7 days, 21:47, 9 users, load averages: 2.75 1.96 1.91
+Sun Dec 13 23:50:46 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:50:53 UTC 2026
+Measurement run 10 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [436.99ms]
+(pass) madv code 0 gives child_exited after activation [352.92ms]
+(pass) madv code 1 gives provider_error before activation [400.97ms]
+(pass) madv code 1 gives provider_error after activation [328.74ms]
+(pass) madv code 3 gives identity_unavailable before activation [398.39ms]
+(pass) madv code 3 gives identity_unavailable after activation [469.74ms]
+(pass) madv code 4 gives identity_mismatch before activation [478.88ms]
+(pass) madv code 4 gives identity_mismatch after activation [326.80ms]
+(pass) madv code 5 gives auth_failed before activation [404.61ms]
+(pass) madv code 5 gives auth_failed after activation [341.34ms]
+(pass) madv code 6 gives endpoint_refused before activation [491.67ms]
+(pass) madv code 6 gives endpoint_refused after activation [349.45ms]
+(pass) madv code 7 gives model_refused before activation [424.05ms]
+(pass) madv code 7 gives model_refused after activation [344.69ms]
+(pass) madv code 42 gives provider_error before activation [558.62ms]
+(pass) madv code 42 gives provider_error after activation [418.74ms]
+(pass) madv signal gives provider_error before activation [419.74ms]
+(pass) madv signal gives provider_error after activation [345.96ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.32s]
+Measurement run 11 of 20
+18:50  up 7 days, 21:47, 9 users, load averages: 2.77 1.98 1.92
+Sun Dec 13 23:50:53 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:51:02 UTC 2026
+Measurement run 11 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [520.25ms]
+(pass) madv code 0 gives child_exited after activation [423.55ms]
+(pass) madv code 1 gives provider_error before activation [493.26ms]
+(pass) madv code 1 gives provider_error after activation [361.85ms]
+(pass) madv code 3 gives identity_unavailable before activation [419.85ms]
+(pass) madv code 3 gives identity_unavailable after activation [359.81ms]
+(pass) madv code 4 gives identity_mismatch before activation [392.25ms]
+(pass) madv code 4 gives identity_mismatch after activation [346.85ms]
+(pass) madv code 5 gives auth_failed before activation [391.05ms]
+(pass) madv code 5 gives auth_failed after activation [382.90ms]
+(pass) madv code 6 gives endpoint_refused before activation [446.13ms]
+(pass) madv code 6 gives endpoint_refused after activation [340.32ms]
+(pass) madv code 7 gives model_refused before activation [399.84ms]
+(pass) madv code 7 gives model_refused after activation [378.08ms]
+(pass) madv code 42 gives provider_error before activation [476.79ms]
+(pass) madv code 42 gives provider_error after activation [339.04ms]
+(pass) madv signal gives provider_error before activation [428.80ms]
+(pass) madv signal gives provider_error after activation [993.18ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.92s]
+Measurement run 12 of 20
+18:51  up 7 days, 21:47, 9 users, load averages: 2.66 1.98 1.92
+Sun Dec 13 23:51:02 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:51:09 UTC 2026
+Measurement run 12 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [491.54ms]
+(pass) madv code 0 gives child_exited after activation [327.75ms]
+(pass) madv code 1 gives provider_error before activation [435.95ms]
+(pass) madv code 1 gives provider_error after activation [442.57ms]
+(pass) madv code 3 gives identity_unavailable before activation [510.85ms]
+(pass) madv code 3 gives identity_unavailable after activation [346.16ms]
+(pass) madv code 4 gives identity_mismatch before activation [384.62ms]
+(pass) madv code 4 gives identity_mismatch after activation [361.15ms]
+(pass) madv code 5 gives auth_failed before activation [463.02ms]
+(pass) madv code 5 gives auth_failed after activation [336.47ms]
+(pass) madv code 6 gives endpoint_refused before activation [402.19ms]
+(pass) madv code 6 gives endpoint_refused after activation [347.12ms]
+(pass) madv code 7 gives model_refused before activation [407.67ms]
+(pass) madv code 7 gives model_refused after activation [340.68ms]
+(pass) madv code 42 gives provider_error before activation [389.46ms]
+(pass) madv code 42 gives provider_error after activation [430.41ms]
+(pass) madv signal gives provider_error before activation [512.04ms]
+(pass) madv signal gives provider_error after activation [446.99ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.40s]
+Measurement run 13 of 20
+18:51  up 7 days, 21:47, 9 users, load averages: 2.47 1.96 1.92
+Sun Dec 13 23:51:09 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:51:17 UTC 2026
+Measurement run 13 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [420.14ms]
+(pass) madv code 0 gives child_exited after activation [384.07ms]
+(pass) madv code 1 gives provider_error before activation [386.42ms]
+(pass) madv code 1 gives provider_error after activation [745.03ms]
+(pass) madv code 3 gives identity_unavailable before activation [656.89ms]
+(pass) madv code 3 gives identity_unavailable after activation [326.65ms]
+(pass) madv code 4 gives identity_mismatch before activation [514.88ms]
+(pass) madv code 4 gives identity_mismatch after activation [333.71ms]
+(pass) madv code 5 gives auth_failed before activation [413.10ms]
+(pass) madv code 5 gives auth_failed after activation [336.04ms]
+(pass) madv code 6 gives endpoint_refused before activation [469.88ms]
+(pass) madv code 6 gives endpoint_refused after activation [330.89ms]
+(pass) madv code 7 gives model_refused before activation [411.98ms]
+(pass) madv code 7 gives model_refused after activation [349.16ms]
+(pass) madv code 42 gives provider_error before activation [485.00ms]
+(pass) madv code 42 gives provider_error after activation [329.77ms]
+(pass) madv signal gives provider_error before activation [387.87ms]
+(pass) madv signal gives provider_error after activation [324.67ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.63s]
+Measurement run 14 of 20
+18:51  up 7 days, 21:48, 9 users, load averages: 2.75 2.03 1.94
+Sun Dec 13 23:51:17 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:51:25 UTC 2026
+Measurement run 14 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [436.86ms]
+(pass) madv code 0 gives child_exited after activation [342.33ms]
+(pass) madv code 1 gives provider_error before activation [478.44ms]
+(pass) madv code 1 gives provider_error after activation [341.20ms]
+(pass) madv code 3 gives identity_unavailable before activation [404.32ms]
+(pass) madv code 3 gives identity_unavailable after activation [326.50ms]
+(pass) madv code 4 gives identity_mismatch before activation [506.66ms]
+(pass) madv code 4 gives identity_mismatch after activation [430.31ms]
+(pass) madv code 5 gives auth_failed before activation [474.40ms]
+(pass) madv code 5 gives auth_failed after activation [343.75ms]
+(pass) madv code 6 gives endpoint_refused before activation [537.83ms]
+(pass) madv code 6 gives endpoint_refused after activation [383.36ms]
+(pass) madv code 7 gives model_refused before activation [512.86ms]
+(pass) madv code 7 gives model_refused after activation [451.77ms]
+(pass) madv code 42 gives provider_error before activation [483.89ms]
+(pass) madv code 42 gives provider_error after activation [324.33ms]
+(pass) madv signal gives provider_error before activation [383.11ms]
+(pass) madv signal gives provider_error after activation [369.00ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.55s]
+Measurement run 15 of 20
+18:51  up 7 days, 21:48, 9 users, load averages: 2.63 2.03 1.94
+Sun Dec 13 23:51:25 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:51:33 UTC 2026
+Measurement run 15 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [431.02ms]
+(pass) madv code 0 gives child_exited after activation [334.60ms]
+(pass) madv code 1 gives provider_error before activation [452.45ms]
+(pass) madv code 1 gives provider_error after activation [347.75ms]
+(pass) madv code 3 gives identity_unavailable before activation [442.34ms]
+(pass) madv code 3 gives identity_unavailable after activation [341.47ms]
+(pass) madv code 4 gives identity_mismatch before activation [462.72ms]
+(pass) madv code 4 gives identity_mismatch after activation [340.11ms]
+(pass) madv code 5 gives auth_failed before activation [390.95ms]
+(pass) madv code 5 gives auth_failed after activation [351.90ms]
+(pass) madv code 6 gives endpoint_refused before activation [480.39ms]
+(pass) madv code 6 gives endpoint_refused after activation [335.16ms]
+(pass) madv code 7 gives model_refused before activation [387.82ms]
+(pass) madv code 7 gives model_refused after activation [348.61ms]
+(pass) madv code 42 gives provider_error before activation [490.18ms]
+(pass) madv code 42 gives provider_error after activation [465.79ms]
+(pass) madv signal gives provider_error before activation [484.69ms]
+(pass) madv signal gives provider_error after activation [334.32ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.25s]
+Measurement run 16 of 20
+18:51  up 7 days, 21:48, 9 users, load averages: 2.50 2.01 1.93
+Sun Dec 13 23:51:33 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:51:40 UTC 2026
+Measurement run 16 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [483.12ms]
+(pass) madv code 0 gives child_exited after activation [347.05ms]
+(pass) madv code 1 gives provider_error before activation [387.67ms]
+(pass) madv code 1 gives provider_error after activation [334.85ms]
+(pass) madv code 3 gives identity_unavailable before activation [381.35ms]
+(pass) madv code 3 gives identity_unavailable after activation [341.63ms]
+(pass) madv code 4 gives identity_mismatch before activation [410.23ms]
+(pass) madv code 4 gives identity_mismatch after activation [426.85ms]
+(pass) madv code 5 gives auth_failed before activation [425.32ms]
+(pass) madv code 5 gives auth_failed after activation [349.25ms]
+(pass) madv code 6 gives endpoint_refused before activation [428.13ms]
+(pass) madv code 6 gives endpoint_refused after activation [347.64ms]
+(pass) madv code 7 gives model_refused before activation [414.15ms]
+(pass) madv code 7 gives model_refused after activation [341.25ms]
+(pass) madv code 42 gives provider_error before activation [389.36ms]
+(pass) madv code 42 gives provider_error after activation [394.10ms]
+(pass) madv signal gives provider_error before activation [458.43ms]
+(pass) madv signal gives provider_error after activation [350.24ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.03s]
+Measurement run 17 of 20
+18:51  up 7 days, 21:48, 9 users, load averages: 2.43 2.01 1.93
+Sun Dec 13 23:51:40 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:51:48 UTC 2026
+Measurement run 17 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [518.95ms]
+(pass) madv code 0 gives child_exited after activation [430.64ms]
+(pass) madv code 1 gives provider_error before activation [467.39ms]
+(pass) madv code 1 gives provider_error after activation [579.05ms]
+(pass) madv code 3 gives identity_unavailable before activation [455.58ms]
+(pass) madv code 3 gives identity_unavailable after activation [339.59ms]
+(pass) madv code 4 gives identity_mismatch before activation [417.01ms]
+(pass) madv code 4 gives identity_mismatch after activation [432.42ms]
+(pass) madv code 5 gives auth_failed before activation [409.08ms]
+(pass) madv code 5 gives auth_failed after activation [326.50ms]
+(pass) madv code 6 gives endpoint_refused before activation [394.55ms]
+(pass) madv code 6 gives endpoint_refused after activation [430.36ms]
+(pass) madv code 7 gives model_refused before activation [389.96ms]
+(pass) madv code 7 gives model_refused after activation [362.51ms]
+(pass) madv code 42 gives provider_error before activation [400.96ms]
+(pass) madv code 42 gives provider_error after activation [436.58ms]
+(pass) madv signal gives provider_error before activation [508.16ms]
+(pass) madv signal gives provider_error after activation [347.81ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.67s]
+Measurement run 18 of 20
+18:51  up 7 days, 21:48, 9 users, load averages: 2.56 2.04 1.95
+Sun Dec 13 23:51:48 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:51:56 UTC 2026
+Measurement run 18 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [467.24ms]
+(pass) madv code 0 gives child_exited after activation [410.26ms]
+(pass) madv code 1 gives provider_error before activation [396.44ms]
+(pass) madv code 1 gives provider_error after activation [342.49ms]
+(pass) madv code 3 gives identity_unavailable before activation [393.12ms]
+(pass) madv code 3 gives identity_unavailable after activation [388.19ms]
+(pass) madv code 4 gives identity_mismatch before activation [463.39ms]
+(pass) madv code 4 gives identity_mismatch after activation [579.52ms]
+(pass) madv code 5 gives auth_failed before activation [510.58ms]
+(pass) madv code 5 gives auth_failed after activation [337.89ms]
+(pass) madv code 6 gives endpoint_refused before activation [436.01ms]
+(pass) madv code 6 gives endpoint_refused after activation [357.89ms]
+(pass) madv code 7 gives model_refused before activation [392.01ms]
+(pass) madv code 7 gives model_refused after activation [339.18ms]
+(pass) madv code 42 gives provider_error before activation [408.82ms]
+(pass) madv code 42 gives provider_error after activation [374.35ms]
+(pass) madv signal gives provider_error before activation [461.03ms]
+(pass) madv signal gives provider_error after activation [351.15ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.43s]
+Measurement run 19 of 20
+18:51  up 7 days, 21:48, 9 users, load averages: 2.40 2.02 1.94
+Sun Dec 13 23:51:56 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:52:04 UTC 2026
+Measurement run 19 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [510.50ms]
+(pass) madv code 0 gives child_exited after activation [439.61ms]
+(pass) madv code 1 gives provider_error before activation [450.14ms]
+(pass) madv code 1 gives provider_error after activation [347.69ms]
+(pass) madv code 3 gives identity_unavailable before activation [423.46ms]
+(pass) madv code 3 gives identity_unavailable after activation [415.65ms]
+(pass) madv code 4 gives identity_mismatch before activation [414.51ms]
+(pass) madv code 4 gives identity_mismatch after activation [327.23ms]
+(pass) madv code 5 gives auth_failed before activation [390.94ms]
+(pass) madv code 5 gives auth_failed after activation [453.46ms]
+(pass) madv code 6 gives endpoint_refused before activation [510.54ms]
+(pass) madv code 6 gives endpoint_refused after activation [345.86ms]
+(pass) madv code 7 gives model_refused before activation [391.33ms]
+(pass) madv code 7 gives model_refused after activation [340.37ms]
+(pass) madv code 42 gives provider_error before activation [548.98ms]
+(pass) madv code 42 gives provider_error after activation [401.52ms]
+(pass) madv signal gives provider_error before activation [454.08ms]
+(pass) madv signal gives provider_error after activation [350.58ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.54s]
+Measurement run 20 of 20
+18:52  up 7 days, 21:48, 9 users, load averages: 2.53 2.06 1.95
+Sun Dec 13 23:52:04 UTC 2026
+command -v bun
+/Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+command -v bunx
+/Users/michaeldaley/.bun/bin/bunx
+Step exit status: 0
+/usr/bin/readlink /Users/michaeldaley/.bun/bin/bunx
+bun
+Step exit status: 0
+/usr/bin/shasum -a 256 /Users/michaeldaley/.bun/bin/bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Step exit status: 0
+Sun Dec 13 23:52:11 UTC 2026
+Measurement run 20 exit status: 0
+bun test v1.4.2 (744846f84)
+
+packages/adapter-madv-surface/test/exit-causes.test.ts:
+(pass) madv code 0 gives identity_unavailable before activation [483.94ms]
+(pass) madv code 0 gives child_exited after activation [336.93ms]
+(pass) madv code 1 gives provider_error before activation [391.54ms]
+(pass) madv code 1 gives provider_error after activation [343.77ms]
+(pass) madv code 3 gives identity_unavailable before activation [518.45ms]
+(pass) madv code 3 gives identity_unavailable after activation [336.73ms]
+(pass) madv code 4 gives identity_mismatch before activation [383.80ms]
+(pass) madv code 4 gives identity_mismatch after activation [362.57ms]
+(pass) madv code 5 gives auth_failed before activation [478.08ms]
+(pass) madv code 5 gives auth_failed after activation [345.89ms]
+(pass) madv code 6 gives endpoint_refused before activation [412.94ms]
+(pass) madv code 6 gives endpoint_refused after activation [356.23ms]
+(pass) madv code 7 gives model_refused before activation [464.90ms]
+(pass) madv code 7 gives model_refused after activation [342.10ms]
+(pass) madv code 42 gives provider_error before activation [425.90ms]
+(pass) madv code 42 gives provider_error after activation [356.21ms]
+(pass) madv signal gives provider_error before activation [463.31ms]
+(pass) madv signal gives provider_error after activation [433.28ms]
+
+ 18 pass
+ 0 fail
+ 72 expect() calls
+Ran 18 tests across 1 file. [7.26s]
+Addendum 4 B3 measurement: 0 of 20 runs failed on the ruled rollback path.
+Sun Dec 13 23:52:11 UTC 2026
+Exit status: 0
