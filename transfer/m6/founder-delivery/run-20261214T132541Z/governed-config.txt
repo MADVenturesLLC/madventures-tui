@@ -1,0 +1,1 @@
+the governed configuration /Users/michaeldaley/.codex-governed/config.toml: SHA-256 7c3b7e2a863ec3b423de16251a00d7d41a81bdfa56e1bb56ef88e2ae86ec3a78, 34 lines, 902 bytes, mode -rw-------
