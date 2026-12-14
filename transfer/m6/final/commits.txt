@@ -1,0 +1,217 @@
+4695d61c447ec64e278909dd4ba78fbc5f96649f 998bf121e7b83aeca6ed9c84618ccc632760dc82
+docs(verification): open the M6 build log
+Record the binding base, offline baseline, and task detail for R1–R6
+under DEC-20261210-01 B14, B15, B26 and B30.
+Add docs/verification/phase-3b-m6-build-log.md.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m6-r1
+Execution-Surface: codex
+
+-- files:
+
+A	docs/verification/phase-3b-m6-build-log.md
+ec243635dc7bbb28e57114c97e9abaa650f7277a 4695d61c447ec64e278909dd4ba78fbc5f96649f
+fix(tui): settle all host fact streams before close cleanup
+Implement R1 under DEC-20261210-01 B21 and B28 item 1.
+Update apps/madbridge/src/tui/live/composition.ts.
+Add test/phase3b/m6-close-active.test.ts and its observer
+test/phase3b/m6-close-observation.ts.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m6-r1
+Execution-Surface: codex
+
+-- files:
+
+M	apps/madbridge/src/tui/live/composition.ts
+A	test/phase3b/m6-close-active.test.ts
+A	test/phase3b/m6-close-observation.ts
+5834978e82295eb4cb1359abbaab2b3356ef13ff ec243635dc7bbb28e57114c97e9abaa650f7277a
+fix(supervisor): reject live close after a fact stream fails
+Implement R2 under DEC-20261210-01 B22, B26 and B28 item 2.
+Update packages/supervisor/src/build.ts and its digest pin in
+test/phase3a/harness-separation.test.ts. Add:
+test/phase3b/m6-process.ts
+test/phase3b/m6-termination-observation.ts
+test/phase3b/m6-termination.test.ts
+
+Under B1 of DEC-20261210-01 Addendum 3, update the settled-close
+expectation and observation in:
+test/phase3b/malformed-host.test.ts
+test/phase3b/malformed-observation.ts
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m6-r1
+Execution-Surface: codex
+
+-- files:
+
+M	packages/supervisor/src/build.ts
+M	test/phase3a/harness-separation.test.ts
+A	test/phase3b/m6-process.ts
+A	test/phase3b/m6-termination-observation.ts
+A	test/phase3b/m6-termination.test.ts
+M	test/phase3b/malformed-host.test.ts
+M	test/phase3b/malformed-observation.ts
+36010ac6bb46c16fe07f36d31f30945e8c034a88 5834978e82295eb4cb1359abbaab2b3356ef13ff
+fix(supervisor): request fact iterator closure at the bound
+Implement R3 under DEC-20261210-01 B23, B26 and B28 item 3.
+Update packages/supervisor/src/build.ts and its digest pin in
+test/phase3a/harness-separation.test.ts. Add:
+test/phase3b/m6-iterator-close.test.ts
+test/phase3b/m6-iterator-observation.ts
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m6-r1
+Execution-Surface: codex
+
+-- files:
+
+M	packages/supervisor/src/build.ts
+M	test/phase3a/harness-separation.test.ts
+A	test/phase3b/m6-iterator-close.test.ts
+A	test/phase3b/m6-iterator-observation.ts
+095abeb95427c3061763b39537314e3935016c03 36010ac6bb46c16fe07f36d31f30945e8c034a88
+test(phase3b): cover the four carried containment findings
+Implement R4 under DEC-20261210-01 B24 and B28 item 4.
+Add test/phase3b/m6-findings.test.ts and
+test/phase3b/m6-finding-observations.ts. Extend
+test/phase3b/m6-close-observation.ts for adapter release evidence.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m6-r1
+Execution-Surface: codex
+
+-- files:
+
+M	test/phase3b/m6-close-observation.ts
+A	test/phase3b/m6-finding-observations.ts
+A	test/phase3b/m6-findings.test.ts
+bb677d16afcd1a54065af43f17c884f17ddbaa0b 095abeb95427c3061763b39537314e3935016c03
+docs(verification): record M6 offline containment evidence
+Implement R5 under DEC-20261210-01 B26 and B30.
+Add scripts/phase3b/m6-evidence.ts and
+docs/verification/phase-3b-m6-evidence.md.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m6-r1
+Execution-Surface: codex
+
+-- files:
+
+A	docs/verification/phase-3b-m6-evidence.md
+A	scripts/phase3b/m6-evidence.ts
+1022986a0cd9035b2c7cbcaff5076116770de9cb bb677d16afcd1a54065af43f17c884f17ddbaa0b
+test(phase3b): preserve the PTY refusal phase literals
+Correct R4 under DEC-20261210-01 B24 item 4, B28 item 4 and B16.
+Keep the same active and paused expectations in
+ test/phase3b/m6-findings.test.ts with their literal phase types.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m6-r1
+Execution-Surface: codex
+
+-- files:
+
+M	test/phase3b/m6-findings.test.ts
+fb08c6fce2516fd2a96bf9f15b894fcda1d8bfe9 1022986a0cd9035b2c7cbcaff5076116770de9cb
+feat(madbridge): wire the M6 certification candidate to start
+Implement R6 under DEC-20261210-01 B25, B26 and B28 item 5, and
+DEC-20261212-01 B1 to B5. Validate explicit inputs before host reads.
+Use the selected capability record and open the TUI after activation.
+Change the command, help and presenter in these production files:
+apps/madbridge/src/commands/start.ts
+apps/madbridge/src/commands/host-facts.ts
+apps/madbridge/src/cli.ts
+apps/madbridge/src/tui/live/present.tsx
+Update the authorized gate tests and add offline refusal tests:
+apps/madbridge/test/cli-gate.test.ts
+apps/madbridge/test/cli.test.ts
+test/phase3a/architecture-phase3a.test.ts
+test/phase3b/m4-findings.test.tsx
+test/phase3b/m6-host-facts.test.ts
+test/phase3b/m6-start-inputs.test.ts
+test/phase3b/m6-start-child.ts
+test/phase3b/m6-start-fixture.ts
+
+Existing Phase 3A certification reports, Phase 3B design section 3:
+docs/verification/2026-08-12-phase-3a-host-certification-macbook.md
+5fde2ccafb42c6d5b9a975cb4e10a80abe6362a683322fd5ffff2ba56398c3cc
+docs/verification/2026-08-12-phase-3a-host-certification-ubuntu.md
+993937ac4263be6fe2b32172d1af4f1aa61cfc1b85661957095c2a027f210067
+docs/decisions/DEC-20261106-02-phase-3a-final-merge-review.md
+docs/verification/2026-08-12-bun-terminal-spike-imac.md
+docs/verification/2026-08-12-bun-terminal-spike-macbook.md
+docs/verification/2026-10-11-bun-terminal-spike-ubuntu.md
+
+Earlier Phase 3B packets:
+docs/verification/phase-3b-m0-investigation.md
+docs/verification/phase-3b-m0-admission-investigation.md
+docs/verification/phase-3b-m1-evidence.md
+docs/verification/phase-3b-m2-evidence.md
+docs/verification/phase-3b-m3-evidence.md
+docs/verification/phase-3b-m4-evidence.md
+docs/verification/phase-3b-h3-evidence.md
+docs/verification/phase-3b-m6-evidence.md
+Filed capability record references, section A5 of each act:
+docs/decisions/DEC-20261119-01-m0-records-and-merge.md
+docs/decisions/DEC-20261123-01-madv-surface-admission-records-and-m1.md
+Claude Code MacBook and Ubuntu record SHA-256, respectively:
+2b3314bfcb3a8714966d7f07da5b8290320e2a2dfb634d13899b1e8cb7f6edd3
+eecac7b942288ecec1ebb6069a76f62e66ad726940615d0da9638f5a75112207
+madv-surface MacBook and Ubuntu record SHA-256, respectively:
+5c0fd4fc850366d2107555a73487c734f912fc333c1590e7ec39c6bc7a3f36ea
+4482839a8aca025d9e2f545a309fea7ff57971684d5e18f1ebdde4eacf0148a3
+
+Phase 3B design section 5 supplies the exact-head procedure. M7
+runs both hosts under a Founder act and holds the Track 4 artifacts
+outside the repository by SHA-256 for the Tier-2 verdict and Founder
+authorization. Any change rebinds the procedure to the new head.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m6-r1
+Execution-Surface: codex
+
+-- files:
+
+M	apps/madbridge/src/cli.ts
+A	apps/madbridge/src/commands/host-facts.ts
+M	apps/madbridge/src/commands/start.ts
+A	apps/madbridge/src/tui/live/present.tsx
+M	apps/madbridge/test/cli-gate.test.ts
+M	apps/madbridge/test/cli.test.ts
+M	test/phase3a/architecture-phase3a.test.ts
+M	test/phase3b/m4-findings.test.tsx
+A	test/phase3b/m6-host-facts.test.ts
+A	test/phase3b/m6-start-child.ts
+A	test/phase3b/m6-start-fixture.ts
+A	test/phase3b/m6-start-inputs.test.ts
+769e86d3b66e3b939f7036d8c00a53c755448957 fb08c6fce2516fd2a96bf9f15b894fcda1d8bfe9
+test(phase3a): include the authorized capability record reader
+Apply B1 of Addendum 4 of DEC-20261210-01 to the R6 reader
+required by DEC-20261212-01 B3. Update only the exact caller
+list in test/phase3a/evidence-pipeline.test.ts line 935.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m6-r1
+Execution-Surface: codex
+
+-- files:
+
+M	test/phase3a/evidence-pipeline.test.ts
+71576fb428c0d50fb0ca4b024adcc42c7f91331f 769e86d3b66e3b939f7036d8c00a53c755448957
+docs(verification): record M6
+Close the record of R1 through R6 under DEC-20261210-01
+B21 through B26, B28 and B30. Record the authorized deviations
+under B16, DEC-20261212-01 and Addenda 3 and 4.
+
+Update docs/verification/phase-3b-m6-build-log.md only.
+
+Role-Id: builder
+Actor-Id: session:codex/3b-m6-r1
+Execution-Surface: codex
+
+-- files:
+
+M	docs/verification/phase-3b-m6-build-log.md
