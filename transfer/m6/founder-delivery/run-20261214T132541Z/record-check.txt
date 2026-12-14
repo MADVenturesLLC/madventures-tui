@@ -1,0 +1,43 @@
+Founder check of M6 before the push, under DEC-20261210-01 B17 item 1: the governed configuration under Addendum 2 B4, and the session records of /Users/michaeldaley/builds/m6-r1, under DEC-20261108-03 Addendum 2 B4, as its Addenda 6 B1 and 10 B6 and DEC-20261112-02 B2 and B5 read it, with the count of code from a string of DEC-20261115-02 Addendum 3 B4 over the main record.
+
+Governed configuration: the governed configuration /Users/michaeldaley/.codex-governed/config.toml: SHA-256 7c3b7e2a863ec3b423de16251a00d7d41a81bdfa56e1bb56ef88e2ae86ec3a78, 34 lines, 902 bytes, mode -rw-------; the configuration of Addendum 5 B1, 7c3b7e2a863ec3b423de16251a00d7d41a81bdfa56e1bb56ef88e2ae86ec3a78.
+
+Check: h2-record-check.mjs, SHA-256 c1834dcc689e94cf57fb123a09a0600225d8e97b428c648f14276136e3dd383f, from transfer commit 730df3014bf31d2dc0770cb4d30a4a4a79e30afe, over /Users/michaeldaley/builds/m6-r1. Evidence on the MacBook: /Users/michaeldaley/builds/m6-record-check/check-20261214T132541Z, MANIFEST.sha256 b9acedf9c7b7726abb44c9652b95c49d153c1a9ab2e1f46858070a4aa9ada840.
+
+Self-test:
+    self-test cases: 66; not as expected: 0
+    SELFTEST_OK
+
+Check:
+    records whose starting folder is /Users/michaeldaley/builds/m6-r1: 1
+    rollout-2026-12-12T11-37-30-01a26b1d-e32e-7f70-a184-df937b7d15a8.jsonl: started 2026-12-12T16:37:30.566Z, cli_version 0.167.0, folder /Users/michaeldaley/builds/m6-r1
+      user messages: 0
+      event types: 465 token_count; 5 task_complete; 5 task_started; 6 thread_settings_applied; 730 item_completed
+      turn 2026-12-12T16:39:30.455Z | model gpt-6.2-sol | effort high | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m6-r1
+      turn 2026-12-12T22:13:53.618Z | model gpt-6.2-sol | effort high | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m6-r1
+      turn 2026-12-13T03:24:40.420Z | model gpt-6.2-sol | effort high | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m6-r1
+      turn 2026-12-13T18:59:15.080Z | model gpt-6.2-sol | effort high | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m6-r1
+      turn 2026-12-13T20:42:26.364Z | model gpt-6.2-sol | effort high | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m6-r1
+      turn 2026-12-13T23:45:53.362Z | model gpt-6.2-sol | effort high | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m6-r1
+      top-level calls: 154 function_call wait; 304 custom_tool_call exec
+      exec calls: 304; names of Addendum 2 B4 placed as text inside exec: 0
+      calls inside exec, by called name: 1 at; 1 endsWith; 1 map; 12 yield_control; 2 replaceAll; 2 restore; 2 runtime; 2 some; 2 startsWith; 2 testRun; 238 exec_command; 26 test; 27 filter; 29 exit; 3 trimEnd; 30 slice; 330 text; 34 split; 4 fromCharCode; 7 join; 8 includes; 88 write_stdin
+    CHECK_OK
+
+Records whose starting folder is /Users/michaeldaley/builds/m6-r1: 1; the main record rollout-2026-12-12T11-37-30-01a26b1d-e32e-7f70-a184-df937b7d15a8.jsonl, started 2026-12-12T16:37:30.566Z; stops on the draft: 0
+    record rollout-2026-12-12T11-37-30-01a26b1d-e32e-7f70-a184-df937b7d15a8.jsonl: started 2026-12-12T16:37:30.566Z; user messages 0; turns 6; top-level calls: 154 function_call wait; 304 custom_tool_call exec; exec calls 304; the main record, the build session
+
+Turns: 6; model: gpt-6.2-sol in 6 turn(s); reasoning effort: high in 6 turn(s)
+
+Count, b4-count.mjs, SHA-256 2dcff5987b35e4a1e7c60e1b9229f32f7ebca58376ea0af0d39ba2b6ef647689, over a folder that holds only a link to the main record, exit status 0:
+    records: 1
+    record: rollout-2026-12-12T11-37-30-01a26b1d-e32e-7f70-a184-df937b7d15a8.jsonl
+    exec inputs: 304; not parsed: 0; occurrences of the six names, as any substring, in all of them: 0; calls of eval 0, Function 0, load 0, store 0; calls through a computed callee 0
+    B4_OK
+B4_OK, with no call through a computed callee
+
+Head 71576fb428c0d50fb0ca4b024adcc42c7f91331f, branch build/3b-m6-r1, base 998bf121e7b83aeca6ed9c84618ccc632760dc82 (first parent af3099e187e8f87b9e751eade18f8641fd5ffd3c), main b8e39d52dcf85839332acfc612ebe8e6dcc109e5; 10 commits as transfer/m6/final/commits.txt c96bb12d4132630bdacc831b68de72b6361548fb3c023997126a59b41c0bb0fc; paths 2830b2f6e95f7f1cdb1273cd69bb189ba1c794ca924a5e8b8ad789be14516331; diff fddc3fb4314bac8f102c9a0e2815a4fc9b9b65aa749f0d55c67979582d63146d.
+Build log 40ec83c6c590777a59a5d02414f917095d624a0d96b931a310af30e5e4a6316b; packet 6346f7709ea408722a8d26d865a2cfece5b98e09f42875136b840ea7d6b931e7; pr-title.txt a0f43d71fead45d675672bb8985a9459610c5ca12b5a7370a29a923b385da47d; pr-body.md 82b7a6ceafb3d8a51c1689369182a438d4dbcc534507e74e673eab3b0a5c93c1; final report e30b7e66b276048dc375913bfd628d4647258a1da776473ce0dc40d960053f45; halt reports 3c98ae82d4b40dfe45086108152f8987542d0ddfe4b70b9b55d5199ff4bd3d59, b599371448d1342460c39df174502751fc978283f76a1de6a64e431c40929873, b04c4cc125622629b9ece3096ab8649d071e4b3bb58e1799f6d5345549e0f80e, 0137db10134e617ed6b90418f614e921c9c68614626b8d9496776e5e5f0c1b9d; logs index 96ed2f8b138bbd0ffc21cec9f971c0f3a238cbef4f0b7035317547634b101101; evidence/SHA256.txt 2348cf8ee09409c81f1ef93c48b694a5369cf755785c3846d0477aee5766119f; prompt/SHA256.txt 4bea96d0249bcc76bdbb02d39495e0ecd8ab57a6b11221bd51ef1e0f45360642.
+Breaks: none fell to the Founder (the final report, line 525: No breaks were declined.).
+Notes:
+NOTE: pr-body.md has 82 line(s) with a square bracket, at lines: 54 90 91 138 139 144 194 198 203 226 227 264 269 270 271 297 298 303 304 308 309 310 311 312 314 319 320 357 362 373 383 424 485 493 512 513 525 526 529 548 549 561 563 572 573 574 575 576 577 589 595 596 597 606 607 610 611 615 617 619 623 631 632 637 643 645 654 655 658 664 667 668 686 687 690 701 706 733 734 741 755 785 
