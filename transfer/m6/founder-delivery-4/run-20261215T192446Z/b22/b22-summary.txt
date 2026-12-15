@@ -1,0 +1,34 @@
+B22 of DEC-20261215-01 at cefbef52bdc17b7b10d2292dbf88ae91d7a8922d by the Founder delivery command, version 4, from fresh clones of GitHub, run m6c-b22-run.sh bb7c0639c87ba9ae5cd080cd0c11b9c3017d1f1d08c43c7549c52de2c23a8efc: the frozen install, bunx tsc --noEmit and bare bun test; floors 2264 pass, 2264 tests, 204 files, 0 fail.
+The MacBook runs macOS 27.2.1, build 26B131; the Node.js version of each host is on its runtime OK line.
+
+macbook:
+    host=macbook head=cefbef52bdc17b7b10d2292dbf88ae91d7a8922d load now: 1.21 1.40 1.43; processes naming hermes: 0
+    runtime OK: /Users/michaeldaley/.bun/bin/bun 1.4.2 744846f844374847c902b5e7fd59b4342a51ef99, SHA-256 35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5; node v26.14.0
+    fresh clone at /Users/michaeldaley/builds/m6c-b22-macbook-cefbef5/repo detached at cefbef52bdc17b7b10d2292dbf88ae91d7a8922d on build/3b-m6-r1, 4 commits on the starting head 71576fb428c0d50fb0ca4b024adcc42c7f91331f, no merge; test files of the starting head deleted or renamed: 0
+    001-install.log command_exit=0
+    bun.lock a4456b4e2133404912b477ccf0196e4cfa41aed132f117d5ef85d4a25ce99830, unchanged by the frozen install
+    002-tsc.log command_exit=0
+    003-bare-bun-test.log command_exit=0
+    bare bun test summary:  2274 pass / 0 fail / Ran 2274 tests across 206 files. [405.15s]; skip or todo lines: none
+    against the floor of B22, the count at the head of M6 on both hosts (2264 pass, 0 fail, across 204 files): 2274 tests, 2274 pass, across 206 files; the baseline of the builder at the starting head is in its build log
+    manifest_sha256=43e80139159409f8b0ff744be1d97ca43d66c2dd9afeb3ae6e67c895567a6f75
+    processes naming hermes at the end: 0
+    M6C_B22_DONE host=macbook head=cefbef52bdc17b7b10d2292dbf88ae91d7a8922d result=PASS
+    run exit status 0
+
+ubuntu:
+    host=ubuntu head=cefbef52bdc17b7b10d2292dbf88ae91d7a8922d load now: 0.43, 0.74, 0.72; processes naming hermes: 13
+    runtime OK: /home/michaeldaley/builds/m6c-b22-ubuntu-cefbef5/bin/bun 1.4.1 69cb78c9097cebd3bdb832d9fff8b7d23abce09e, SHA-256 0ff409d2612304b9109f78c3498c685e29f67589b5f7ed60bae23ae10dcd58bb; node v22.22.1
+    fresh clone at /home/michaeldaley/builds/m6c-b22-ubuntu-cefbef5/repo detached at cefbef52bdc17b7b10d2292dbf88ae91d7a8922d on build/3b-m6-r1, 4 commits on the starting head 71576fb428c0d50fb0ca4b024adcc42c7f91331f, no merge; test files of the starting head deleted or renamed: 0
+    001-install.log command_exit=0
+    bun.lock a4456b4e2133404912b477ccf0196e4cfa41aed132f117d5ef85d4a25ce99830, unchanged by the frozen install
+    002-tsc.log command_exit=0
+    003-bare-bun-test.log command_exit=0
+    bare bun test summary:  2274 pass / 0 fail / Ran 2274 tests across 206 files. [332.65s]; skip or todo lines: none
+    against the floor of B22, the count at the head of M6 on both hosts (2264 pass, 0 fail, across 204 files): 2274 tests, 2274 pass, across 206 files; the baseline of the builder at the starting head is in its build log
+    manifest_sha256=4b33071fc399a51d2c006d4e19edea72da285a17cd3e9a0076366319764c3a46
+    processes naming hermes at the end: 13
+    M6C_B22_DONE host=ubuntu head=cefbef52bdc17b7b10d2292dbf88ae91d7a8922d result=PASS
+    run exit status 0
+
+Result: macbook=PASS ubuntu=PASS
