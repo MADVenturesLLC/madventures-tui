@@ -1,0 +1,53 @@
+=== M6 correction: the Founder run of DEC-20261215-01 B22 on a certification host at cefbef52bdc17b7b10d2292dbf88ae91d7a8922d, the head of build/3b-m6-r1 that the correction delivers: the frozen install, bunx tsc --noEmit and bare bun test, as B22 requires; nothing here runs start (B18) (bash 5.3.9(1)-release)
+host=ubuntu head=cefbef52bdc17b7b10d2292dbf88ae91d7a8922d load now: 0.43, 0.74, 0.72; processes naming hermes: 13
+runtime OK: /home/michaeldaley/builds/m6c-b22-ubuntu-cefbef5/bin/bun 1.4.1 69cb78c9097cebd3bdb832d9fff8b7d23abce09e, SHA-256 0ff409d2612304b9109f78c3498c685e29f67589b5f7ed60bae23ae10dcd58bb; node v22.22.1
+fresh clone at /home/michaeldaley/builds/m6c-b22-ubuntu-cefbef5/repo detached at cefbef52bdc17b7b10d2292dbf88ae91d7a8922d on build/3b-m6-r1, 4 commits on the starting head 71576fb428c0d50fb0ca4b024adcc42c7f91331f, no merge; test files of the starting head deleted or renamed: 0
+load 0.43 before install (waited 0 s)
+001-install.log command_exit=0
+before restore:  M packages/founder-act/src/main.ts;
+after restore: 
+bun.lock a4456b4e2133404912b477ccf0196e4cfa41aed132f117d5ef85d4a25ce99830, unchanged by the frozen install
+load 0.43 before tsc (waited 0 s)
+002-tsc.log command_exit=0
+load 0.56 before bare-bun-test (waited 0 s)
+003-bare-bun-test.log command_exit=0
+bare bun test summary:  2274 pass / 0 fail / Ran 2274 tests across 206 files. [332.65s]; skip or todo lines: none
+against the floor of B22, the count at the head of M6 on both hosts (2264 pass, 0 fail, across 204 files): 2274 tests, 2274 pass, across 206 files; the baseline of the builder at the starting head is in its build log
+--- 001-install.log: first two and last eight lines
+$ bun install --frozen-lockfile
+uptime:  15:43:55 up 3 days, 21:47,  2 users,  load average: 0.43, 0.74, 0.72
++ @opentui/react@0.5.11
++ react@19.3.0
++ typescript@5.9.3
+
+53 packages installed [1245.00ms]
+command_exit=0
+before restore:  M packages/founder-act/src/main.ts;
+after restore: 
+--- 002-tsc.log: first two and last eight lines
+$ bunx tsc --noEmit
+uptime:  15:43:57 up 3 days, 21:47,  2 users,  load average: 0.43, 0.74, 0.72
+$ bunx tsc --noEmit
+uptime:  15:43:57 up 3 days, 21:47,  2 users,  load average: 0.43, 0.74, 0.72
+started: 2026-12-15T20:43:57Z
+command_exit=0
+--- 003-bare-bun-test.log: first two and last eight lines
+$ bun test
+uptime:  15:44:00 up 3 days, 21:47,  2 users,  load average: 0.56, 0.77, 0.73
+(pass) finding 2 — usage errors are decided before any connection > human-readable usage errors go to stderr with exit 2 and no connection [0.07ms]
+(pass) finding 2 — usage errors are decided before any connection > valid usage through runCli connects exactly once and sends exactly one CreateRoom [0.32ms]
+
+ 2274 pass
+ 0 fail
+ 29486 expect() calls
+Ran 2274 tests across 206 files. [332.65s]
+command_exit=0
+manifest:
+7ad2c21e757fc263fae7bc250d3ebac1c3dfd13b5c74a2930874715037ced821  001-install.log
+28148f938788f6fc6fbc758808afa73ac75bc8c1b4462cd07a702b2fabf79f61  002-tsc.log
+787ec282209fd576686148edddcd7bfeb0a1d99651ed07bf9b00e3096c5b5490  003-bare-bun-test.log
+0654c871e6941dbe80ebf6a373c57d23761c179df90249b6951dfeb807982e13  ../load-waits.log
+manifest_sha256=4b33071fc399a51d2c006d4e19edea72da285a17cd3e9a0076366319764c3a46
+processes naming hermes at the end: 13
+M6C_B22_DONE host=ubuntu head=cefbef52bdc17b7b10d2292dbf88ae91d7a8922d result=PASS
+run exit status 0
