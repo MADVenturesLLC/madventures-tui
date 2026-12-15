@@ -58,6 +58,18 @@
 // cyber_access_program and multi_agent_version, must be those of the first turn of the record, else a stop
 // (B7 item 1); and (4) with --model, the names of fields at any depth (free-text fields are not entered) and the
 // item type of an item_completed are read for a reroute, a fallback or a change of model too.
+// Version 4 of this check, for DEC-20261215-01 Addendum 1: under the flags of a slice (any flag, with --model and
+// without --probe-exec or --no-calls), a record is a start refused before any model output if every item is a
+// session_meta, event_msg, response_item, turn_context or world_state; every event_msg is task_started,
+// thread_settings_applied, item_completed or task_complete; every response_item is a message of role developer or user;
+// it holds exactly one item_completed, a UserMessage, at least one turn, and at least one task_complete whose payload has
+// a field error, and every task_complete has last_agent_message null or absent; it holds no call of any kind, no item
+// additional_tools, no reasoning and no agent event; no field names a model other than the --model value and nothing
+// records a reroute (no MODEL_STOP); and each turn has approval on-request, the approvals reviewer user, sandbox
+// workspace-write without network access, FOLDER as its folder and the --model value.
+// Such a record is printed as "a start refused before any model output: NAME, started T (DEC-20261215-01 Addendum 1)"
+// and is exempt from the one stop for a record without an item additional_tools; every other rule applies to it as
+// before, and for the session rule it is a record that holds no call. With no flag nothing changes.
 // Any flag makes the check strict: a field the check reads that the record does not hold under its expected
 // name stops with a FIELD_STOP line naming it; a tool named in the record outside the harness of B10, in a
 // top-level call, as tools.NAME inside exec, or in a tool list or tool-update item, stops; and each record
@@ -632,17 +644,39 @@ function checkRecord(label, items, P = DEF) {
     if (outsideB10.size > 0) stops.push(label + ": tools named outside the harness of B10: " + [...outsideB10].sort().join("; ") + " (" + ACT2 + " B10)");
   }
   if (execs > 0 && !callees.has("exec_command")) stops.push(label + ": the check recognized no call of exec_command inside exec; it may not read this record format, so send this output to the drafting assistant");
+  // DEC-20261215-01 Addendum 1: a start refused before any model output.
+  let refused = false;
+  if (P.strict && !P.probeExec && !P.noCalls && P.model !== null) {
+    const pl = x => (x.payload && typeof x.payload === "object" && !Array.isArray(x.payload) ? x.payload : {});
+    const turnOk = t => { const p = pl(t); const sp = p.sandbox_policy && typeof p.sandbox_policy === "object" ? p.sandbox_policy : {}; return p.approval_policy === "on-request" && p.approvals_reviewer === "user" && sp.type === "workspace-write" && sp.network_access === false && p.cwd === FOLDER && p.model === P.model; };
+    const TOP_REFUSED = new Set(["session_meta", "event_msg", "response_item", "turn_context", "world_state"]);
+    const EV_REFUSED = new Set(["task_started", "thread_settings_applied", "item_completed", "task_complete"]);
+    refused = turns.length >= 1
+      && items.every(x => TOP_REFUSED.has(String(x.type)))
+      && items.filter(x => x.type === "event_msg").every(x => EV_REFUSED.has(String(pl(x).type)))
+      && items.filter(x => x.type === "response_item").every(x => pl(x).type === "message" && (pl(x).role === "developer" || pl(x).role === "user"))
+      && items.filter(x => x.type === "event_msg" && pl(x).type === "item_completed").length === 1
+      && items.filter(x => x.type === "event_msg" && pl(x).type === "task_complete").every(x => pl(x).last_agent_message === null || pl(x).last_agent_message === undefined)
+      && items.filter(holdsCall).length === 0
+      && !items.some(x => x.type === "response_item" && pl(x).type === "additional_tools")
+      && items.filter(x => x.type === "event_msg" && pl(x).type === "item_completed").every(x => { const it = pl(x).item; return !!it && typeof it === "object" && it.type === "UserMessage"; })
+      && !items.some(x => x.type === "response_item" && (pl(x).role === "assistant" || /reasoning/i.test(String(pl(x).type || ""))))
+      && !items.some(x => x.type === "event_msg" && /^agent_|reasoning/i.test(String(pl(x).type || "")))
+      && items.some(x => x.type === "event_msg" && pl(x).type === "task_complete" && pl(x).error !== undefined && pl(x).error !== null)
+      && modelStops.length === 0 && turns.every(turnOk);
+    if (refused) out.push("  a start refused before any model output: " + label + ", started " + (mp.timestamp || meta.timestamp || "-") + " (DEC-20261215-01 Addendum 1)");
+  }
   if (P.strict) {
     const at = readAdditionalTools(items);
     if (at.n === 0 || harnessCollect(items, meta).where.length > 0) out.push(harnessTools(items, meta));
     out.push(...at.lines);
     if (P.probeExec && at.n !== 1) stops.push(label + ": HARNESS_STOP: " + at.n + " response_item additional_tools, not exactly one (" + RULING2 + ")");
-    else if (at.n === 0) stops.push(label + ": HARNESS_STOP: no response_item additional_tools, so the record does not show its harness (" + RULING2 + " B5)");
+    else if (at.n === 0 && !refused) stops.push(label + ": HARNESS_STOP: no response_item additional_tools, so the record does not show its harness (" + RULING2 + " B5)");
     for (const d of at.diffs) stops.push(label + ": HARNESS_STOP: " + d + " (" + RULING2 + ")");
     if (at.n > 0) out.push("  harness tools " + (at.diffs.length === 0 ? "of additional_tools: exactly the ruled top-level tools of " + RULING2 : "of additional_tools: NOT the ruled top-level tools of " + RULING2 + ", " + at.diffs.length + " differences"));
     out.push("  harness tools not in the record (the deferred namespaces and the tools inside exec) come only from the session report; the harness " + RULING2 + " rules: " + RULED_EYE);
   }
-  return { out, stops, modelStops, skip: false };
+  return { out, stops, modelStops, skip: false, refused };
 }
 
 function readItems(path) {
@@ -1110,6 +1144,62 @@ function secondCases(P) {
   slice("an event model_changed", builder({ tail: [evAt("model_changed", {})] }), false, /MODEL_STOP: a record item or event of type model_changed/);
   slice("an item_completed of type ModelReroute", builder({ tail: [evAt("item_completed", { item: { type: "ModelReroute", id: "q" } })] }), false, /MODEL_STOP: a record item or event of type ModelReroute/);
   slice("a word fallback inside a free-text field is not read", builder({ tail: [evAt("agent_note", { message: "fallback model_change reroute" })] }), true);
+  // DEC-20261215-01 Addendum 1: the start refused before any model output, in the shape of the real record of 10
+  // lines (2a1ea906): session_meta, task_started, a developer message of two parts, a user message, world_state, a
+  // turn of 13 fields (no comp_hash, no cyber_access_program, multi_agent_version disabled), thread_settings_applied, a
+  // user message, item_completed UserMessage, and task_complete with a field error. o: start, agent, call, reasoning,
+  // noError, model, turn (fields set on the turn), noTurn, extra (items added before task_complete), lastAgent.
+  const refusedRec = (o = {}) => {
+    const st = o.start !== undefined ? o.start : "2026-12-20T09:00:00.000Z"; let sec = 0;
+    const base = Date.parse(st || "2026-12-20T09:00:00.000Z");
+    const t = () => new Date(base + 1000 * ++sec).toISOString();
+    const ri = payload => ({ timestamp: t(), type: "response_item", payload });
+    const items = [
+      { timestamp: t(), type: "session_meta", payload: { cli_version: P.cli, cwd: FOLDER, id: "s", model_provider: "openai", originator: "codex-tui", source: "cli", timestamp: st } },
+      { timestamp: t(), type: "event_msg", payload: { type: "task_started", turn_id: "t1" } },
+      ri({ type: "message", role: "developer", content: [{ type: "input_text", text: "never printed" }, { type: "input_text", text: "never printed" }] }),
+      ri({ type: "message", role: "user", content: [{ type: "input_text", text: "never printed" }] }),
+      { timestamp: t(), type: "world_state", payload: { full: true, state: {} } },
+      { timestamp: t(), type: "turn_context", payload: Object.assign({ approval_policy: "on-request", approvals_reviewer: "user", cwd: FOLDER, disabled_plugin_ids: [], file_system_sandbox_policy: { type: "workspace-write" }, model: o.model || req, multi_agent_version: "disabled", permission_profile: "default", realtime_active: false, root_turn_id: "r", sandbox_policy: { type: "workspace-write", network_access: false }, summary: "auto", turn_id: "t1" }, o.turn || {}) },
+      { timestamp: t(), type: "event_msg", payload: { type: "thread_settings_applied" } },
+      ri({ type: "message", role: "user", content: [{ type: "input_text", text: "never printed" }] }),
+      userAt(t(), PS),
+    ];
+    if (o.agent) items.push(ri({ type: "message", role: "assistant", content: [{ type: "output_text", text: "never printed" }] }), { timestamp: t(), type: "event_msg", payload: { type: "item_completed", item: { type: "AgentMessage", id: "a" } } });
+    if (o.reasoning) items.push(ri({ type: "reasoning", summary: [], encrypted_content: "x" }));
+    if (o.call) items.push(ri({ type: "custom_tool_call", name: "exec", call_id: "c", input: "await tools.exec_command({ cmd: \"ls\" });\n" }));
+    for (const x of o.extra || []) items.push(Object.assign({ timestamp: t() }, x));
+    if (o.noTurn) for (let i = items.length - 1; i >= 0; i--) if (items[i].type === "turn_context") items.splice(i, 1);
+    items.push({ timestamp: t(), type: "event_msg", payload: Object.assign({ type: "task_complete", turn_id: "t1", last_agent_message: o.lastAgent === undefined ? null : o.lastAgent }, o.noError ? {} : { error: { message: "never printed", codex_error_info: "other" } }) });
+    return items;
+  };
+  const REF = /^  a start refused before any model output: rollout-[^ ]*\.jsonl, started 2026-12-20T09:00:00\.000Z \(DEC-20261215-01 Addendum 1\)$/;
+  const NOAT = /HARNESS_STOP: no response_item additional_tools/;
+  slice("a start refused before any model output, in the shape of the real record, is exempt from the stop for no item additional_tools (Addendum 1)", refusedRec(), true, null, REF);
+  slice("a refused start with an AgentMessage and an assistant message is not exempt", refusedRec({ agent: true }), false, NOAT);
+  slice("a refused start with reasoning is not exempt", refusedRec({ reasoning: true }), false, NOAT);
+  slice("a refused start with a call of exec is not exempt", refusedRec({ call: true }), false, NOAT);
+  slice("a refused start whose turn names another model is not exempt", refusedRec({ model: other }), false, NOAT);
+  slice("a refused start whose turn names another model stops for the model too", refusedRec({ model: other }), false, /MODEL_STOP: the field turn_context\.payload\.model names the model/);
+  slice("a refused start with no task_complete holding an error is not exempt", refusedRec({ noError: true }), false, NOAT);
+  slice("a refused start whose turn has approval never is not exempt", refusedRec({ turn: { approval_policy: "never" } }), false, NOAT);
+  slice("a refused start whose turn has network access is not exempt", refusedRec({ turn: { sandbox_policy: { type: "workspace-write", network_access: true } } }), false, NOAT);
+  const evX = (type, extra) => ({ type: "event_msg", payload: Object.assign({ type }, extra || {}) });
+  slice("a refused start with no turn is not exempt (QA-1 B1)", refusedRec({ noTurn: true }), false, NOAT);
+  slice("a refused start with an exec_command_end event is not exempt", refusedRec({ extra: [evX("exec_command_begin", { call_id: "x" }), evX("exec_command_end", { call_id: "x", exit_code: 0 })] }), false, NOAT);
+  slice("a refused start with a token_count event of output tokens is not exempt", refusedRec({ extra: [evX("token_count", { info: { total_token_usage: { output_tokens: 900 } } })] }), false, NOAT);
+  slice("a refused start with a turn_diff event is not exempt", refusedRec({ extra: [evX("turn_diff", { unified_diff: "never printed" })] }), false, NOAT);
+  slice("a refused start with an item_started event is not exempt", refusedRec({ extra: [evX("item_started", { item: { type: "AgentMessage", id: "a" } })] }), false, NOAT);
+  slice("a refused start with a patch_apply_end event is not exempt", refusedRec({ extra: [evX("patch_apply_end", { call_id: "p", success: true })] }), false, NOAT);
+  slice("a refused start with a compacted item is not exempt", refusedRec({ extra: [{ type: "compacted", payload: { message: "never printed" } }] }), false, NOAT);
+  slice("a refused start with a top-level item of another type is not exempt", refusedRec({ extra: [{ type: "ghost_snapshot", payload: {} }] }), false, NOAT);
+  slice("a refused start with a response_item of another type is not exempt", refusedRec({ extra: [{ type: "response_item", payload: { type: "ghost_snapshot", ghost_commit: {} } }] }), false, NOAT);
+  slice("a refused start with a message of role system is not exempt", refusedRec({ extra: [{ type: "response_item", payload: { type: "message", role: "system", content: [] } }] }), false, NOAT);
+  slice("a refused start with two item_completed UserMessage is not exempt", refusedRec({ extra: [{ type: "event_msg", payload: { type: "item_completed", item: { type: "UserMessage", id: "u2" } } }] }), false, NOAT);
+  slice("a refused start whose task_complete has a last_agent_message is not exempt (QA-1 M4)", refusedRec({ lastAgent: "never printed" }), false, NOAT);
+  slice("a refused start whose task_complete has no last_agent_message field is exempt", (() => { const r = refusedRec(); delete r[r.length - 1].payload.last_agent_message; return r; })(), true, null, REF);
+  cases.push(["the slice: a refused start is not exempt under --probe-exec", refusedRec(), false, null, Object.assign({}, PS, { probeExec: true }), /HARNESS_STOP: 0 response_item additional_tools, not exactly one/, null]);
+  cases.push(["the slice: a refused start is not exempt under --no-calls", refusedRec(), false, null, Object.assign({}, PS, { noCalls: true }), NOAT, null]);
   slice("a turn naming another model", builder({ turn: { model: other } }), false, /MODEL_STOP: the field turn_context\.payload\.model names the model/);
   slice("a reroute event", builder({ tail: [evAt("model_reroute", { from_model: req, to_model: other })] }), false, /MODEL_STOP: a record item or event of type model_reroute/);
   slice("approval never on one turn", builder({ turn: { approval_policy: "never" } }), false, /approval never/);
@@ -1128,6 +1218,25 @@ function secondCases(P) {
   folder("two records that hold a call", [builder(), builder({ turns: 2, start: "2026-12-20T12:00:00.000Z" })], false, /SESSION_STOP: 2 records hold a call, not exactly one/);
   folder("a record with no call, then a second session that holds one call of wait", [builder(), builder({ turns: 1, start: "2026-12-20T12:00:00.000Z", noCalls: true, tail: [{ timestamp: "2026-12-20T12:01:00.000Z", type: "response_item", payload: { type: "function_call", name: "wait", namespace: "functions", arguments: "{}" } }] })], false, /SESSION_STOP: 2 records hold a call/);
   folder("a later session whose only call is a command execution item", [builder(), builder({ turns: 1, start: "2026-12-20T12:00:00.000Z", noCalls: true, tail: [{ timestamp: "2026-12-20T12:01:00.000Z", type: "event_msg", payload: { type: "item_completed", item: { type: "CommandExecution", id: "x" } } }] })], false, /SESSION_STOP: 2 records hold a call/);
+  folder("a refused start, then the builder session, pass (Addendum 1)", [refusedRec(), builder()], true, null, /^  a start refused before any model output: rollout-2026-12-20T10-00-00-slice\.jsonl, started 2026-12-20T09:00:00\.000Z \(DEC-20261215-01 Addendum 1\)$/);
+  folder("a refused start, then the builder session: the session rule names the builder record", [refusedRec(), builder()], true, null, /^the session rule of DEC-20261215-01 B8: records 2; holding a call: rollout-2026-12-20T10-00-01-slice\.jsonl \(46 calls, started 2026-12-20T10:00:00\.000Z\); holding none: rollout-2026-12-20T10-00-00-slice\.jsonl \(started 2026-12-20T09:00:00\.000Z\)$/);
+  folder("two refused starts, then the builder session, pass (three records)", [refusedRec(), refusedRec({ start: "2026-12-20T09:30:00.000Z" }), builder()], true, null, /records 3; holding a call: rollout-2026-12-20T10-00-02-slice\.jsonl/);
+  folder("three refused starts and the builder session are four records", [refusedRec({ start: "2026-12-20T08:00:00.000Z" }), refusedRec(), refusedRec({ start: "2026-12-20T09:30:00.000Z" }), builder()], false, /SESSION_STOP: 4 records whose starting folder is .*, more than three/);
+  folder("a refused start after the builder session", [builder(), refusedRec({ start: "2026-12-20T13:00:00.000Z" })], false, /SESSION_STOP: the record rollout-2026-12-20T10-00-01-slice\.jsonl, which holds no call, did not start before the builder session record/);
+  folder("a refused start with an AgentMessage beside the builder session", [refusedRec({ agent: true }), builder()], false, /HARNESS_STOP: no response_item additional_tools/);
+  folder("a refused start alone", [refusedRec()], false, /SESSION_STOP: 0 records hold a call, not exactly one/);
+  // QA-1 B1: its two constructed records, each beside the builder session, which version 4 as first drafted passed.
+  const qaNoTurn = (() => { let sec = 0; const t = () => new Date(Date.parse("2026-12-20T09:00:00.000Z") + 1000 * ++sec).toISOString(); return [
+    { timestamp: t(), type: "session_meta", payload: { cli_version: P.cli, cwd: FOLDER, id: "s", originator: "codex-tui", source: "cli", timestamp: "2026-12-20T09:00:00.000Z" } },
+    { timestamp: t(), type: "event_msg", payload: { type: "task_started" } },
+    { timestamp: t(), type: "response_item", payload: { type: "message", role: "user", content: [{ type: "input_text", text: "never printed" }] } },
+    { timestamp: t(), type: "event_msg", payload: { type: "exec_command_begin", call_id: "x" } },
+    { timestamp: t(), type: "event_msg", payload: { type: "exec_command_end", call_id: "x", exit_code: 0 } },
+    { timestamp: t(), type: "event_msg", payload: { type: "turn_diff", unified_diff: "never printed" } },
+    { timestamp: t(), type: "event_msg", payload: { type: "task_complete", last_agent_message: null, error: { message: "never printed" } } }]; })();
+  const qaWork = refusedRec({ extra: [evX("item_started", { item: { type: "AgentMessage", id: "a" } }), evX("exec_command_begin", { call_id: "x" }), evX("exec_command_end", { call_id: "x", exit_code: 0 }), evX("patch_apply_end", { call_id: "p", success: true }), evX("turn_diff", { unified_diff: "never printed" }), evX("token_count", { info: { total_token_usage: { output_tokens: 900 } } }), { type: "compacted", payload: { message: "never printed" } }] });
+  folder("QA-1 B1 record noturn beside the builder session stops", [qaNoTurn, builder()], false, NOAT);
+  folder("QA-1 B1 record work beside the builder session stops", [qaWork, builder()], false, NOAT);
   folder("no record that holds a call", [early("2026-12-20T09:00:00.000Z")], false, /SESSION_STOP: 0 records hold a call, not exactly one/);
   folder("four records", [early("2026-12-20T08:00:00.000Z"), early("2026-12-20T09:00:00.000Z"), early("2026-12-20T09:30:00.000Z"), builder()], false, /SESSION_STOP: 4 records whose starting folder is .*, more than three/);
   folder("a record with no call that started after the builder session", [builder(), early("2026-12-20T13:00:00.000Z")], false, /SESSION_STOP: the record rollout-2026-12-20T10-00-01-slice\.jsonl, which holds no call, did not start before the builder session record/);
