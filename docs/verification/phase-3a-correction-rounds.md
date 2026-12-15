@@ -2867,3 +2867,144 @@ Round 2's resolution, recorded above as pending, is now closed:
   `DEC-20261210-01` B20 item 1 and B29, `DEC-20261213-01` B11, B12, B14 and the seventh item of its Part
   D, `DEC-20261210-01` Addendum 5 B1 and, as to M6's count, `DEC-20261214-01` B6. `DEC-20261214-01`
   seats no builder and authorizes no install, sign-in, probe or session on either build.
+
+## M6 correction commissioned (rubric milestone 9, no round, count 0)
+
+- **Recorded:** 2026-12-15, under `DEC-20261215-01` B1 to B26 and C1.
+- **Plan milestone:** Phase 3B slice M6, the certification candidate: the correction of its candidate,
+  for the change of the Claude identity probe and the six findings of M6's review, offline
+  (`DEC-20261215-01` B1 and B14 to B24, under `DEC-20261108-04` B4 item 4 and C7). **Rubric milestone:**
+  9 (`DEC-20261108-01` B9 item 2; `DEC-20261210-01` B20 item 3), in M6's own count, which stands at
+  zero.
+- **Starting head:** `71576fb428c0d50fb0ca4b024adcc42c7f91331f` on PR #264 (`build/3b-m6-r1`), M6's ten
+  commits built by `session:codex/3b-m6-r1` from binding base
+  `998bf121e7b83aeca6ed9c84618ccc632760dc82`, the merge of PR #262, the candidate commit
+  `fb08c6fce2516fd2a96bf9f15b894fcda1d8bfe9` among them, with M6's verdict, PASS, as comment 7714518725
+  (`DEC-20261215-01` A1, A2 and B4 item 1). The correction adds commits on that head, makes no candidate
+  commit and does not re-base the branch.
+- **The correction commissioned, as work of M6 (`DEC-20261215-01` B1 and B2):** the Founder commissions
+  the correction of M6's candidate under `DEC-20261108-04` B4 item 4 and C7, as `DEC-20261214-01` B7 and
+  B8 leave it to an act of his: first the change of the Claude identity probe in
+  `packages/supervisor/src/attestation.ts`, with its tests and breaks (B14 and B15), then the six
+  findings of M6's review (B16), in commits after M6's ten in the order of B17, within the paths of B20,
+  with the build log `docs/verification/phase-3b-m6-correction-build-log.md` as its evidence (B21). It
+  is work of M6, the certification candidate, and not a slice of its own: plan section 2A and
+  `DEC-20261108-01` B9 item 2 name the slices H1 to M7 and no other; plan section 3 M7 has any change to
+  the candidate make a new head of it; a slice of its own based on M6's head would stop under
+  `DEC-20261108-04` Part D item 2, since that head is not a merge at `main`; and H3's second session
+  took the same course on PR #262. M6's binding base stays `998bf121e7b83aeca6ed9c84618ccc632760dc82`.
+  The builder session starts only after this act is on `main` and the Founder's setup command has run
+  (B4 item 2). Under `DEC-20261108-04` C7, PR #264 stays a draft and is not merged in the correction,
+  and M7 does not start on this act.
+- **On the second governed Codex build (`DEC-20261215-01` B5 and B7):** the probe of `DEC-20261213-01`
+  B8 has passed and the texts of its B12 are signed, so under its B11 the act names the second build for
+  the correction. It amends that B11 for M6: M6's builder session ran on the first build and stays as
+  recorded, and every session of the correction runs on the second build and none on the first (B5 item
+  1); it amends the opening words of `DEC-20261213-01` B12 and the seventh item of its Part D for the
+  correction, and its B14 so that the filing of the act files it with its Addenda 1 and 2 (B5 items 2 to
+  4). The builder is governed Codex 0.177.4 on the Founder's MacBook, the second governed build of
+  `DEC-20261213-01` B1, with its configuration, SHA-256
+  `2066eed52bc2d2269050633e2768117fb2f2b98515fd18badb65e6f07139d1cc`, and its launcher
+  `/Users/michaeldaley/builds/codex-governed-2`, SHA-256
+  `409e6f9021cc05cf123157eb569ad4257d38dd945b665b12968f6ccd9a4cd75b`, started only by its form
+  `-s workspace-write -a on-request`, Actor-Id `session:codex/3b-m6-c1`, in
+  `/Users/michaeldaley/builds/m6-c1`, with the git identity `daley40-lab`, no MCP server and no GitHub
+  call, under the builder prompt of A6 item 3. It makes no live call and runs no production `start`; the
+  only live calls the act authorizes are the messages and turns of that builder session through the
+  second build (B5 item 5).
+- **Its harness, calls and model (`DEC-20261215-01` B7 items 1 to 5):** the configuration fixes the
+  model `gpt-6.3-astra`; a turn or event whose record names another model, or records a reroute, a
+  fallback model or a switch of model, halts the correction; no act fixes the reasoning effort, and a
+  record that holds none is neither a stop nor a deviation. The harness is exactly that of
+  `DEC-20261213-01` Addendum 2 B1: in the namespace `functions`, `wait`, `request_user_input_async`,
+  `send_message_to_user_async` and `exec`; inside `exec`, `apply_patch`, `exec_command`,
+  `list_mcp_resource_templates`, `list_mcp_resources`, `read_mcp_resource`, `view_image`, `write_stdin`
+  and `clock__curr_time`; in the namespace `clock`, `sleep`; in the namespace `collaboration`,
+  `followup_task`, `interrupt_agent`, `list_agents`, `send_message`, `spawn_agent` and `wait_agent`; and
+  the deferred namespaces `mcp__codex_tui` and `message_user`. The builder calls only `exec`, with
+  `exec_command`, `write_stdin`, `apply_patch` and `clock__curr_time` inside it, `wait`, `sleep`, and
+  `request_user_input_async` where a halt needs the Founder's answer; a call of `request_user_input`,
+  `send_message_to_user_async`, `message_user` or a tool of `collaboration` or `mcp__codex_tui` halts
+  the correction. It reads neither governed configuration folder, uses no skill, and reports its
+  harness, its model and every other identifier and skill the harness shows, and the output of
+  `codex --version`, before its first command.
+- **Counting (`DEC-20261215-01` B3):** the correction adds no round: it carries the Founder's choices of
+  A7, new Founder rulings made after M6's implementation, which Phase 3A design section 7.3 does not
+  count, and findings that M6's verdict classified ADVISORY, each breaching no requirement. M6's count
+  under rubric milestone 9 stands at **0**. The correction's Tier-2 verdict of B23 counts under rubric
+  milestone 9, in M6's own count; a FAIL, or a verdict with a SUBSTANTIVE finding, is round 1 of that
+  count, under Phase 3A design sections 7.3 and 7.6, read per builder under `DEC-20261108-02` B1, the
+  builder of M6 and of its correction being Codex in governed Codex CLI sessions on the Founder's
+  MacBook. As to M6's count, the act amends `DEC-20261214-01` B6 so that its sentence "How the
+  correction of B5 and B7 counts is for the act that commissions it" is read as B3. M6's verdict stays
+  the verdict of `71576fb428c0d50fb0ca4b024adcc42c7f91331f`.
+- **The probe of the second build, passed (`DEC-20261215-01` A5):** under `DEC-20261213-01`, SHA-256
+  `b3d16b636e4fa051dc6319cbd92628f64f6f9b746c35acf5f41f40cd3bc0c5df`, its Addendum 1, SHA-256
+  `d1cf9e44b2f18f61369d1344245e19eecb8bf515bae815077f04a61aa0e5bfca`, and its Addendum 2, SHA-256
+  `ee47d33c89192e61e7fffd00a38752873b0074966dcb1f75d767e3788d36d48a`. On 2026-12-14 version 2 of the
+  Founder's install command made the second build, he signed it in with ChatGPT, and he made the probe
+  of `DEC-20261213-01` B8, whose record is
+  `rollout-2026-12-14T16-05-38-01a27660-185d-78e2-a735-5294bb799589.jsonl`, SHA-256
+  `47206d80e6dd2eb4246ab659a67087f23a31a78096d9e4e1ba8097616839a138`. On 2026-12-15, from 00:05:56Z,
+  while no governed session on either build ran, version 3 of his probe check, `probe-check-2-v3.sh`,
+  SHA-256 `5638cfb80dbde884f3d015c1e45bf853418a13b65110970ed2e64ecc4c954396`, from transfer commit
+  `672d8aaf15e828e1b0f3488d0adf083bb35ad857`, ran once over that record and ended `PROBE_CHECK_OK`, with
+  its record folder `/Users/michaeldaley/builds/governed-probe-0.177.4-20261215T000556Z`, whose
+  `MANIFEST.sha256` has SHA-256 `cf015844aeaf3e731cb281bd1eebd44c23a106882ea9f168e5d908061a803530`; its
+  line naming the probe record gave `47206d80e6dd2eb4246ab659a67087f23a31a78096d9e4e1ba8097616839a138`.
+  His comparison of B8 step 9 was "Report equal to the harness of Addendum 2 B1; no MCP server.". The
+  model cache in `/Users/michaeldaley/.codex-governed-2` had SHA-256
+  `9794e0151e6e45a1fe2bf56db6cfcae29732db3b604723d46dabcdaf3d53326f` when version 2 of his probe check
+  ran and `d690623c3e80e6b55151ab327e9803038b661a431923a724686d812557a0917d` when version 3 ran, at the
+  same size, which he reads as Codex rewriting its cache when the probe session quit, a reading not
+  checked against Codex's source; the second governed configuration stayed at
+  `2066eed52bc2d2269050633e2768117fb2f2b98515fd18badb65e6f07139d1cc`. The probe has passed as Addendum 2
+  B5 defines it, and the change of the model cache is among the probe session's own writes and is not a
+  stop, a finding or a deviation (B5 item 6).
+- **The texts of `DEC-20261213-01` B12 (`DEC-20261215-01` A6):** signed by the Founder, each as a text,
+  before the act, and held on the transfer branch: under its item 1, his record check for the session
+  records of a slice on the second build, `record-check-2-slice.mjs`, SHA-256
+  `b7d8fbf98c6e6347017b89bff99d3ed60e937462435095f56237883e571d2574`, with its self-test; under its item
+  2, the correction's setup command, `m6-c1-setup.sh`, SHA-256
+  `e5aee71be5835636cb23bcd6b36121b76e9be7f851a3889998c73f9be8df6ea8`; under its item 3, the correction's
+  builder prompt, `builder-prompt-m6-c1-codex-macbook.md`, SHA-256
+  `b2f4bb4b224689f3a693ea490a7cdd6c08e30ccc4fda022ffe8ddb48393a86a7`, whose first section, FIRST, is the
+  section that item requires; and under its item 4, version 3 of his M6 delivery command,
+  `m6-deliver-3.sh`, SHA-256 `1e275bc5a02731e19a6f97da05b8e84d37923bee46de131a1097e7eaf5fd0f25`, which
+  B11 names. None names the SHA-256 of the act, which names theirs; the setup command and version 3 of
+  the delivery command each check the act at `main` against its copy on the transfer branch.
+- **`DEC-20261013-01` B3 and `DEC-20261115-02` B3 item 5 amended (`DEC-20261215-01` B14 and B15):** as
+  the Founder chose on 2026-12-15 (A7), Claude Code's identity probe is no longer woken at its first
+  `system/init` event and ended through the cleanup path: it waits for the process's own exit and the
+  reaping of both streams within an execution deadline of 30,000 milliseconds, measured as `PLAN-OPEN-2`
+  measures the auth-readiness probe's, with the same cleanup budget, output limits, cancellation and
+  reaping rules; a clean result is still required, an exit by the process itself with code 0 and no
+  signal; a probe that has not exited by its deadline is ended through the cleanup path and fails; and
+  the first `system/init` event stays the identity evidence. The first sentence of `DEC-20261013-01` B3
+  and its last sentence but one are amended so; the words of `DEC-20261115-02` B3 item 5 "Claude Code's
+  probes keep 5 seconds" are read as "Claude Code's auth-readiness probe keeps 5 seconds, and its
+  identity probe has 30 seconds under `DEC-20261215-01` B15"; and `DEC-20261014-02` B2 is read with that
+  deadline for the identity probe. Claude Code's auth-readiness probe keeps 5,000 milliseconds, and
+  `PLAN-OPEN-2` is not amended. These take effect in code at the correction's head alone and reach
+  `main` only through the merge of M7.
+- **The six findings given to the correction (`DEC-20261215-01` B16):** none is answered by a change of
+  the code it concerns: `packages/supervisor/src/build.ts`,
+  `apps/madbridge/src/tui/live/composition.ts`, `apps/madbridge/src/commands/start.ts` and
+  `apps/madbridge/src/commands/host-facts.ts` do not change. Findings 1, 2, 3, 5 and 6 each become a new
+  test whose break is the attempt the finding names: Finding 1, attempt 2.A, that `closeActive` rejects
+  with an `AggregateError` of both failures when two hosts' fact streams reject; Finding 2, attempt 3.A,
+  that `terminateLiveGovernedProcesses` closes a host's standard input before it kills the group;
+  Finding 3, attempt 5.A, that the terminator rejects with exactly "live host containment incomplete"
+  and that no unhandled rejection reaches the process when the requested close of a host's iterator
+  rejects; Finding 5, attempt 8.A, a read of the source of `start.ts` with the TypeScript compiler API
+  that fails unless `MADV_STORAGE_DIR` is the one member of the environment it reads by name; and
+  Finding 6, attempt 9.A, that `observeHostFacts` fails closed on a missing or empty `SHELL`, and
+  `start` on a missing one. Finding 4, attempt 6.A, is recorded in the build log as an equivalent
+  mutation of the code at the head, with the tests shown passing under it, and no test is added for it;
+  if any test fails under it, the builder halts. With these, `DEC-20261214-01` B5's taking of the six
+  findings into the correction ends.
+- **The verdict of the correction (`DEC-20261215-01` C1 and B23):** it is not entered here; the act that
+  records it enters it. The Tier-2 reviewer is a fresh Gemini session in Antigravity, reviewer id
+  `antigravity`, that took no part in M6's review, at the exact head the Founder's delivery command
+  pushes. PR #264 stays a draft and is not merged in the correction, and M7 starts only on the act of
+  `DEC-20261214-01` B7, which names every live call before any is made.
