@@ -8,7 +8,7 @@ import { offlineStart } from "./offline";
 export const startFlags = ["envelope", "repository-root", "worktree", "working-directory", "config-folder", "managed-folder", "approved-path"] as const;
 type Flag = typeof startFlags[number];
 export type StartCase = { kind: "missing" | "malformed" | "not-folder"; flag: Flag }
-  | { kind: "invalid-envelope" | "missing-envelope" | "missing-term" | "no-executable" | "no-record" | "mismatched-record" };
+  | { kind: "invalid-envelope" | "missing-envelope" | "missing-term" | "missing-shell" | "no-executable" | "no-record" | "mismatched-record" };
 
 type StartObservation = {
   result: { exitCode: number; stdout: string; stderr: string };
@@ -70,7 +70,8 @@ export function observeStartInput(scenario: StartCase) {
     writeFileSync(join(f.managed, "managed-mcp.json"), "{}");
     const runtime = join(f.root, ".madv-runtime");
     const environment = {
-      HOME: f.root, TMPDIR: f.temp, PATH: f.bin, SHELL: "/synthetic/shell",
+      HOME: f.root, TMPDIR: f.temp, PATH: f.bin,
+      ...(scenario.kind === "missing-shell" ? {} : { SHELL: "/synthetic/shell" }),
       ...(scenario.kind === "missing-term" ? {} : { TERM: "synthetic-terminal" }),
       MADV_STORAGE_DIR: f.storageRootOverride, MADV_RUNTIME_DIR: runtime,
     };
