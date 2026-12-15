@@ -2665,3 +2665,205 @@ Round 2's resolution, recorded above as pending, is now closed:
   start on `DEC-20261210-01`. M6's builder session starts only after the pull request that files
   `DEC-20261210-01` merges (B15 item 1). Its verdicts count under rubric milestone 9, in M6's own count,
   which starts at zero (B20 item 3).
+
+## M6 review verdict PASS (rubric milestone 9, no round, count 0)
+
+- **Recorded:** 2026-12-14, under `DEC-20261214-01` B1 to B8 and C1.
+- **Plan milestone:** Phase 3B slice M6, the certification candidate: the three changes of
+  `DEC-20261210-01` B21 to B23, each with its tests and breaks; the four findings of its B6, as tests
+  (B24); and the candidate commit of plan section 3 M6, which replaces the `start` placeholder with the
+  certified composition (B25), offline (`DEC-20261210-01` B14 to B36, as `DEC-20261212-01` and
+  `DEC-20261210-01` Addenda 2 to 5 amend or read them). **Rubric milestone:** 9 (`DEC-20261210-01` B20
+  item 3), in M6's own count, which starts at zero.
+- **Head reviewed:** `71576fb428c0d50fb0ca4b024adcc42c7f91331f` on PR #264 (`build/3b-m6-r1`), ten
+  commits built by `session:codex/3b-m6-r1` from binding base
+  `998bf121e7b83aeca6ed9c84618ccc632760dc82`, the merge of PR #262, in the order of `DEC-20261210-01`
+  B26 as its Addenda 3 and 4 read it, the candidate commit `fb08c6fce2516fd2a96bf9f15b894fcda1d8bfe9`
+  among them; 30 paths, 12 changed and 18 added (`DEC-20261214-01` A1).
+- **The builder session (`DEC-20261214-01` A1 and B1):** governed Codex 0.167.0, in
+  `/Users/michaeldaley/builds/m6-r1` from 2026-12-12T16:37:30Z, under the builder prompt with SHA-256
+  `e83adc1506ee0ab713a87ac6f1fba63bf4004c675ce81f3c560200611ef3b9f3` and the Founder's setup command
+  with SHA-256 `08c4bcfdf2709a2d03b39495ada590afa25c97d498170aef79e22347e634757f`, which
+  `DEC-20261210-01` Addendum 2 B3 made after the first, SHA-256
+  `e0470cbf6a58a6b500d92dbcd4fbc241bac004ff3b856419356ea0d8e5ac279b`, stopped and made nothing. Its
+  final report, SHA-256 `e30b7e66b276048dc375913bfd628d4647258a1da776473ce0dc40d960053f45`, gives its
+  gates at the head: `bun.lock` unchanged, `bunx tsc --noEmit` clean and bare `bun test` 2264 pass, 0
+  fail, across 204 files. It declined no break, so none fell to the Founder. The build stands within
+  `DEC-20261210-01` B14 to B33 as `DEC-20261212-01` and Addenda 2 to 5 amend or read them.
+- **The four halts (`DEC-20261214-01` A1 and B1):** each with FOUNDER_DECISION_REQUIRED, each correct
+  and upheld as the texts that answered it ruled, and each resumed in the same session on a resume
+  message of the Founder. First, on the host facts the candidate's `start` reads, report SHA-256
+  `3c98ae82d4b40dfe45086108152f8987542d0ddfe4b70b9b55d5199ff4bd3d59`: answered by `DEC-20261212-01`,
+  SHA-256 `72e5bb1c3a2133b81eea4997864ddf422f9b3caba30cffc4d0a8fd563e5d5236`, its design patch, SHA-256
+  `1a69ec4a1cb85cb952bdfaabb660c22225e3183a409ae663ec6686f90997b8a7`, and resume message 1, SHA-256
+  `72ebf53afda8cd2577ab8c2d6f7769af5fe43a4e4825eb59247b75d58748ca1f`. Second, an unexplained failure of
+  the runtime check's `readlink`, report SHA-256
+  `b599371448d1342460c39df174502751fc978283f76a1de6a64e431c40929873`: answered by resume message 2,
+  SHA-256 `3e47007e1d7cb6b91a60c2795412974596bbf479804da1808537fdbdd7753a60`. Third, the malformed-host
+  test against `DEC-20261210-01` B22, report SHA-256
+  `b04c4cc125622629b9ece3096ab8649d071e4b3bb58e1799f6d5345549e0f80e`: answered by `DEC-20261210-01`
+  Addendum 3, SHA-256 `c03f650ab551c8146179d41d4cb13dc94716096b13aecf331ccc8f0a65ae5151`, and resume
+  message 3, SHA-256 `854e3ead0953ac5b320cb37db54af774d99850566b63be0b222d74a0b92a23a0`. Fourth, the
+  capability-record guard after `DEC-20261212-01` and a rollback failure of the candidate's full run,
+  report SHA-256 `0137db10134e617ed6b90418f614e921c9c68614626b8d9496776e5e5f0c1b9d`: answered by
+  `DEC-20261210-01` Addendum 4, SHA-256
+  `ae43e5da5d5429f2f7cbae6997ec8891c03a4738c210c6c9f5e5d181d4a50f8e`, and resume message 4, SHA-256
+  `3064be8061671ce5b816120848bb3ad8ba29c166317320bf430ca6984c616576`. None is a verdict and none adds a
+  round.
+- **The configuration, the model and the effort (`DEC-20261214-01` A2 and B2):** as `DEC-20261210-01`
+  Addendum 5 records, the builder ran every turn with the Founder's governed configuration at SHA-256
+  `7c3b7e2a863ec3b423de16251a00d7d41a81bdfa56e1bb56ef88e2ae86ec3a78`, which his `/model` choice at the
+  session's start made by adding `model = "gpt-6.2-sol"` and `model_reasoning_effort = "high"`; each of
+  its six turns names the model `gpt-6.2-sol` and the effort `high`. The harness showed the model as
+  OpenAI GPT-6 and showed neither its exact identifier nor the effort. As Addendum 5 B1 rules, each
+  turn's model and effort is recorded, and neither is a stop or a deviation.
+- **The Founder's delivery and runs (`DEC-20261214-01` A3 and B3):** version 1 of his delivery command,
+  SHA-256 `bca335885b2e487c40bd2787134285ce98b9380abb36fe12fe035e96704a646a`, run on 2026-12-13 at 23:03
+  (-0500), stopped at its check of the configuration and pushed nothing (`DEC-20261210-01` Addendum 5
+  A1). Version 2, SHA-256 `afde1501a1c96e266bcd23754ffc284d907339b165f69cc836c3d305ade30e6e`, ran from
+  2026-12-14T13:25:41Z on his MacBook, with Hermes stopped. It passed its part 1: the ten commits, the
+  paths, the diff, SHA-256 `fddc3fb4314bac8f102c9a0e2815a4fc9b9b65aa749f0d55c67979582d63146d`, and every
+  deliverable at its SHA-256; the configuration at
+  `7c3b7e2a863ec3b423de16251a00d7d41a81bdfa56e1bb56ef88e2ae86ec3a78`; and his check of the session
+  record, `CHECK_OK` over the one record of the build folder, with 304 exec calls, and the count of code
+  from a string, `B4_OK`, 0 inputs unparsed, 0 of the six names. No break fell to him; it pushed
+  `build/3b-m6-r1` at the head for the first time and opened draft PR #264 as `decivantiq`; it ran
+  `DEC-20261210-01` B31 from fresh clones at the head, on the MacBook, macOS 27.2.1 (26B131), under Bun
+  1.4.2 and Node.js v26.14.0, and on the Ubuntu PC over ssh under Bun 1.4.1 and Node.js v22.22.1, each
+  with the frozen install, `bun.lock` unchanged, `bunx tsc --noEmit` clean and bare `bun test` 2264
+  pass, 0 fail, across 204 files, with no skip or todo, log manifests SHA-256
+  `35f50e40a8b624d81ca5027387bd34057cd8072958ec5f09b9c547869652a623` and
+  `56cae796532e7df5bba2905ecf897d6f5b3990a077f02229b650898a7913d65a`; and it copied its record, eight
+  files, to `transfer/m6/founder-delivery/run-20261214T132541Z/`. The Ubuntu run counted 6 processes
+  naming Hermes on that PC, which uses no `decivantiq` credential. Version 2 meets `DEC-20261210-01` B17
+  items 1 to 5 at the head, and B31 is met on both certification hosts there; version 1's stop counts
+  for nothing beyond Addendum 5 A1 to A3.
+- **Checks at the head (`DEC-20261214-01` A3 and B3):** in run 49296877757, Verify, job 151678502661,
+  passed with 2264 pass, 0 fail, across 204 files, and Verify (macOS), job 151678503291, passed both
+  suites, each with 2264 pass, 0 fail, across 204 files; tui-chaos on both hosts, attribution-shape,
+  validate-code-review, code-review, CodeQL and every Analyze job succeeded, and fork-pr-notice was
+  skipped. The code-review quote is comment 7700621105 by `github-actions`, posted at 13:33:01 UTC on
+  2026-12-14. The check of the GitHub app `cursor` also succeeded; under `DEC-20261112-01` B7 it is not
+  a check, review or gate, and nothing here rests on it. PR #264 has no review and no review comment.
+- **Reviewer:** `antigravity`, a fresh Gemini session in Antigravity on the Founder's MacBook, which
+  reviewed `71576fb428c0d50fb0ca4b024adcc42c7f91331f`; its report records the harness as Antigravity and
+  the model as Gemini 4 Hydrogen (Medium), the workspaces the harness showed and the declaration of the
+  prompt, and no compaction. Review prompt SHA-256
+  `61e5a6684ba5f7f6b595ca8d7cbf839097f4f9c6d0a8d49c7576af3bac351e42`; the Founder's setup command
+  `m6-review-setup.sh`, SHA-256 `6cb47be646c48af93873e39d91b9f7231e646415ae1149f64ca5db58558b778b`,
+  built `/Users/michaeldaley/builds/review-m6-r1` from that prompt (`DEC-20261214-01` A4).
+- **The first report and its stop (`DEC-20261214-01` A4, A5 item 1 and B4):** SHA-256
+  `6f8cac6aa1ee35de7060cd711303b1de9d4a2ea77d511a382f1a8636810fc39a`, 38,259 bytes, 407 lines, saved at
+  `/Users/michaeldaley/builds/review-m6-r1.md`. Version 1 of the Founder's post command, `m6-post.sh`,
+  SHA-256 `f04cf2a903dead36597eda57c95b4aff99b6197b047ee234b89edab94ca483a5`, checked it and stopped
+  before any call to GitHub, posting nothing: the quoted block of mutation 6.4 in its section 5 was not
+  in its source, `logs/029-item6-mutations.log`, as contiguous lines. His read-only check of that block
+  found its code lines in the log but its `index` line and its hunk header not: the block names the
+  objects `3e10996..579f8fc`, which are not in the repository, and the function
+  `createInProcessBrokerClient` at line 382, where the log has `index 7b87ef8..88259a3` and `bindClient`
+  at line 383. His read-only checks also found that its section 7 gives for `logs/012-check-item14.log`
+  63 of the 64 hexadecimal characters of its SHA-256, that its section 7 is not headed by the title the
+  prompt gives it, and that it quotes 13 of the 30 breaks, mutations and attempts it made, where the
+  prompt asks that every one be quoted. On 2026-12-14 he had accepted the last three for that report
+  before the stop; none of them was posted. The first report was not posted and is not a verdict, as the
+  prompt's HOW TO QUOTE says.
+- **Correction 1 (`DEC-20261214-01` A5 item 2 and B4):** by the Founder's correction 1, SHA-256
+  `5a4c827faf774e3e160894fc30758b0ed0e29942b7570fb4ab3c5a3eb9c19376`, given to the same session, the
+  reviewer was to change no result and run nothing but two `shasum` runs, copy the quote of mutation 6.4
+  from its log, quote every other mutation, break and attempt from its log, give section 7 from a fresh
+  `shasum` run under the prompt's title, and record the correction in a line of section 1 and a line of
+  section 4. Correction 1 is not a review, changed no result and adds no round.
+- **Verdict text SHA-256:** `60f07cf8ba13794b401f935f6517113616c4a019971347a0e4a4d6ac4cd058c1`, 51,239
+  bytes, 730 lines, the corrected report, saved at `/Users/michaeldaley/builds/review-m6-r1.md` in place
+  of the first, at the head, posted on PR #264 in one part as comment 7714518725 by `decivantiq` at
+  2026-12-14T21:29:54Z. Version 2 of the Founder's post command, `m6-post-2.sh`, SHA-256
+  `a40f2d00f3b8fef71035a76c80756087fbbe1ed6c62cd99e9522bee969c6c045`, checked it as its prompt requires,
+  with the one exception below, posted it with his note naming that exception and the correction, and
+  read it back unchanged (`DEC-20261214-01` A5 items 2 and 4). It has the same verdict, items and
+  findings as the first; its section 5 quotes each of the 30 breaks, mutations and attempts, the block
+  of mutation 6.4 now another; its section 7 has the prompt's title and its 40 lines unchanged. Besides
+  what correction 1 asked, it adds the word "own" in item 15 of section 2 and shortens the line of
+  attempt 5.A in section 5 to "passed `m6-iterator-close.test.ts` (Finding 3)", where the first report
+  named both test files, as its finding 3 still does; its line of section 1, in the words correction 1
+  gave it, names only section 5, section 7 and itself, though section 4 also changed as correction 1
+  asked.
+- **Result (`DEC-20261214-01` A4 and B4):** PASS, items 1 to 22 PASS, no SUBSTANTIVE finding, and six
+  findings the reviewer classifies ADVISORY, each a change to the code at the head that no test catches:
+  the aggregate rejection of `closeActive` dropped when two hosts' streams reject,
+  `apps/madbridge/src/tui/live/composition.ts` line 77 (Finding 1); `closeStdin` moved after the kill of
+  the group in `terminateLiveGovernedProcesses`, `packages/supervisor/src/build.ts` lines 606 to 607
+  (2); the `.catch` on the requested close of the drain's iteration removed, `build.ts` line 621 (3);
+  the error of the second escalation of a wedged host swallowed, `build.ts` lines 625 to 626 (4); a
+  second environment variable, which the report calls `MADV_ALT_STORAGE`, as a fallback for the storage
+  root in `start`, `apps/madbridge/src/commands/start.ts` line 84 (5); and a missing `SHELL` defaulted
+  in `observeHostFacts`, `apps/madbridge/src/commands/host-facts.ts` line 46 (6). Its own run of bare
+  `bun test` at the head ended with 2258 pass and 6 fail across 204 files, in
+  `apps/madv-agent/test/model-client.test.ts` and `apps/madv-agent/test/cli.test.ts`, which M6 does not
+  change, through the harness's proxy on loopback, as `DEC-20261210-01` A11 and A12 record for H3's
+  reviews. The corrected report is M6's Tier-2 verdict under `DEC-20261210-01` B32: PASS at the head,
+  comment 7714518725. It is not the exact-SHA verdict of plan section 3 M7. The Founder rules the six
+  failures of the reviewer's own run failures of its environment, in files M6 does not change, which
+  every other run at the head passed; they are neither findings nor a gate of `DEC-20261210-01` B31.
+  **Counted:** no round.
+- **The exception (`DEC-20261214-01` A5 item 3 and B4):** the corrected report's section 7 still gives
+  for `logs/012-check-item14.log` the same 63 characters: that file's SHA-256,
+  `bd15e71a71b19132f62ed11d3470efc6059000328ba1e2aa56f1b39a39ad833e`, with its twelfth character, `1`,
+  missing; the other 39 values match the review folder. The Founder accepted this on 2026-12-14; it
+  changes neither the verdict nor what the report checks.
+- **The findings (`DEC-20261214-01` A8 and B5):** each ADVISORY, and none a defect of the code, which at
+  the head is as `DEC-20261210-01` B21 to B25 and the rulings of the texts that answered the four halts
+  require: Findings 1, 2, 3, 5 and 6 are limits of the tests M6 adds, and Finding 4, whose mutation
+  behaves exactly as the code at the head does because after its bound
+  `packages/supervisor/src/build.ts` throws the same rejection whatever its list of errors holds (lines
+  624 to 629), is an equivalent mutation. They are not carried past Phase 3B: the act of the Founder
+  that commissions the correction of the candidate takes each into it, Findings 1, 2, 3, 5 and 6 each as
+  a test with its break and Finding 4 recorded as an equivalent mutation, with no change of code,
+  together with the change of the Claude identity probe below. Until that act, nothing changes for them.
+- **The Claude identity probe (`DEC-20261214-01` A7):** after the review, the drafting assistant found,
+  and a fresh agent of the same kind checked, that at the head `packages/supervisor/src/attestation.ts`,
+  which M6 does not change, ends the Claude identity probe, once its standard output holds the
+  `system/init` event, by `SIGTERM` and, 500 milliseconds later, `SIGKILL` (lines 136 to 165), within a
+  deadline of 5 seconds (line 47), and then requires exit code 0 and no signal, as `DEC-20261013-01` B3
+  has it: once that event is read, the runner ends the probe through the cleanup path, within the bounds
+  `PLAN-OPEN-2` sets, and a clean result is still required. `DEC-20261013-05` A2 records a live run of
+  the same sequence, made by Task 45's host-facts script on Claude Code 2.1.296 on the Ubuntu PC: the
+  probe did not end within 500 milliseconds of `SIGTERM` and was ended by `SIGKILL`, as the bounded
+  runner of that B3 provides. Left to finish, Claude Code 2.1.325 answered and exited 0 with no signal
+  in each of the eleven runs of M0's captures with stream-JSON input and output that reached a result,
+  reporting durations of 3,577 to 5,135 milliseconds; one more such run, on the Ubuntu PC before a
+  plugin there was disabled, had no result within 120 seconds and was timed out. As the Founder reads
+  these, every live `start` at the head would stop at its Claude identity probe. This is not a finding
+  of the review, and no test at the head runs Claude Code.
+- **The Founder's choices (`DEC-20261214-01` A8):** on 2026-12-14, after a memo of the drafting
+  assistant on the Claude identity probe, he chose that the probe no longer ends Claude Code early but
+  waits for its own exit, within a longer deadline, still requiring a clean result, which departs from
+  that cleanup path of `DEC-20261013-01` B3 and from the deadline of `PLAN-OPEN-2`; that the six
+  findings go into the same correction of the candidate rather than being carried past Phase 3B, as
+  above; and that the correction's builder run on the second governed build with the model
+  `gpt-6.3-astra`. A later act of the Founder commissions that correction; `DEC-20261214-01` does not.
+- **M6's count (`DEC-20261214-01` B6):** M6's count under rubric milestone 9, in its own count, is **0**
+  correction rounds: its verdict is PASS with no SUBSTANTIVE finding. The four halts, the Founder's
+  resume messages, `DEC-20261212-01`, `DEC-20261210-01` Addenda 2 to 5, the stops of the Founder's
+  commands, the first report, correction 1, the exception above and what the Claude identity probe and
+  the Founder's choices above record are not verdicts and add no round. How the correction of the
+  candidate counts is for the act that commissions it.
+- **The correction, then M7, each by its own act (`DEC-20261214-01` B7):** the Founder amends the
+  sentence of `DEC-20261210-01` B32 "The act that records M6's verdict and commissions M7 follows; it
+  names every live call before any is made": `DEC-20261214-01` records M6's verdict and does not
+  commission M7. Before M7, a later act of the Founder commissions the correction of the candidate for
+  the Claude identity probe and the six findings. M7 is made at the candidate's head that correction
+  delivers, after that head's own Tier-2 verdict, and starts only on a later act of the Founder that
+  commissions it and names every live call before any is made, as plan section 0A item 6 requires, with
+  the rulings plan section 3 M7 cites. Until that act, no live call is made for M7, and under
+  `DEC-20261108-04` C7 PR #264 stays a draft, is not marked ready and is not merged.
+- **The governed builds (`DEC-20261214-01` B8):** `DEC-20261210-01` Addendum 5 B1 stands: no governed
+  session starts or resumes on the first build until an act of the Founder rules on the two lines his
+  `/model` choice added to its configuration. The Founder intends the correction's builder to run on the
+  second build, installed and probed under `DEC-20261213-01` as its addenda amend it; that is for the
+  act that commissions the correction. Under `DEC-20261213-01` B11, that act may name the second build
+  only after that probe has passed and the texts of its B12 are signed, and only for a slice every
+  session of which runs on that build. That act rules whether the correction is a slice of its own or a
+  correction of M6, and how it counts; if a correction of M6, it amends for it, among others,
+  `DEC-20261210-01` B20 item 1 and B29, `DEC-20261213-01` B11, B12, B14 and the seventh item of its Part
+  D, `DEC-20261210-01` Addendum 5 B1 and, as to M6's count, `DEC-20261214-01` B6. `DEC-20261214-01`
+  seats no builder and authorizes no install, sign-in, probe or session on either build.

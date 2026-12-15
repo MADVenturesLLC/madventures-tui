@@ -208,6 +208,7 @@ branches are exactly these:
 | 6 | `.github/actions/setup-qualified-bun/action.yml`, platform archive selection | `Darwin-arm64` archive | `Linux-x86_64` archive | CI |
 | 7 | `test/phase3a/adversarial/descriptor-hygiene.test.ts`, descriptor enumeration (plan Task 52, not yet built) | runs `lsof -p <pid>` | lists `/proc/<pid>/fd` | test |
 | 8 | `apps/madbridge/src/tui/live/managed-settings.ts`, `managedSettingsDirectory` (Phase 3B M1, not yet built) | `/Library/Application Support/ClaudeCode` | `/etc/claude-code` | production; Claude Code's managed-settings folder, which holds `managed-settings.json`, `managed-settings.d/` and `managed-mcp.json`; any other platform has no folder, and the production caller fails closed before preflight (`DEC-20261119-02`) |
+| 9 | `apps/madbridge/src/commands/host-facts.ts`, `observeHostFacts` (Phase 3B M6, not yet built) | runs `/usr/bin/sw_vers -productVersion` and `/usr/bin/sw_vers -buildVersion`; reports the four host capabilities present | reads `NAME` and `VERSION_ID` from `/etc/os-release` and the kernel release; reports the four host capabilities present | production; the host facts and host capabilities that `start` passes to preflight; any other platform yields neither, and the production caller fails closed before preflight (`DEC-20261212-01`) |
 
 Each branch must be exercised on its own operating system by the CI jobs and at
 certification; a branch that is not is a finding. This list is closed. Adding,
