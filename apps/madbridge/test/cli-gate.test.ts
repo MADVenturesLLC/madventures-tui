@@ -17,10 +17,10 @@ import { runCli, type CliResult } from "../src/cli";
 // ─── Spec section 4.2 literals ───
 
 const HUMAN_LINE =
-  "Live runtime not certified. Phase 3A runtime foundation is present; live startup requires Phase 3B certification.";
+  "Start failed (start_argument_missing): envelope.";
 
 const JSON_LINE =
-  '{"ok":false,"error":"live_runtime_not_certified","hint":"Phase 3A runtime foundation is present; live startup requires Phase 3B certification."}';
+  '{"ok":false,"error":"start_argument_missing","component":"envelope"}';
 
 const START_SOURCE = join(import.meta.dir, "..", "src", "commands", "start.ts");
 
@@ -43,17 +43,12 @@ describe("production start gate", () => {
     expect(result.exitCode).toBe(78);
     expect(result.stdout).toBe(JSON_LINE);
     expect(result.stderr).toBe("");
-    expect(Object.keys(JSON.parse(result.stdout))).toEqual(["ok", "error", "hint"]);
+    expect(Object.keys(JSON.parse(result.stdout))).toEqual(["ok", "error", "component"]);
   });
 
-  test("start ignores every flag and argument", async () => {
+  test("start flags and positionals cannot bypass missing arguments", async () => {
     const textBaseline = await cli(["start"]);
-    const jsonBaseline = await cli(["start", "--json"]);
-
-    // Text mode: every flag, alternate argument path, and positional argument
-    // produces byte-identical output.
     for (const args of [
-      ["start", "--envelope", "x"],
       ["start", "--force"],
       ["start", "--dev"],
       ["start", "--live"],
@@ -61,12 +56,12 @@ describe("production start gate", () => {
     ]) {
       expect(await cli(args)).toEqual(textBaseline);
     }
-
-    // JSON mode is likewise unaffected by any accompanying argument.
-    expect(await cli(["start", "--json", "--envelope", "x"])).toEqual(jsonBaseline);
+    const invalid = await cli(["start", "--json", "--envelope", "relative"]);
+    expect(invalid.exitCode).toBe(78);
+    expect(JSON.parse(invalid.stdout)).toEqual({ ok: false, error: "start_argument_invalid", component: "envelope" });
   });
 
-  test("start performs no filesystem read", async () => {
+  test("start refuses missing arguments before inspecting any named file", async () => {
     const tempDir = mkdtempSync(join(tmpdir(), "madv-gate-"));
     const blockedDir = join(tempDir, "blocked");
     mkdirSync(blockedDir);
@@ -80,7 +75,7 @@ describe("production start gate", () => {
         { stdin: "", cwd: tempDir },
       );
       expect(result.exitCode).toBe(78);
-      expect(result.stderr).toBe(`${HUMAN_LINE}\n`);
+      expect(result.stderr).toBe("Start failed (start_argument_missing): repository-root.\n");
       chmodSync(blockedDir, 0o700);
       // The working directory is untouched: nothing read, nothing written.
       expect(readdirSync(tempDir).sort()).toEqual(before);
@@ -90,18 +85,23 @@ describe("production start gate", () => {
     }
   });
 
-  test("start.ts imports no runtime module", () => {
+  test("start.ts reaches composition and defers presentation", () => {
     const source = readFileSync(START_SOURCE, "utf8");
-    expect(source).not.toMatch(/@madventures\/(broker|ledger|storage|supervisor|pty-host)/);
-    expect(source).not.toMatch(/import\s*\(/);
+    expect(source).toContain('import { composeLiveSession } from "../tui/live/composition"');
+    expect(source).toContain('await import("../tui/live/present")');
+    expect(source).not.toMatch(/@madventures\/(broker|ledger|supervisor|pty-host)/);
   });
 });
 
 describe("help truth surface", () => {
-  test("help does not claim start launches a session", async () => {
+  test("help states what start launches and lists the required arguments", async () => {
     const result = await cli(["--help"]);
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).not.toMatch(/launch a governed session/i);
+    const line = result.stdout.split("\n").find(value => /^  start\s/.test(value));
+    expect(line).toMatch(/launch a governed session and open its TUI/i);
+    for (const flag of ["envelope", "repository-root", "worktree", "working-directory", "config-folder", "managed-folder", "approved-path"]) {
+      expect(line).toContain(`--${flag} `);
+    }
   });
 
   test("help names the four reserved external-control commands", async () => {

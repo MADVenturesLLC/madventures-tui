@@ -1499,7 +1499,7 @@ const CHILD_DEADLINE_MS = 5_000;
 const CHILD_GRACE_MS = 500;
 const CHILD_CAP_BYTES = 65_536;
 const START_JSON_BODY =
-  '{"ok":false,"error":"live_runtime_not_certified","hint":"Phase 3A runtime foundation is present; live startup requires Phase 3B certification."}';
+  '{"ok":false,"error":"start_argument_missing","component":"envelope"}';
 
 function socketAbsent(path: string): boolean {
   return !existsSync(path);
@@ -1724,7 +1724,7 @@ async function runEntryPath(spec: EntryPathSpec): Promise<void> {
   }
 }
 
-/** CLI path: exit code 78 and the exact gate body; a spawn failure, signal, timeout or overflow fails it. */
+/** CLI path: exit code 78 and the exact missing-envelope body; a spawn failure, signal, timeout or overflow fails it. */
 function assertCliOutcome(r: ChildOutcome): void {
   expect(r.error).toBeNull();
   expect(r.timedOut).toBe(false);
@@ -1783,7 +1783,7 @@ describe("Task 34: no broker.sock path is reachable", () => {
   // 15s test budget: the plan's 5,000 ms deadline belongs to EACH child,
   // and this test launches two children in sequence (CLI + TUI).
   test("launching every production entry point in bounded isolated processes creates no broker.sock", async () => {
-    // ── CLI path: `start --json` must fail closed with the exact gate body.
+    // ── CLI path: `start --json` must fail closed with the exact missing-envelope body.
     await runEntryPath({
       args: ["apps/madbridge/src/cli.ts", "start", "--json"],
       assertOutcome: assertCliOutcome,
@@ -2132,7 +2132,7 @@ describe("Task 34 correction C2: the Step 1 runner, entry-path checks and negati
     try {
       let failure = "";
       await runEntryPath({
-        // Leaves broker.sock and exits 1, so the CLI outcome (code 78) fails too.
+        // Leaves broker.sock and exits 1, so the expected fail-closed outcome (code 78) fails too.
         args: [
           "-e",
           "require('node:fs').writeFileSync(require('node:path').join(process.env.MADV_RUNTIME_DIR, 'broker.sock'), ''); process.exit(1);",
@@ -2212,7 +2212,7 @@ describe("Phase 3A merge gate", () => {
 
   // Spec section 4.2 and 4.3 literals.
   const START_HUMAN_LINE =
-    "Live runtime not certified. Phase 3A runtime foundation is present; live startup requires Phase 3B certification.";
+    "Start failed (start_argument_missing): envelope.";
   const SHARED_PLACEHOLDER_LINE = "External control unavailable. Use the certified TUI governance controls.";
   const CLOSE_PLACEHOLDER_LINE =
     "External control unavailable. Use the certified TUI governance controls. If the TUI is unresponsive during an incident, terminate the foreground supervisor process; supervisor exit terminates all governed children fail-closed.";
@@ -2386,16 +2386,21 @@ describe("Phase 3A merge gate", () => {
     };
   }
 
-  test("merge gate item 12: production start still returns live_runtime_not_certified", async () => {
+  test("merge gate item 12: production start reaches composition and refuses missing input", async () => {
     // The production dispatch, in process.
     expect(await runCli(["start"], IN_REPO)).toEqual({ exitCode: 78, stdout: "", stderr: `${START_HUMAN_LINE}\n` });
     const json = await runCli(["start", "--json"], IN_REPO);
     expect(json).toEqual({ exitCode: 78, stdout: START_JSON_BODY, stderr: "" });
     expect(JSON.parse(json.stdout)).toEqual({
       ok: false,
-      error: "live_runtime_not_certified",
-      hint: "Phase 3A runtime foundation is present; live startup requires Phase 3B certification.",
+      error: "start_argument_missing",
+      component: "envelope",
     });
+
+    const runtime = runtimeModuleSet(join(COMMANDS_DIR, "start.ts"));
+    expect(runtime.files).toContain("apps/madbridge/src/tui/live/composition.ts");
+    expect(runtime.files.filter((file) => /(^|\/)(test|testdata)(\/|$)/.test(file))).toEqual([]);
+    expect(runtime.harness).toEqual([]);
 
     // The shipped entry point, in bounded isolated processes.
     const jsonChild = await runBoundedChild(process.execPath, [CLI_ENTRY, "start", "--json"], CHILD_ENV);
@@ -2411,7 +2416,7 @@ describe("Phase 3A merge gate", () => {
     }).toEqual({ error: null, timedOut: false, code: 78, stdout: "", stderr: `${START_HUMAN_LINE}\n` });
   }, 15_000);
 
-  test("merge gate item 13: production start is structurally unable to reach the runtime or harness", async () => {
+  test("merge gate item 13: production start reaches only production runtime modules", async () => {
     // The CLI routes `start` to startCommand and to nothing else.
     const cliSource = ts.createSourceFile(
       CLI_ENTRY,
@@ -2440,55 +2445,40 @@ describe("Phase 3A merge gate", () => {
       typeOnly: false,
     });
 
-    // Everything start.ts can reach, following every import and re-export:
-    // two files, no package, no dynamic load, no host global, and nothing
-    // loaded at run time.
-    const reached = new Map<string, ModuleReach>();
-    const unresolved: string[] = [];
-    const pending = [join(COMMANDS_DIR, "start.ts")];
-    while (pending.length > 0) {
-      const file = pending.pop()!;
-      if (reached.has(file)) continue;
-      const reach = moduleReach(file);
-      reached.set(file, reach);
-      for (const { specifier } of reach.imports) {
-        const target = resolveRelativeSpecifier(file, specifier);
-        if (target === null) unresolved.push(specifier);
-        else pending.push(target);
-      }
-    }
-    const reaches = [...reached.values()];
-    expect({
-      files: [...reached.keys()].map((file) => toPortablePath(relative(REPO_ROOT, file))).sort(),
-      packageOrUnresolved: unresolved,
-      loadedAtRunTime: reaches.flatMap((r) => r.imports.filter((i) => !i.typeOnly).map((i) => i.specifier)),
-      runtimeOrHarness: reaches
-        .flatMap((r) => r.imports.map((i) => i.specifier))
-        .filter((specifier) => RUNTIME_MODULE.test(specifier) || HARNESS_MARKER.test(specifier)),
-      dynamicLoads: reaches.flatMap((r) => r.dynamic),
-      hostGlobals: reaches.flatMap((r) => r.hostGlobals),
-    }).toEqual({
-      files: ["apps/madbridge/src/commands/start.ts", "apps/madbridge/src/commands/types.ts"],
-      packageOrUnresolved: [],
-      loadedAtRunTime: [],
-      runtimeOrHarness: [],
-      dynamicLoads: [],
-      hostGlobals: [],
-    });
-
-    // cli.ts imports every command before dispatch, so follow its whole
-    // run-time module set as well as the stricter start.ts walk above.
+    // Walk static runtime edges from both entry points and from the literal
+    // lazy presenter. Permit only that lazy edge and the existing UI builtins.
+    const startRuntime = runtimeModuleSet(join(COMMANDS_DIR, "start.ts"));
     const runtime = runtimeModuleSet(join(REPO_ROOT, CLI_ENTRY));
-    console.info("merge gate item 13 external modules: " + runtime.external.join(", "));
+    const presenter = "apps/madbridge/src/tui/live/present.tsx";
+    const presentation = runtimeModuleSet(join(REPO_ROOT, presenter));
+    const graphs = [startRuntime, runtime, presentation];
+    const composition = "apps/madbridge/src/tui/live/composition.ts";
+    expect(startRuntime.files).toContain(composition);
+    expect(runtime.files).toContain(composition);
+    expect(presentation.files).toContain("apps/madbridge/src/tui/App.tsx");
     expect(runtime.files).toContain(CLI_ENTRY);
+    expect(startRuntime.dynamic).toEqual(['import("../tui/live/present")']);
+    expect(runtime.dynamic).toEqual(['import("../tui/live/present")']);
+    expect(presentation.dynamic.sort()).toEqual(['import("node:child_process")', 'import("node:util")']);
+    const files = new Set(graphs.flatMap((graph) => graph.files));
     expect({
-      forbiddenFiles: runtime.files.filter((file) =>
-        /^packages\/(broker|pty-host)\//.test(file) ||
-        (file.startsWith("packages/supervisor/") && file !== "packages/supervisor/src/environment.ts")),
-      unresolved: runtime.unresolved,
-      dynamicLoads: runtime.dynamic,
-      harness: runtime.harness,
-    }).toEqual({ forbiddenFiles: [], unresolved: [], dynamicLoads: [], harness: [] });
+      testFiles: [...files].filter((file) => /(^|\/)(test|testdata)(\/|$)|\.test\.tsx?$/.test(file)),
+      unresolved: graphs.flatMap((graph) => graph.unresolved),
+      harness: graphs.flatMap((graph) => graph.harness),
+    }).toEqual({ testFiles: [], unresolved: [], harness: [] });
+    const seamEdges = [...files].flatMap((file) => {
+      const source = ts.createSourceFile(file, readFileSync(join(REPO_ROOT, file), "utf8"),
+        ts.ScriptTarget.Latest, true, scriptKindFor(file));
+      return source.statements.flatMap((statement) => {
+        if (!ts.isImportDeclaration(statement)) return [];
+        const bindings = statement.importClause?.namedBindings;
+        if (!bindings || !ts.isNamedImports(bindings)) return [];
+        return bindings.elements.map((binding) => (binding.propertyName ?? binding.name).text)
+          .filter((name) => /WithDependencies$|^__.*[Tt]est/.test(name))
+          .filter((name) => file !== "packages/supervisor/src/preflight.ts" || name !== "evaluatePairEligibilityWithDependencies");
+      });
+    });
+    expect(seamEdges).toEqual([]);
 
     // No production file names the test-only harness tree in an import,
     // re-export or dynamic load.
@@ -2507,7 +2497,7 @@ describe("Phase 3A merge gate", () => {
     try {
       const r = await runBoundedChild(
         process.execPath,
-        [CLI_ENTRY, "start", "--json", "--fixture", "--harness", "--live", "--envelope", join(runtimeDir, "envelope.json")],
+        [CLI_ENTRY, "start", "--json", "--fixture", "--harness", "--live"],
         {
           ...CHILD_ENV,
           MADV_RUNTIME_DIR: runtimeDir,
@@ -2582,7 +2572,8 @@ describe("Phase 3A merge gate", () => {
     expect(findModuleSpecifierImporters(REPO_ROOT, "socket")).toEqual(["packages/broker/test/socket.test.ts"]);
 
     // Both production entry points, in bounded isolated processes, create no
-    // broker.sock at the legacy path or under MADV_RUNTIME_DIR.
+    // broker.sock at the legacy path or under MADV_RUNTIME_DIR. The CLI
+    // invocation refuses the missing envelope before reaching preflight.
     await runEntryPath({ args: [CLI_ENTRY, "start", "--json"], assertOutcome: assertCliOutcome });
     await runEntryPath({
       args: ["apps/madbridge/src/tui/main.tsx"],

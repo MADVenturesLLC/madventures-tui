@@ -51,7 +51,7 @@ export async function closeActive(state: PartialBuildState): Promise<void> {
     } finally {
       const controller = new AbortController();
       try {
-        const drained = Promise.all(state.hosts.map(async host => {
+        const drained = Promise.allSettled(state.hosts.map(async host => {
           for await (const _ of host.handle.facts()) { /* Drain until the host finishes. */ }
         }));
         let waitingForClosed = false;
@@ -67,7 +67,14 @@ export async function closeActive(state: PartialBuildState): Promise<void> {
         const deadline = scheduler.wait(5000, { signal: controller.signal }).then(() => {
           throw new Error(waitingForClosed ? "session close deadline" : "host fact drain deadline");
         });
-        await Promise.race([closeInFlight ? drained.finally(waitForClosed) : drained, deadline]);
+        const completed = closeInFlight ? drained.then(async results => {
+          await waitForClosed();
+          return results;
+        }) : drained;
+        const results = await Promise.race([completed, deadline]);
+        const failures = results.flatMap(result => result.status === "rejected" ? [result.reason] : []);
+        if (failures.length === 1) throw failures[0];
+        if (failures.length > 1) throw new AggregateError(failures, "host fact drains failed");
       } finally { controller.abort(); }
     }
   } finally {
