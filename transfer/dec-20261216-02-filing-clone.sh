@@ -4,7 +4,7 @@ echo "=== DEC-20261216-02 filing: a fresh, anonymous, full clone of MADVenturesL
 D=/Users/michaeldaley/madventures-tui-dec-20261216-02-filing; TB=claude/awesome-cray-vqrzbt; U=https://github.com/MADVenturesLLC/madventures-tui.git
 B=def63a49c6fa25e0df9dea524a35238ff25f4296
 AP=transfer/DEC-20261216-02-host-reestablishment.md; AC=a6bb9dfa8ed7bd16e26689337981a6daef45b0d9; AS=02d2278bfda6ecc17dcc644cb96d330cb6b1a16870ffd797889fab8ad166f2d8
-PP=transfer/filing-prompt-dec-20261216-02-macbook.md; PS=eb9c6e003155a4100818c3758a875d8386947d97bc68e940e828a7a531be4580
+PP=transfer/filing-prompt-dec-20261216-02-macbook.md; PS=b997f9fcb15c5c65951f9b016b32c6079e59934014680db8c3a90ee7e9b122e1
 test -z "${CLAUDECODE:-}${CODEX_SANDBOX:-}${CODEX_SANDBOX_NETWORK_DISABLED:-}${CODEX_MANAGED_BY_NPM:-}${CODEX_MANAGED_PACKAGE_ROOT:-}${CODEX_THREAD_ID:-}" || die "run this in a plain terminal, not inside an agent session"
 test "$(uname -s)" = Darwin || die "run this on the MacBook"
 test ! -e "$D" || die "already exists: $D (move it aside to run again)"
