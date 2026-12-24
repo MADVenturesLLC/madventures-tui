@@ -52,7 +52,7 @@ test("madv-surface identity continues beyond init to natural exit", async () => 
 });
 test("registration chooses 30 seconds beside Claude's 5 seconds", async () => {
   const madv = wire(init, response);
-  // Auth runs to exit; Claude identity deliberately wakes at its first init.
+  // Claude identity and both madv probes get 30 seconds. Claude auth keeps 5.
   const claude = JSON.stringify({ loggedIn: true, authMethod: "claude.ai", apiProvider: "firstParty", subscriptionType: "max" });
   expect((await runBoundedProbe(request(), complete(madv, { elapsed: 6_000 }))).ok).toBe(true);
   expect((await runBoundedProbe(request("auth", "claude-code"), complete(claude, { elapsed: 4_999 }))).ok).toBe(true);

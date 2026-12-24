@@ -12,7 +12,9 @@ test("malformed payloads and unknown tags interrupt each live monitor without cl
       expect(result.cause).toBe(surface + (surface === "claude-code" ? " attestation_malformed" : " identity_mismatch"));
       if (surface === "madv-surface") expect(result.parserReason).toBe("malformed_stream");
       expect(result.interruptions).toEqual(["identity_mismatch"]);
-      expect(result.endPhase).toBe("closed");
+      expect(result.endPhase).toBe("closing");
+      expect(result.eventTypes).toContain("session_closing");
+      expect(result.eventTypes).not.toContain("session_closed");
       expect(result.frames).toEqual([[32, 9]]);
     }
   }

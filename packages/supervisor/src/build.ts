@@ -579,8 +579,10 @@ export async function terminateLiveGovernedProcesses(
 
     let ended = false;
     let bypassed = false;
+    let facts: (ReturnType<PtyHostHandle["facts"]> & { return?(): Promise<unknown> }) | undefined;
     const drain = async () => {
-      for await (const fact of host.handle.facts()) {
+      facts = host.handle.facts();
+      for await (const fact of facts) {
         if (fact.kind !== "launched") continue;
         pids.add(fact.childPid);
         groups.add(fact.pgid);
@@ -588,7 +590,10 @@ export async function terminateLiveGovernedProcesses(
       }
     };
     // A failed pump is terminal too. Neither stream outcome proves PID absence.
-    void drain().then(() => { ended = true; }, () => { ended = true; });
+    void drain().then(() => { ended = true; }, error => {
+      errors.push(error);
+      ended = true;
+    });
     const pgid = child?.pgid ?? 0;
     let delegated = false;
     try {
@@ -611,6 +616,11 @@ export async function terminateLiveGovernedProcesses(
     }
     // A delegated ladder that exhausted its completion bound permits bypass.
     bypassed = true;
+    if (!ended) {
+      // A pending read can delay the generator's return beyond containment.
+      try { void facts?.return?.().catch(() => {}); }
+      catch { /* Preserve the containment error at the bound. */ }
+    }
     if (delegated) {
       try { await escalateWedgedHost(host.handle, pgid, host.hostPid); }
       catch (error) { errors.push(error); }

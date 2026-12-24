@@ -157,14 +157,16 @@ describe("start command — Phase 3A gate", () => {
     const withEnvelope = await cli(["start", "--envelope", "/nonexistent/envelope.json"]);
     expect(bare.exitCode).toBe(78);
     expect(withEnvelope.exitCode).toBe(78);
-    expect(withEnvelope.stderr).toBe(bare.stderr);
+    expect(bare.stderr).toBe("Start failed (start_argument_missing): envelope.\n");
+    expect(withEnvelope.stderr).toBe("Start failed (start_argument_missing): repository-root.\n");
   });
 
-  test("start with --json reports live_runtime_not_certified", async () => {
+  test("start with --json reports missing arguments", async () => {
     const { result, json } = await cliJson(["start"]);
     expect(result.exitCode).toBe(78);
     expect(json).not.toBeNull();
-    expect(json.error).toBe("live_runtime_not_certified");
+    expect(json.error).toBe("start_argument_missing");
+    expect(json.component).toBe("envelope");
   });
 
   test("start creates no runtime directory", async () => {
@@ -176,6 +178,7 @@ describe("start command — Phase 3A gate", () => {
       );
       expect(result.exitCode).toBe(78);
       expect(existsSync(join(tempDir, ".madv-runtime"))).toBe(false);
+      expect(existsSync(join(tempDir, "broker.sock"))).toBe(false);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
@@ -343,6 +346,7 @@ describe("shipped entrypoint — process output", () => {
     expect(exitCode).toBe(78);
     expect(stdout).toBe("");
     assertSingleTrailingNewline(stderr, "stderr");
+    expect(stderr.trimEnd()).toBe("Start failed (start_argument_missing): envelope.");
   });
 
   test("start --json emits exactly one trailing newline on stdout", async () => {
@@ -351,6 +355,7 @@ describe("shipped entrypoint — process output", () => {
     expect(stderr).toBe("");
     assertSingleTrailingNewline(stdout, "stdout");
     expect(() => JSON.parse(stdout)).not.toThrow();
+    expect(JSON.parse(stdout)).toEqual({ ok: false, error: "start_argument_missing", component: "envelope" });
   });
 
   test("status (text) emits exactly one trailing newline on stderr", async () => {
