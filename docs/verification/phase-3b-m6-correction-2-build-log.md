@@ -993,3 +993,1445 @@ Append to packages/supervisor/test/attestation.test.ts after 107. All five tests
 Preserve the existing Claude auth proofs “exactly 65,536 bytes on either stream is permitted” and “stderr overflow fails closed”. B14.6 relies on “madv-surface keeps both raw stream limits and metadata-only diagnostics” in packages/supervisor/test/madv-probes.test.ts 88–98.
 
 Each break changes only attestation.ts in the working tree. L1 restores 65,536 for Claude identity stdout. L2 raises its cap by one. L3 extends the raised limit to its stderr. L4 extends it to all non-madv stdout. L5 extends it to every identity stdout and must fail the existing B14.6 test at line 93. L6 extends it to all stdout and must fail T5, T4 and line 93. Run each affected file alone after a runtime check and logged wait. Confirm target assertions and verify each restore against C1 before continuing. Then compare the full run with D1, close this log alone and run B17 at that head.
+
+## Closing record
+
+### Implementation and checks
+
+The opening commit was 461fe63de0db63c2a6fdd3a64475d9afbbea95a8. Its child 1da14cd842320e2e1b51ad2c62e41e97720431f5 implements C1. B12 reserves the next commit for this closing record. The gates at that commit belong in the report and PR body.
+
+In packages/supervisor/src/attestation.ts, new line 51 supplies 1,048,576. Lines 124–125 select it once per stream when the stream is stdout, the request is identity and the registration is not madv-surface. Line 134 compares the accumulated byte count strictly above the selected limit. At equality decoding continues. Overflow sets oversized and wakes cleanup, so even a valid first init cannot turn overflow into success. Claude identity stderr, both Claude auth streams and both streams of both madv probes keep 65,536. The fixed input, deadlines, clean exit, reaping, parse order, metadata and failure mapping are unchanged. No computed call, dependency, production seam or registry change.
+
+The test file gained 114 lines after line 107 and lost zero. All cases call the local wrapper at lines 23–29. It checks the result keys and all six diagnostic keys and excludes the raw canary. The executable uses Bun.write and natural exit. The other tests use Blob streams, a synthetic clock and an already settled exit. In T2 the non-ASCII character is in the result event before the space padding. In T3 each repeated character takes two bytes.
+
+| Test and starting line in packages/supervisor/test/attestation.test.ts | B14 | Guarded lines |
+| --- | --- | --- |
+| 124 · Claude identity accepts 91,900 bytes through natural exit | 1, 7 | 151–155 |
+| 169 · Claude identity stdout accepts 1,048,576 bytes and rejects one more | 2, 7 | 174–179 |
+| 182 · Claude identity stderr accepts 65,536 bytes and rejects one more | 3, 7 | 186–191 |
+| 194 · Claude auth rejects 65,537 bytes of valid padded stdout | 4, 7 | 196–200 |
+| 203 · madv-surface auth enforces 65,536 bytes on each stream | 5, 7 | 210–220 |
+
+The unmodified B14.6 test in packages/supervisor/test/madv-probes.test.ts at 88, “madv-surface keeps both raw stream limits and metadata-only diagnostics”, passed in the full run, as did both existing Claude auth proofs. See the comparison below. The first targeted run used runtime 077 and wait 078 under DEC-20261129-01 B11.3. TypeScript in 080 was silent.
+logs/079-work-test.log SHA-256 a62d10f79342bbb0c0449966b291c26d62b9d8d214ff76be015f236b2a9f0d4b
+
+~~~~text
+ 26 pass
+ 0 fail
+ 277 expect() calls
+Ran 26 tests across 1 file. [12.46s]
+~~~~
+
+The following diffs and all break diffs have trailing whitespace removed from each line. Log 155 verified both full diffs against the staged pair.
+
+logs/148-full-source.log SHA-256 3e7b8cfd895ebd2a68d21d3a6445c36e5eaa0ce86febb052495445433a091e1d
+
+~~~~text
+diff --git a/packages/supervisor/src/attestation.ts b/packages/supervisor/src/attestation.ts
+index ee8c68f629aec6386448f5aaf15f9f9a71ccaba8..d4c0f4f817c5af4906f860d3d807a90de55e6640 100644
+--- a/packages/supervisor/src/attestation.ts
++++ b/packages/supervisor/src/attestation.ts
+@@ -48,6 +48,7 @@ const EXECUTION_MS = 5_000;
+ const CLEANUP_MS = 1_000;
+ const GRACE_MS = 500;
+ const STREAM_LIMIT = 65_536;
++const CLAUDE_IDENTITY_STDOUT_LIMIT = 1_048_576;
+
+ export function parseAuthReadiness(output: string): boolean {
+   try {
+@@ -120,6 +121,8 @@ export async function runBoundedProbe(request: ProbeRequest, overrides: Partial<
+     });
+   }
+   async function consume(stream: ReadableStream<Uint8Array>, name: "stdout" | "stderr") {
++    const limit = name === "stdout" && request.kind === "identity" && !madv
++      ? CLAUDE_IDENTITY_STDOUT_LIMIT : STREAM_LIMIT;
+     const reader = stream.getReader(); readers.push(reader);
+     const decoder = new TextDecoder();
+     try {
+@@ -128,7 +131,7 @@ export async function runBoundedProbe(request: ProbeRequest, overrides: Partial<
+         if (done) break;
+         if (name === "stdout") stdoutBytes += value.byteLength; else stderrBytes += value.byteLength;
+         const count = name === "stdout" ? stdoutBytes : stderrBytes;
+-        if (count > STREAM_LIMIT) { oversized = true; wake("overflow"); continue; }
++        if (count > limit) { oversized = true; wake("overflow"); continue; }
+         if (name === "stdout") {
+           output += decoder.decode(value, { stream: true });
+         }
+~~~~
+
+logs/149-full-tests.log SHA-256 27b7f18aa108a7ba805ade0a2b2251b2d4f2b7f38598e35885e90af351fb32dc
+
+~~~~text
+diff --git a/packages/supervisor/test/attestation.test.ts b/packages/supervisor/test/attestation.test.ts
+index dfa0fc8ceb50e6ae5d2abb4ca546869dbfbf1ac9..5623a1ca7cfbfb96b16107fba4b85167415e3271 100644
+--- a/packages/supervisor/test/attestation.test.ts
++++ b/packages/supervisor/test/attestation.test.ts
+@@ -105,3 +105,117 @@ test("diagnostics contain only metadata on success and every failure",async()=>{
+   for(const source of cases){const r=await runBoundedProbe(request(source));expect(Object.keys(r).sort()).toEqual(["diagnostic","ok"]);expect(Object.keys(r.diagnostic).sort()).toEqual(["exitCode","primitive","result","signal","stderrBytes","stdoutBytes"]);expect(JSON.stringify(r)).not.toContain("RAW-PRIVATE-CANARY");}
+   for(const mode of ["spawn","cancel","timeout","cleanup"]){const req=request(idle);const c=new AbortController();req.signal=c.signal;if(mode==="spawn")rmSync(req.executablePath);if(mode==="cancel")c.abort();let offset=0;const spawn:ProbeRuntime["spawn"]=r=>{const p=wrappedSpawn([],mode==="cleanup"?700:0)(r);afterHandlerReady(r,()=>{offset=5001;c.abort();});return p;};const r=await runBoundedProbe(req,{spawn,now:()=>performance.now()+offset});expect(Object.keys(r.diagnostic).sort()).toEqual(["exitCode","primitive","result","signal","stderrBytes","stdoutBytes"]);expect(JSON.stringify(r)).not.toContain("RAW-PRIVATE-CANARY");}
+ },10000);
++
++import { ADAPTER_REGISTRY, parseSurfaceId } from "@madventures/protocol";
++import { privateFixture } from "../../../test/phase3b/h3-fixture";
++
++const matchingInit = { type: "system", subtype: "init", model: "exact", claude_code_version: "2.1.325" };
++
++function probeRequest(kind: ProbeRequest["kind"], surface = "claude-code"): ProbeRequest {
++  const registration = ADAPTER_REGISTRY.get(parseSurfaceId(surface))!;
++  return {
++    registration, kind, executablePath: "/synthetic/probe", environment: {},
++    arguments: kind === "auth" ? registration.auth_readiness_probe!.argv : registration.identity_probe.argv,
++    signal: new AbortController().signal, stdin: kind === "auth" ? "" : IDENTITY_PROBE_INPUT,
++    model: matchingInit.model, supportedVersions: registration.supported_versions,
++  };
++}
++
++test("Claude identity accepts 91,900 bytes through natural exit", async () => {
++  function line(event: object, bytes: number) {
++    const empty = JSON.stringify({ ...event, padding: "" }) + "\n";
++    const padding = "x".repeat(bytes - Buffer.byteLength(empty));
++    return JSON.stringify({ ...event, padding }) + "\n";
++  }
++  const output = line(matchingInit, 8_955)
++    + line({ type: "system", subtype: "commands_changed" }, 75_965)
++    + line({ type: "assistant" }, 6_900)
++    + line({ type: "result" }, 80);
++  const fixture = privateFixture();
++  const signals: string[] = [];
++  try {
++    const executablePath = join(fixture.env.PATH, "probe");
++    writeFileSync(executablePath, `#!${process.execPath}\nawait Bun.write(Bun.stdout, ${JSON.stringify(output)});\n`, { mode: 0o700 });
++    const result = await runBoundedProbe({ ...probeRequest("identity"), executablePath, environment: fixture.env }, {
++      spawn(req) {
++        const child = Bun.spawn([req.executablePath], {
++          cwd: fixture.work, env: req.environment, stdin: new Blob([req.stdin]), stdout: "pipe", stderr: "pipe",
++        });
++        return {
++          stdout: child.stdout, stderr: child.stderr, exited: child.exited,
++          get signalCode() { return child.signalCode; },
++          kill(signal) { signals.push(signal); child.kill(signal); },
++        };
++      },
++    });
++    expect(result.ok).toBe(true);
++    expect(signals).toEqual([]);
++    expect(result.diagnostic).toEqual({
++      result: "pass", primitive: "system/init", exitCode: 0, signal: null, stdoutBytes: 91_900, stderrBytes: 0,
++    });
++  } finally { fixture.dispose(); }
++});
++
++function probeOutput(req: ProbeRequest, stdout: string, stderr = "") {
++  return runBoundedProbe(req, {
++    now: () => 0,
++    spawn: () => ({
++      stdout: new Blob([stdout]).stream(), stderr: new Blob([stderr]).stream(),
++      exited: Promise.resolve(0), signalCode: null, kill() {},
++    }),
++  });
++}
++
++test("Claude identity stdout accepts 1,048,576 bytes and rejects one more", async () => {
++  const init = JSON.stringify(matchingInit) + "\n";
++  const prefix = init + '{"type":"result","text":"é"}\n';
++  const output = prefix + " ".repeat(1_048_576 - Buffer.byteLength(prefix));
++  const exact = await probeOutput(probeRequest("identity"), output);
++  expect(exact.ok).toBe(true);
++  expect(exact.diagnostic.stdoutBytes).toBe(1_048_576);
++  const over = await probeOutput(probeRequest("identity"), output + " ");
++  expect(over.ok).toBe(false);
++  expect(over.diagnostic.result).toBe("identity_mismatch");
++  expect(over.diagnostic.stdoutBytes).toBe(1_048_577);
++});
++
++test("Claude identity stderr accepts 65,536 bytes and rejects one more", async () => {
++  const output = JSON.stringify(matchingInit) + "\n";
++  const errors = "é".repeat(32_768);
++  const exact = await probeOutput(probeRequest("identity"), output, errors);
++  expect(exact.ok).toBe(true);
++  expect(exact.diagnostic.stderrBytes).toBe(65_536);
++  const over = await probeOutput(probeRequest("identity"), output, errors + "x");
++  expect(over.ok).toBe(false);
++  expect(over.diagnostic.result).toBe("identity_mismatch");
++  expect(over.diagnostic.stderrBytes).toBe(65_537);
++});
++
++test("Claude auth rejects 65,537 bytes of valid padded stdout", async () => {
++  const output = JSON.stringify(auth).padEnd(65_537);
++  expect(parseAuthReadiness(output)).toBe(true);
++  const over = await probeOutput(probeRequest("auth"), output);
++  expect(over.ok).toBe(false);
++  expect(over.diagnostic.result).toBe("auth_not_ready");
++  expect(over.diagnostic.stdoutBytes).toBe(65_537);
++});
++
++test("madv-surface auth enforces 65,536 bytes on each stream", async () => {
++  const output = JSON.stringify({
++    loggedIn: true, authMethod: "plan_key", profile: "minimax", provider: "minimax",
++    endpointHost: "api.minimax.io", verified: true, verifyMethod: "read_only_endpoint",
++  }).padEnd(65_536);
++  const errors = "x".repeat(65_536);
++  const exact = await probeOutput(probeRequest("auth", "madv-surface"), output, errors);
++  expect(exact.ok).toBe(true);
++  expect(exact.diagnostic.stdoutBytes).toBe(65_536);
++  expect(exact.diagnostic.stderrBytes).toBe(65_536);
++  const stdoutOver = await probeOutput(probeRequest("auth", "madv-surface"), output + " ", errors);
++  expect(stdoutOver.ok).toBe(false);
++  expect(stdoutOver.diagnostic.result).toBe("auth_not_ready");
++  expect(stdoutOver.diagnostic.stdoutBytes).toBe(65_537);
++  const stderrOver = await probeOutput(probeRequest("auth", "madv-surface"), output, errors + "x");
++  expect(stderrOver.ok).toBe(false);
++  expect(stderrOver.diagnostic.result).toBe("auth_not_ready");
++  expect(stderrOver.diagnostic.stderrBytes).toBe(65_537);
++});
+~~~~
+
+### Deliberate breaks
+
+DEC-20261129-01 B11.3 and B11.4 as carried by B8 apply to each entry. Each test command included its own separately logged load wait. Each diff starts from C1. Runs below include the other results of each file. Bun sometimes repeats failures in its summary. Each restore checked empty status and diff for the file, compared bytes with HEAD and printed both SHA-256 values. Confirmation logs check the assertion locations before proceeding.
+
+#### L1
+
+The old cap rejects both the 91,900-byte output and the valid upper bound. T1 and T2 failed at 151 and 174.
+
+logs/090-L1-diff.log SHA-256 1752b7266c299898c32625f0abb8825128bd7bc14ca80fe3af86b8bdeab23882
+
+~~~~text
+diff --git a/packages/supervisor/src/attestation.ts b/packages/supervisor/src/attestation.ts
+index d4c0f4f817c5af4906f860d3d807a90de55e6640..3e4cbb3c1c707da662bd493ab5a7f3288aadc5b2 100644
+--- a/packages/supervisor/src/attestation.ts
++++ b/packages/supervisor/src/attestation.ts
+@@ -48,7 +48,7 @@ const EXECUTION_MS = 5_000;
+ const CLEANUP_MS = 1_000;
+ const GRACE_MS = 500;
+ const STREAM_LIMIT = 65_536;
+-const CLAUDE_IDENTITY_STDOUT_LIMIT = 1_048_576;
++const CLAUDE_IDENTITY_STDOUT_LIMIT = 65_536;
+
+ export function parseAuthReadiness(output: string): boolean {
+   try {
+~~~~
+
+Runtime logs/091-L1-runtime.log SHA-256 f58f9c27f302997ba180eabda5a20b2644fb6b4e9d994b9f210999c71cb9f6d3.
+
+Wait logs/092-L1-wait.log SHA-256 6ab61ea7c11509868dc6d338f27251253aa73a48b0ea15acd60ebe317eeb8264
+
+~~~~text
+uptime every 30 seconds for up to 20 minutes until one-minute load < 2.0
+17:47  up 8 days, 23:44, 18 users, load averages: 2.12 2.04 2.26
+17:47  up 8 days, 23:45, 18 users, load averages: 2.34 2.11 2.28
+17:48  up 8 days, 23:45, 18 users, load averages: 2.56 2.18 2.30
+17:48  up 8 days, 23:46, 18 users, load averages: 2.09 2.10 2.26
+17:49  up 8 days, 23:46, 18 users, load averages: 1.80 2.04 2.24
+exit 0
+~~~~
+
+Test logs/093-L1-test.log SHA-256 a263941b15bc8363276bd5aa009765af468d2f93e48f0931d87b3aa833d4d118
+
+~~~~text
+Mon Dec 28 22:49:23 UTC 2026
+bun test v1.4.2 (744846f84)
+
+packages/supervisor/test/attestation.test.ts:
+(pass) identity accepts an exact model and supported CLI version [136.33ms]
+(pass) identity rejects a model mismatch [60.23ms]
+(pass) identity rejects a missing system/init event [67.39ms]
+(pass) identity rejects an unsupported CLI version [149.78ms]
+(pass) identity uses only the first system/init event and fixed stdin [68.85ms]
+(pass) identity waits for a continuing session to exit without signals [178.67ms]
+(pass) successful bounded execution [74.16ms]
+(pass) spawn failure is bounded and fail closed [1.52ms]
+(pass) pre-spawn cancellation starts no child [0.81ms]
+(pass) post-spawn cancellation reaps within the cleanup budget [571.28ms]
+(pass) signal termination fails closed [145.80ms]
+(pass) stdout overflow fails closed [81.89ms]
+(pass) stderr overflow fails closed [78.11ms]
+(pass) exactly 65,536 bytes on either stream is permitted [81.09ms]
+(pass) execution deadline includes normal reaping [44.01ms]
+(pass) timeout uses a monotonic clock and forced SIGKILL [5504.85ms]
+(pass) forced cleanup accounts for grace escalation and reaping [554.45ms]
+(pass) cleanup budget exhaustion fails closed [1053.08ms]
+(pass) auth parsing occurs only after clean exit and reaping [146.24ms]
+(pass) malformed JSON and every incorrect auth predicate fail closed [1421.67ms]
+(pass) diagnostics contain only metadata on success and every failure [2024.10ms]
+146 |           get signalCode() { return child.signalCode; },
+147 |           kill(signal) { signals.push(signal); child.kill(signal); },
+148 |         };
+149 |       },
+150 |     });
+151 |     expect(result.ok).toBe(true);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c2/tui/packages/supervisor/test/attestation.test.ts:151:23)
+(fail) Claude identity accepts 91,900 bytes through natural exit [75.85ms]
+169 | test("Claude identity stdout accepts 1,048,576 bytes and rejects one more", async () => {
+170 |   const init = JSON.stringify(matchingInit) + "\n";
+171 |   const prefix = init + '{"type":"result","text":"é"}\n';
+172 |   const output = prefix + " ".repeat(1_048_576 - Buffer.byteLength(prefix));
+173 |   const exact = await probeOutput(probeRequest("identity"), output);
+174 |   expect(exact.ok).toBe(true);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c2/tui/packages/supervisor/test/attestation.test.ts:174:20)
+(fail) Claude identity stdout accepts 1,048,576 bytes and rejects one more [1.35ms]
+(pass) Claude identity stderr accepts 65,536 bytes and rejects one more [0.42ms]
+(pass) Claude auth rejects 65,537 bytes of valid padded stdout [0.21ms]
+(pass) madv-surface auth enforces 65,536 bytes on each stream [0.61ms]
+
+2 tests failed:
+(fail) Claude identity accepts 91,900 bytes through natural exit [75.85ms]
+(fail) Claude identity stdout accepts 1,048,576 bytes and rejects one more [1.35ms]
+
+ 24 pass
+ 2 fail
+ 268 expect() calls
+Ran 26 tests across 1 file. [12.53s]
+Mon Dec 28 22:49:36 UTC 2026
+exit 1
+~~~~
+
+Restore logs/094-L1-restore.log SHA-256 c6ecc552b22a33a6a18dc9cba275c291bbc40f1338f9a2d46d3d686b6c70e195
+
+~~~~text
+80c66540aea9915e3d1a756a10c27449ad7e9d6e312512634bab6580c0dc0ea6  -
+80c66540aea9915e3d1a756a10c27449ad7e9d6e312512634bab6580c0dc0ea6  tui/packages/supervisor/src/attestation.ts
+~~~~
+
+Confirmed in logs/095-L1-confirm.log SHA-256 97455b6c815547dd8a42893584ab4cbefabdb40b2e4d0877c8b6659e3664a84c.
+
+#### L2
+
+One more allowed byte admits oversized identity stdout. T2 failed at 177.
+
+logs/096-L2-diff.log SHA-256 9aaf19e820cbebcb88dbdce63286c150fbd8e7d12af9d99ba0fe0a41aa001ca2
+
+~~~~text
+diff --git a/packages/supervisor/src/attestation.ts b/packages/supervisor/src/attestation.ts
+index d4c0f4f817c5af4906f860d3d807a90de55e6640..a6e81f48ce937eb7234a0dc19161b1d06a1296c7 100644
+--- a/packages/supervisor/src/attestation.ts
++++ b/packages/supervisor/src/attestation.ts
+@@ -48,7 +48,7 @@ const EXECUTION_MS = 5_000;
+ const CLEANUP_MS = 1_000;
+ const GRACE_MS = 500;
+ const STREAM_LIMIT = 65_536;
+-const CLAUDE_IDENTITY_STDOUT_LIMIT = 1_048_576;
++const CLAUDE_IDENTITY_STDOUT_LIMIT = 1_048_577;
+
+ export function parseAuthReadiness(output: string): boolean {
+   try {
+~~~~
+
+Runtime logs/097-L2-runtime.log SHA-256 6c1e106cbb3a48b0d1687c0d78b6bfe3aa39f8cfff72fe2dcfa263d9ba834d52.
+
+Wait logs/098-L2-wait.log SHA-256 ee8aad1ddfb7d105c6dac2402b7c74358100518dd0b3dce4314fff4830ac55aa
+
+~~~~text
+uptime every 30 seconds for up to 20 minutes until one-minute load < 2.0
+17:50  up 8 days, 23:47, 18 users, load averages: 1.73 2.00 2.21
+exit 0
+~~~~
+
+Test logs/099-L2-test.log SHA-256 cee79783574c5ca3021ef8bf7555cf1bbea370f23c83795ea7f419e2a3ec16ca
+
+~~~~text
+Mon Dec 28 22:50:13 UTC 2026
+bun test v1.4.2 (744846f84)
+
+packages/supervisor/test/attestation.test.ts:
+(pass) identity accepts an exact model and supported CLI version [57.90ms]
+(pass) identity rejects a model mismatch [47.64ms]
+(pass) identity rejects a missing system/init event [42.12ms]
+(pass) identity rejects an unsupported CLI version [39.24ms]
+(pass) identity uses only the first system/init event and fixed stdin [41.02ms]
+(pass) identity waits for a continuing session to exit without signals [143.35ms]
+(pass) successful bounded execution [45.83ms]
+(pass) spawn failure is bounded and fail closed [0.99ms]
+(pass) pre-spawn cancellation starts no child [0.65ms]
+(pass) post-spawn cancellation reaps within the cleanup budget [550.89ms]
+(pass) signal termination fails closed [133.54ms]
+(pass) stdout overflow fails closed [56.14ms]
+(pass) stderr overflow fails closed [57.36ms]
+(pass) exactly 65,536 bytes on either stream is permitted [52.80ms]
+(pass) execution deadline includes normal reaping [42.52ms]
+(pass) timeout uses a monotonic clock and forced SIGKILL [5507.57ms]
+(pass) forced cleanup accounts for grace escalation and reaping [580.92ms]
+(pass) cleanup budget exhaustion fails closed [1060.49ms]
+(pass) auth parsing occurs only after clean exit and reaping [148.94ms]
+(pass) malformed JSON and every incorrect auth predicate fail closed [766.35ms]
+(pass) diagnostics contain only metadata on success and every failure [1934.07ms]
+(pass) Claude identity accepts 91,900 bytes through natural exit [58.76ms]
+172 |   const output = prefix + " ".repeat(1_048_576 - Buffer.byteLength(prefix));
+173 |   const exact = await probeOutput(probeRequest("identity"), output);
+174 |   expect(exact.ok).toBe(true);
+175 |   expect(exact.diagnostic.stdoutBytes).toBe(1_048_576);
+176 |   const over = await probeOutput(probeRequest("identity"), output + " ");
+177 |   expect(over.ok).toBe(false);
+                        ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c2/tui/packages/supervisor/test/attestation.test.ts:177:19)
+(fail) Claude identity stdout accepts 1,048,576 bytes and rejects one more [5.51ms]
+(pass) Claude identity stderr accepts 65,536 bytes and rejects one more [0.70ms]
+(pass) Claude auth rejects 65,537 bytes of valid padded stdout [0.25ms]
+(pass) madv-surface auth enforces 65,536 bytes on each stream [0.70ms]
+
+1 tests failed:
+(fail) Claude identity stdout accepts 1,048,576 bytes and rejects one more [5.51ms]
+
+ 25 pass
+ 1 fail
+ 275 expect() calls
+Ran 26 tests across 1 file. [11.39s]
+Mon Dec 28 22:50:24 UTC 2026
+exit 1
+~~~~
+
+Restore logs/100-L2-restore.log SHA-256 9215e596ea6005264ec227a8398e4a4bf126a0cdb899cf41ab6bed5b68439aaa
+
+~~~~text
+80c66540aea9915e3d1a756a10c27449ad7e9d6e312512634bab6580c0dc0ea6  -
+80c66540aea9915e3d1a756a10c27449ad7e9d6e312512634bab6580c0dc0ea6  tui/packages/supervisor/src/attestation.ts
+~~~~
+
+Confirmed in logs/101-L2-confirm.log SHA-256 f3fc054e0484de9a7bde2d3cba0ec07aa5cb7e7443dff10c56c7b31c19eebca0.
+
+#### L3
+
+Extending the cap to identity stderr admits 65,537 bytes. T3 failed at 189.
+
+logs/102-L3-diff.log SHA-256 504bfd92a43caffbca07875747eca347c1e948018fe59ed47668ec67760139e4
+
+~~~~text
+diff --git a/packages/supervisor/src/attestation.ts b/packages/supervisor/src/attestation.ts
+index d4c0f4f817c5af4906f860d3d807a90de55e6640..7bf77737d34ce5e717654344400c3a0363b934bd 100644
+--- a/packages/supervisor/src/attestation.ts
++++ b/packages/supervisor/src/attestation.ts
+@@ -121,7 +121,7 @@ export async function runBoundedProbe(request: ProbeRequest, overrides: Partial<
+     });
+   }
+   async function consume(stream: ReadableStream<Uint8Array>, name: "stdout" | "stderr") {
+-    const limit = name === "stdout" && request.kind === "identity" && !madv
++    const limit = request.kind === "identity" && !madv
+       ? CLAUDE_IDENTITY_STDOUT_LIMIT : STREAM_LIMIT;
+     const reader = stream.getReader(); readers.push(reader);
+     const decoder = new TextDecoder();
+~~~~
+
+Runtime logs/103-L3-runtime.log SHA-256 8991e973b15e6929eab90050db876c4904fe552665c6c5573aba653ca31273e8.
+
+Wait logs/104-L3-wait.log SHA-256 3c3c5f81661fdb40728e81b022ab3dade38fdf5311a59fdc0423b6c7a46c47de
+
+~~~~text
+uptime every 30 seconds for up to 20 minutes until one-minute load < 2.0
+18:20  up 9 days, 17 mins, 18 users, load averages: 1.88 2.32 2.19
+exit 0
+~~~~
+
+Test logs/105-L3-test.log SHA-256 3a8244884e9ceb94f029dbe56af8988762ed9fb4ea7f1049c1e1f8d684f93ade
+
+~~~~text
+Mon Dec 28 23:20:08 UTC 2026
+bun test v1.4.2 (744846f84)
+
+packages/supervisor/test/attestation.test.ts:
+(pass) identity accepts an exact model and supported CLI version [122.90ms]
+(pass) identity rejects a model mismatch [159.59ms]
+(pass) identity rejects a missing system/init event [78.18ms]
+(pass) identity rejects an unsupported CLI version [60.23ms]
+(pass) identity uses only the first system/init event and fixed stdin [66.96ms]
+(pass) identity waits for a continuing session to exit without signals [172.87ms]
+(pass) successful bounded execution [134.84ms]
+(pass) spawn failure is bounded and fail closed [1.10ms]
+(pass) pre-spawn cancellation starts no child [1.55ms]
+(pass) post-spawn cancellation reaps within the cleanup budget [654.54ms]
+(pass) signal termination fails closed [67.49ms]
+(pass) stdout overflow fails closed [73.19ms]
+(pass) stderr overflow fails closed [80.91ms]
+(pass) exactly 65,536 bytes on either stream is permitted [202.90ms]
+(pass) execution deadline includes normal reaping [55.23ms]
+(pass) timeout uses a monotonic clock and forced SIGKILL [5505.87ms]
+(pass) forced cleanup accounts for grace escalation and reaping [653.95ms]
+(pass) cleanup budget exhaustion fails closed [1059.05ms]
+(pass) auth parsing occurs only after clean exit and reaping [138.55ms]
+(pass) malformed JSON and every incorrect auth predicate fail closed [1274.14ms]
+(pass) diagnostics contain only metadata on success and every failure [1998.74ms]
+(pass) Claude identity accepts 91,900 bytes through natural exit [72.63ms]
+(pass) Claude identity stdout accepts 1,048,576 bytes and rejects one more [3.71ms]
+184 |   const errors = "é".repeat(32_768);
+185 |   const exact = await probeOutput(probeRequest("identity"), output, errors);
+186 |   expect(exact.ok).toBe(true);
+187 |   expect(exact.diagnostic.stderrBytes).toBe(65_536);
+188 |   const over = await probeOutput(probeRequest("identity"), output, errors + "x");
+189 |   expect(over.ok).toBe(false);
+                        ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c2/tui/packages/supervisor/test/attestation.test.ts:189:19)
+(fail) Claude identity stderr accepts 65,536 bytes and rejects one more [1.17ms]
+(pass) Claude auth rejects 65,537 bytes of valid padded stdout [0.18ms]
+(pass) madv-surface auth enforces 65,536 bytes on each stream [1.60ms]
+
+1 tests failed:
+(fail) Claude identity stderr accepts 65,536 bytes and rejects one more [1.17ms]
+
+ 25 pass
+ 1 fail
+ 275 expect() calls
+Ran 26 tests across 1 file. [12.66s]
+Mon Dec 28 23:20:20 UTC 2026
+exit 1
+~~~~
+
+Restore logs/106-L3-restore.log SHA-256 e6af2d16a19f2aa0612873e737708ee62da8254454f363fc8d097d0657425892
+
+~~~~text
+80c66540aea9915e3d1a756a10c27449ad7e9d6e312512634bab6580c0dc0ea6  -
+80c66540aea9915e3d1a756a10c27449ad7e9d6e312512634bab6580c0dc0ea6  tui/packages/supervisor/src/attestation.ts
+~~~~
+
+Confirmed in logs/107-L3-confirm.log SHA-256 fed612c4ecaf2a63c6f0b71e4d6913f600d7121e75935fa3fa0089ed79832f51.
+
+#### L4
+
+Removing the kind check admits valid padded Claude auth stdout. T4 failed at 198. The invalid JSON test still passed.
+
+logs/108-L4-diff.log SHA-256 2c39bf53a47f8beb9e3f6b99421ef457516d9fcb05ea42f22db9d12b852cc0b3
+
+~~~~text
+diff --git a/packages/supervisor/src/attestation.ts b/packages/supervisor/src/attestation.ts
+index d4c0f4f817c5af4906f860d3d807a90de55e6640..9200a56977914ce9ef6f39aad2192810e005de84 100644
+--- a/packages/supervisor/src/attestation.ts
++++ b/packages/supervisor/src/attestation.ts
+@@ -121,7 +121,7 @@ export async function runBoundedProbe(request: ProbeRequest, overrides: Partial<
+     });
+   }
+   async function consume(stream: ReadableStream<Uint8Array>, name: "stdout" | "stderr") {
+-    const limit = name === "stdout" && request.kind === "identity" && !madv
++    const limit = name === "stdout" && !madv
+       ? CLAUDE_IDENTITY_STDOUT_LIMIT : STREAM_LIMIT;
+     const reader = stream.getReader(); readers.push(reader);
+     const decoder = new TextDecoder();
+~~~~
+
+Runtime logs/109-L4-runtime.log SHA-256 6a7489e898922d68522976bcf776d3add690441d5e5b2986c38483d4a37136e3.
+
+Wait logs/110-L4-wait.log SHA-256 24cea56498be9478fdcd91c6ff4c483b0df1f27607fe398cb8b31d1446bcf9e2
+
+~~~~text
+uptime every 30 seconds for up to 20 minutes until one-minute load < 2.0
+18:23  up 9 days, 20 mins, 18 users, load averages: 2.02 2.29 2.21
+18:23  up 9 days, 21 mins, 18 users, load averages: 1.87 2.23 2.19
+exit 0
+~~~~
+
+Test logs/111-L4-test.log SHA-256 236ab7f1acc05c6a42dfaf3e0af48bac97b038b506d3250a4cf631531e696eb0
+
+~~~~text
+Mon Dec 28 23:23:55 UTC 2026
+bun test v1.4.2 (744846f84)
+
+packages/supervisor/test/attestation.test.ts:
+(pass) identity accepts an exact model and supported CLI version [106.51ms]
+(pass) identity rejects a model mismatch [37.82ms]
+(pass) identity rejects a missing system/init event [46.35ms]
+(pass) identity rejects an unsupported CLI version [119.97ms]
+(pass) identity uses only the first system/init event and fixed stdin [42.63ms]
+(pass) identity waits for a continuing session to exit without signals [151.78ms]
+(pass) successful bounded execution [54.97ms]
+(pass) spawn failure is bounded and fail closed [1.99ms]
+(pass) pre-spawn cancellation starts no child [1.12ms]
+(pass) post-spawn cancellation reaps within the cleanup budget [562.56ms]
+(pass) signal termination fails closed [57.38ms]
+(pass) stdout overflow fails closed [48.77ms]
+(pass) stderr overflow fails closed [137.86ms]
+(pass) exactly 65,536 bytes on either stream is permitted [43.52ms]
+(pass) execution deadline includes normal reaping [39.48ms]
+(pass) timeout uses a monotonic clock and forced SIGKILL [5505.33ms]
+(pass) forced cleanup accounts for grace escalation and reaping [564.01ms]
+(pass) cleanup budget exhaustion fails closed [1140.86ms]
+(pass) auth parsing occurs only after clean exit and reaping [135.26ms]
+(pass) malformed JSON and every incorrect auth predicate fail closed [948.28ms]
+(pass) diagnostics contain only metadata on success and every failure [1828.59ms]
+(pass) Claude identity accepts 91,900 bytes through natural exit [65.84ms]
+(pass) Claude identity stdout accepts 1,048,576 bytes and rejects one more [2.18ms]
+(pass) Claude identity stderr accepts 65,536 bytes and rejects one more [0.34ms]
+193 |
+194 | test("Claude auth rejects 65,537 bytes of valid padded stdout", async () => {
+195 |   const output = JSON.stringify(auth).padEnd(65_537);
+196 |   expect(parseAuthReadiness(output)).toBe(true);
+197 |   const over = await probeOutput(probeRequest("auth"), output);
+198 |   expect(over.ok).toBe(false);
+                        ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c2/tui/packages/supervisor/test/attestation.test.ts:198:19)
+(fail) Claude auth rejects 65,537 bytes of valid padded stdout [0.44ms]
+(pass) madv-surface auth enforces 65,536 bytes on each stream [1.28ms]
+
+1 tests failed:
+(fail) Claude auth rejects 65,537 bytes of valid padded stdout [0.44ms]
+
+ 25 pass
+ 1 fail
+ 275 expect() calls
+Ran 26 tests across 1 file. [11.65s]
+Mon Dec 28 23:24:07 UTC 2026
+exit 1
+~~~~
+
+Restore logs/112-L4-restore.log SHA-256 4dbcba3107153b0ffe89affd5a68960618520cdefff251fca8376ec94f052f38
+
+~~~~text
+80c66540aea9915e3d1a756a10c27449ad7e9d6e312512634bab6580c0dc0ea6  -
+80c66540aea9915e3d1a756a10c27449ad7e9d6e312512634bab6580c0dc0ea6  tui/packages/supervisor/src/attestation.ts
+~~~~
+
+Confirmed in logs/113-L4-confirm.log SHA-256 75ce267a0a83636fd83a00c9aa50954f68540a5d01c30ecbdf9f6f68282b771c.
+
+#### L5
+
+Removing the registration check admits oversized madv identity stdout. The existing B14.6 proof failed at 93.
+
+logs/114-L5-diff.log SHA-256 5ec899113ef3e18371ff8945d7798a6bf28ddd856ba7c7948864db9b1e6358b6
+
+~~~~text
+diff --git a/packages/supervisor/src/attestation.ts b/packages/supervisor/src/attestation.ts
+index d4c0f4f817c5af4906f860d3d807a90de55e6640..7e4a83e71293db641657c41434e069e3eea0b6bf 100644
+--- a/packages/supervisor/src/attestation.ts
++++ b/packages/supervisor/src/attestation.ts
+@@ -121,7 +121,7 @@ export async function runBoundedProbe(request: ProbeRequest, overrides: Partial<
+     });
+   }
+   async function consume(stream: ReadableStream<Uint8Array>, name: "stdout" | "stderr") {
+-    const limit = name === "stdout" && request.kind === "identity" && !madv
++    const limit = name === "stdout" && request.kind === "identity"
+       ? CLAUDE_IDENTITY_STDOUT_LIMIT : STREAM_LIMIT;
+     const reader = stream.getReader(); readers.push(reader);
+     const decoder = new TextDecoder();
+~~~~
+
+Runtime logs/115-L5-runtime.log SHA-256 efd662884f259e5f27fc67e59ac812918fe8268be4eb3d2b06b0fe1a75f99e39.
+
+Wait logs/116-L5-wait.log SHA-256 78f1180d435a98a8b69325cd8eb29418e2fef66a1a74b8f8560d70878cc888ea
+
+~~~~text
+uptime every 30 seconds for up to 20 minutes until one-minute load < 2.0
+18:31  up 9 days, 28 mins, 18 users, load averages: 1.37 1.81 2.00
+exit 0
+~~~~
+
+Test logs/117-L5-test.log SHA-256 f7f4d59daf8cd562f90138c9fce3ddabca1f99810f43f85eb443612dd8004828
+
+~~~~text
+Mon Dec 28 23:31:04 UTC 2026
+bun test v1.4.2 (744846f84)
+
+packages/supervisor/test/madv-probes.test.ts:
+(pass) dispatch keeps Claude probes and input unchanged [2.29ms]
+(pass) madv-surface identity continues beyond init to natural exit [11.96ms]
+(pass) registration chooses 30 seconds beside Claude's 5 seconds [0.46ms]
+(pass) madv-surface identity failures map to identity_mismatch [1.45ms]
+(pass) madv-surface auth failures map to auth_not_ready [0.43ms]
+88 | test("madv-surface keeps both raw stream limits and metadata-only diagnostics", async () => {
+89 |   const valid = wire(init, response);
+90 |   for (const limit of [65_536, 65_537]) {
+91 |     const stdout = valid + " ".repeat(limit - new TextEncoder().encode(valid).byteLength);
+92 |     const result = await runBoundedProbe(request(), complete(stdout));
+93 |     expect(result.ok).toBe(limit === 65_536); expect(result.diagnostic.stdoutBytes).toBe(limit);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c2/tui/packages/supervisor/test/madv-probes.test.ts:93:23)
+(fail) madv-surface keeps both raw stream limits and metadata-only diagnostics [1.77ms]
+(pass) madv-surface pre-spawn cancellation and spawn failure fail closed [0.31ms]
+(pass) madv-surface cancellation retains bounded cleanup and reaping [500.94ms]
+
+ 7 pass
+ 1 fail
+ 120 expect() calls
+Ran 8 tests across 1 file. [531.00ms]
+Mon Dec 28 23:31:04 UTC 2026
+exit 1
+~~~~
+
+Restore logs/118-L5-restore.log SHA-256 93b167ae968f3a3b741d1816544c54dc5b9e4614a4f7f84aebffdd237fe46316
+
+~~~~text
+80c66540aea9915e3d1a756a10c27449ad7e9d6e312512634bab6580c0dc0ea6  -
+80c66540aea9915e3d1a756a10c27449ad7e9d6e312512634bab6580c0dc0ea6  tui/packages/supervisor/src/attestation.ts
+~~~~
+
+Confirmed in logs/119-L5-confirm.log SHA-256 b64aa494829e77b5e5037bf049618b3ac6fc427d2bd2eb16cb173c9984d27ce4.
+
+#### L6
+
+Raising every stdout cap admits oversized auth on both registrations and madv identity. T4 and T5 failed at 198 and 214. The B14.6 proof failed at 93 in its separate file.
+
+logs/120-L6-diff.log SHA-256 8cbfc45da36eeffcbf8ea5278defb11162976253acfdb4b27bdb7b42e9816409
+
+~~~~text
+diff --git a/packages/supervisor/src/attestation.ts b/packages/supervisor/src/attestation.ts
+index d4c0f4f817c5af4906f860d3d807a90de55e6640..bcabf025978c6aba24892fbf6624a2e8a14a4a1b 100644
+--- a/packages/supervisor/src/attestation.ts
++++ b/packages/supervisor/src/attestation.ts
+@@ -121,7 +121,7 @@ export async function runBoundedProbe(request: ProbeRequest, overrides: Partial<
+     });
+   }
+   async function consume(stream: ReadableStream<Uint8Array>, name: "stdout" | "stderr") {
+-    const limit = name === "stdout" && request.kind === "identity" && !madv
++    const limit = name === "stdout"
+       ? CLAUDE_IDENTITY_STDOUT_LIMIT : STREAM_LIMIT;
+     const reader = stream.getReader(); readers.push(reader);
+     const decoder = new TextDecoder();
+~~~~
+
+Runtime logs/121-L6-runtime.log SHA-256 a32339376589b1eeee4d645d02ced75ffec161f320b525cd06736700ebbf17f1.
+
+Wait logs/122-L6-wait.log SHA-256 3d5632f71cad159a10a00174e33b6c8ead6279a898f7045aeb4772a627f3600b
+
+~~~~text
+uptime every 30 seconds for up to 20 minutes until one-minute load < 2.0
+18:31  up 9 days, 28 mins, 18 users, load averages: 1.75 1.87 2.01
+exit 0
+~~~~
+
+Test logs/123-L6-test.log SHA-256 76e24f146620b245ab68ac274d1a59de1f4e884c04c9c08b4df03191444fe8bb
+
+~~~~text
+Mon Dec 28 23:31:29 UTC 2026
+bun test v1.4.2 (744846f84)
+
+packages/supervisor/test/attestation.test.ts:
+(pass) identity accepts an exact model and supported CLI version [137.56ms]
+(pass) identity rejects a model mismatch [69.43ms]
+(pass) identity rejects a missing system/init event [138.66ms]
+(pass) identity rejects an unsupported CLI version [66.23ms]
+(pass) identity uses only the first system/init event and fixed stdin [76.01ms]
+(pass) identity waits for a continuing session to exit without signals [163.52ms]
+(pass) successful bounded execution [79.89ms]
+(pass) spawn failure is bounded and fail closed [1.17ms]
+(pass) pre-spawn cancellation starts no child [0.68ms]
+(pass) post-spawn cancellation reaps within the cleanup budget [662.60ms]
+(pass) signal termination fails closed [60.10ms]
+(pass) stdout overflow fails closed [86.75ms]
+(pass) stderr overflow fails closed [88.45ms]
+(pass) exactly 65,536 bytes on either stream is permitted [88.04ms]
+(pass) execution deadline includes normal reaping [38.33ms]
+(pass) timeout uses a monotonic clock and forced SIGKILL [5505.84ms]
+(pass) forced cleanup accounts for grace escalation and reaping [551.84ms]
+(pass) cleanup budget exhaustion fails closed [1049.02ms]
+(pass) auth parsing occurs only after clean exit and reaping [149.63ms]
+(pass) malformed JSON and every incorrect auth predicate fail closed [1333.09ms]
+(pass) diagnostics contain only metadata on success and every failure [2111.66ms]
+(pass) Claude identity accepts 91,900 bytes through natural exit [81.06ms]
+(pass) Claude identity stdout accepts 1,048,576 bytes and rejects one more [3.42ms]
+(pass) Claude identity stderr accepts 65,536 bytes and rejects one more [0.55ms]
+193 |
+194 | test("Claude auth rejects 65,537 bytes of valid padded stdout", async () => {
+195 |   const output = JSON.stringify(auth).padEnd(65_537);
+196 |   expect(parseAuthReadiness(output)).toBe(true);
+197 |   const over = await probeOutput(probeRequest("auth"), output);
+198 |   expect(over.ok).toBe(false);
+                        ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c2/tui/packages/supervisor/test/attestation.test.ts:198:19)
+(fail) Claude auth rejects 65,537 bytes of valid padded stdout [1.40ms]
+209 |   const exact = await probeOutput(probeRequest("auth", "madv-surface"), output, errors);
+210 |   expect(exact.ok).toBe(true);
+211 |   expect(exact.diagnostic.stdoutBytes).toBe(65_536);
+212 |   expect(exact.diagnostic.stderrBytes).toBe(65_536);
+213 |   const stdoutOver = await probeOutput(probeRequest("auth", "madv-surface"), output + " ", errors);
+214 |   expect(stdoutOver.ok).toBe(false);
+                              ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c2/tui/packages/supervisor/test/attestation.test.ts:214:25)
+(fail) madv-surface auth enforces 65,536 bytes on each stream [0.94ms]
+
+2 tests failed:
+(fail) Claude auth rejects 65,537 bytes of valid padded stdout [1.40ms]
+(fail) madv-surface auth enforces 65,536 bytes on each stream [0.94ms]
+
+ 24 pass
+ 2 fail
+ 267 expect() calls
+Ran 26 tests across 1 file. [12.56s]
+Mon Dec 28 23:31:41 UTC 2026
+exit 1
+~~~~
+
+Wait logs/124-L6-madv-wait.log SHA-256 6721742fb320a821f998fb73a12e84c7d07d6336f8334091efbf1ffe6fccd7f9
+
+~~~~text
+uptime every 30 seconds for up to 20 minutes until one-minute load < 2.0
+18:31  up 9 days, 29 mins, 18 users, load averages: 1.72 1.85 2.00
+exit 0
+~~~~
+
+Test logs/125-L6-madv-test.log SHA-256 bad436072b8e862553a6c4a9fec6e1ac5e2243908cbf3efecaf11540f44b53fc
+
+~~~~text
+Mon Dec 28 23:31:51 UTC 2026
+bun test v1.4.2 (744846f84)
+
+packages/supervisor/test/madv-probes.test.ts:
+(pass) dispatch keeps Claude probes and input unchanged [1.15ms]
+(pass) madv-surface identity continues beyond init to natural exit [10.96ms]
+(pass) registration chooses 30 seconds beside Claude's 5 seconds [0.42ms]
+(pass) madv-surface identity failures map to identity_mismatch [0.89ms]
+(pass) madv-surface auth failures map to auth_not_ready [0.40ms]
+88 | test("madv-surface keeps both raw stream limits and metadata-only diagnostics", async () => {
+89 |   const valid = wire(init, response);
+90 |   for (const limit of [65_536, 65_537]) {
+91 |     const stdout = valid + " ".repeat(limit - new TextEncoder().encode(valid).byteLength);
+92 |     const result = await runBoundedProbe(request(), complete(stdout));
+93 |     expect(result.ok).toBe(limit === 65_536); expect(result.diagnostic.stdoutBytes).toBe(limit);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c2/tui/packages/supervisor/test/madv-probes.test.ts:93:23)
+(fail) madv-surface keeps both raw stream limits and metadata-only diagnostics [0.62ms]
+(pass) madv-surface pre-spawn cancellation and spawn failure fail closed [0.12ms]
+(pass) madv-surface cancellation retains bounded cleanup and reaping [500.53ms]
+
+ 7 pass
+ 1 fail
+ 120 expect() calls
+Ran 8 tests across 1 file. [525.00ms]
+Mon Dec 28 23:31:52 UTC 2026
+exit 1
+~~~~
+
+Restore logs/126-L6-restore.log SHA-256 3374ad1e0ca9a0d535f3cf1bc3407bf2538a2f83b0b8ca59d20a8197261f0349
+
+~~~~text
+80c66540aea9915e3d1a756a10c27449ad7e9d6e312512634bab6580c0dc0ea6  -
+80c66540aea9915e3d1a756a10c27449ad7e9d6e312512634bab6580c0dc0ea6  tui/packages/supervisor/src/attestation.ts
+~~~~
+
+Confirmed in logs/127-L6-confirm.log SHA-256 c8ad892c6fa5433c7d620aad9de2474e85905da80bbeb286d8c311f1b4a711b5 and logs/128-L6-madv-confirm.log SHA-256 ccbbd991f90d0a7edf9cfbc159033e6aa3a1b5bc0b08834c9ff2aa833130543d.
+
+### Full run at C1
+
+Logs 130–140 cover the lock digest, matching runtime, frozen install, unchanged lock digest, mode-only diff, checkout of packages/founder-act/src/main.ts, clean status, silent typecheck and matching runtime again. Wait 141 under B11.3 reached 1.74. The one bare run met the baseline and the B17 floor. Log 143 lists the results without timings. The comparison matches file, name, result and multiplicity, including all three existing proofs.
+logs/142-full-test.log SHA-256 79452c7ce8c0c225ab1848f3da64a1e8c4055cae600fede1e3e6b47dc612d579
+
+~~~~text
+ 2279 pass
+ 0 fail
+ 29491 expect() calls
+Ran 2279 tests across 206 files. [427.67s]
+~~~~
+
+logs/144-full-compare.log SHA-256 b7910e26476c8bc6a25fd876dc6ad470de97229405817ca6df3a8843e032f434
+
+~~~~text
+Added packages/supervisor/test/attestation.test.ts	(pass) Claude identity accepts 91,900 bytes through natural exit
+Added packages/supervisor/test/attestation.test.ts	(pass) Claude identity stdout accepts 1,048,576 bytes and rejects one more
+Added packages/supervisor/test/attestation.test.ts	(pass) Claude identity stderr accepts 65,536 bytes and rejects one more
+Added packages/supervisor/test/attestation.test.ts	(pass) Claude auth rejects 65,537 bytes of valid padded stdout
+Added packages/supervisor/test/attestation.test.ts	(pass) madv-surface auth enforces 65,536 bytes on each stream
+Retained 2274 of 2274 passes by file and full name including multiplicity.
+2274 + 5 = 2279 passes across 206 files.
+Proof packages/supervisor/test/attestation.test.ts	(pass) exactly 65,536 bytes on either stream is permitted
+Proof packages/supervisor/test/attestation.test.ts	(pass) stderr overflow fails closed
+Proof packages/supervisor/test/madv-probes.test.ts	(pass) madv-surface keeps both raw stream limits and metadata-only diagnostics
+No missing, skipped, todo or failed result.
+~~~~
+
+For the following checks record_git means git -C tui with GIT_CONFIG_GLOBAL=/dev/null and GIT_CONFIG_NOSYSTEM=1 set for that invocation. The pin check uses the same settings. The whitespace check and untracked list were empty.
+
+logs/146-full-paths.log SHA-256 6cf11de1757bfdd8820a24ca4b2cba09a1885b2a5b45f4ce3bb912b2d95e97a9
+
+~~~~text
+A	docs/verification/phase-3b-m6-correction-2-build-log.md
+M	packages/supervisor/src/attestation.ts
+M	packages/supervisor/test/attestation.test.ts
+~~~~
+
+logs/147-full-count.log SHA-256 5d80d6071dd26650120cac6538ef45d89738d15a717ef06386eab29feacdbaa6
+
+~~~~text
+114	0	packages/supervisor/test/attestation.test.ts
+~~~~
+
+logs/150-full-opening.log SHA-256 091adbcc3efd7b706a2c88f6d49ead37be39fe5b3c2ed5caab6c3e18f548a9cb
+
+~~~~text
+461fe63de0db63c2a6fdd3a64475d9afbbea95a8 cefbef52bdc17b7b10d2292dbf88ae91d7a8922d docs(verification): open the second M6 correction build log
+
+ .../phase-3b-m6-correction-2-build-log.md          | 995 +++++++++++++++++++++
+ 1 file changed, 995 insertions(+)
+~~~~
+
+logs/151-full-c1.log SHA-256 4e876fde5aefd5c25f0600f2d3d7c0a2fc5deff003d26fe4278b979a55f73ba0
+
+~~~~text
+1da14cd842320e2e1b51ad2c62e41e97720431f5 461fe63de0db63c2a6fdd3a64475d9afbbea95a8 fix(supervisor): allow 1 MiB on Claude identity probe stdout
+
+ packages/supervisor/src/attestation.ts       |   5 +-
+ packages/supervisor/test/attestation.test.ts | 114 +++++++++++++++++++++++++++
+ 2 files changed, 118 insertions(+), 1 deletion(-)
+~~~~
+
+logs/152-full-status.log SHA-256 987684d5406dba25e7cca23c4c39f7b86ce06e7197b7e1e86629ba0112ad9cd8
+
+~~~~text
+## build/3b-m6-r1...origin/build/3b-m6-r1 [ahead 2]
+~~~~
+
+logs/154-full-pins.log SHA-256 dbae33f48e9eeda9f79877513fd3f6a3f8f3f2fdfd29a90c658a34efc10005ce
+
+~~~~text
+7021477b7ba80671ef457892af84a69170f4ba36300e60568372b19c595851f5 packages/supervisor/src/preflight.ts
+ebc3cab913445ed6956b95e2f094b7f919be9cf7a70e76e3218346597e356753 packages/supervisor/test/m6-identity.test.ts
+8686ee176ee12bfade2e6a8175aa05b351450e5a15e52dd00c850661e8238a68 packages/supervisor/test/madv-probes.test.ts
+210ba11211e152c6de15ba6210e3a39a464e1e2166072fa6f697de18b989854f packages/supervisor/src/build.ts
+2faefe54d7c9be2051bce621629203072515263d58bc69b31bd2fe927faedb01 apps/madbridge/test/pty-focus.test.tsx
+6d96ef306ae724f0f6a8e2979c1c89388b0a3c9e10ea99f1842be6387bd8c5b4 packages/protocol/src/adapter-registry.ts
+9210012a505848a7379ab7b9cf9d840f33197de58f85b23c359653760479c603 packages/protocol/src/lifecycle-events.ts
+a4456b4e2133404912b477ccf0196e4cfa41aed132f117d5ef85d4a25ce99830 bun.lock
+0cc8e4c31e2e476049ebcedecc6d5ea8075bda4d37f00b1374bc5f65ef0eea30 test/phase3a/harness-separation.test.ts
+~~~~
+
+### Limits, declarations and deviations
+
+No real Claude Code has run through the changed probe here. The sizes in A4 item 2 and replay in A5 item 2 are the Founder's statements about captures I have not seen. M7's runs first show whether real Claude Code passes this probe and then the live session's attestation.
+
+No live call or production start ran. Only starting-head tests ran start, as B13 permits, without reaching runPurePreflight. No real surface was run or probed, no real key or capture used, no Founder configuration folder read, no process listed and no approval source added. No request left the host except any downloads by the frozen install. I sent no process signal. Test code only forwards signals to its own stand-in child. Under C1 the T1 signal list was empty. Under L1 the runner's overflow path can send SIGTERM if exit is still unobserved, then SIGKILL if necessary. T1's first failed assertion under L1 establishes refusal, without reporting which signal, if any, was sent. T2–T5 use no OS process. Existing cancellation and cleanup tests exercise the runner's SIGTERM and SIGKILL paths.
+
+No change to the task detail, self-fix, halt, inconclusive attempt or declined break. Standing rulings applied under B8 were B11.2 for unchanged goldens, B11.3 for the combined wait and test commands with separate logs, and B11.4 for restored breaks and confirmation before the next. B11.5 record note follows. Several early command headings describe compound checks in words. Log 029 ran inside prompt and 031 inside m6. Log 034 read every listed object through shasum and compared all thirteen main objects with cmp. Log 035 read all objects in full and both m6 texts. The display of long outputs was bounded, with full logs retained. Log 058 includes a quoted baseline end time, not a new Bun run. The first draft of the closing excerpts left the first wait readings in the index alone. Log 166 identified this and the complete waits now appear with each break. The raw logs stand. Install mode restores were prescribed. No other deviations.
+
+The Founder retains B9 version 5 record checks, any delegated break, fast-forward push, setting the title and body of draft PR 264, both certification-host runs and transfer copies. B18 review is pending. M7 owns live runs under a new act. There is no merge in this correction.
+
+### Remaining command record through preparation of the closing commit
+
+Logs 001–159 run consecutively with no gap or reuse. The opening indexes 001–059. The remaining entries below follow in order. The final report accounts for closing, gate and delivery-file checks after this record.
+
+Each entry gives the command, uptime, UTC times where logged, exit and SHA-256. Other commands have local time in uptime. Waits precede their test logs.
+
+~~~~text
+logs/060-plan.log 0bbc3c392a4322ca5449e93f49abc91065ba95e7fd1069a720458f569109b4fb
+sed -i '' -e s/6,972\ and\ 8\\./6,900\ and\ 80./ -e s/For\ T1\ the\ last\ two\ sizes\ above\ describe\ the\ intended\ combined\ 6,980\ remaining\ bytes.\ Use\ two\ complete\ valid\ JSON\ events\ within\ that\ total.\ // /private/tmp/m6-c2.GYUgLSJs/open.pl
+17:36  18 users, load averages: 2.19 2.82 2.71
+Mon Dec 28 22:36:55 UTC 2026 to Mon Dec 28 22:36:55 UTC 2026
+exit 0
+logs/061-open.log f4ab641dbdea6e2118e1e227790460e96512bf4245e09f57b0ad32e1317ca776
+perl /private/tmp/m6-c2.GYUgLSJs/open.pl
+17:36  18 users, load averages: 2.19 2.82 2.71
+Mon Dec 28 22:36:55 UTC 2026 to Mon Dec 28 22:36:56 UTC 2026
+exit 0
+logs/062-opening-message.log ebc287cca7d5815279993e380e24c16d6ffb3a34802fe449d1b9806a461d630b
+zsh /private/tmp/m6-c2.GYUgLSJs/check /private/tmp/m6-c2.GYUgLSJs/open.txt
+17:36  18 users, load averages: 2.19 2.82 2.71
+Mon Dec 28 22:36:56 UTC 2026 to Mon Dec 28 22:36:56 UTC 2026
+exit 0
+logs/063-scan-opening.log 4b6fd9043a4a9c2031aee4284f839c843afdce48d79a710d45621db3a54f49aa
+zsh /private/tmp/m6-c2.GYUgLSJs/scan tui/docs/verification/phase-3b-m6-correction-2-build-log.md /private/tmp/m6-c2.GYUgLSJs/open.txt
+17:36  18 users, load averages: 2.19 2.82 2.71
+Mon Dec 28 22:36:56 UTC 2026 to Mon Dec 28 22:36:56 UTC 2026
+exit 0
+logs/064-opening-review.log 6a10056aac7ca143e9260338f784f5df1fd8760da8a63f43a1744e4083b7cb52
+tail -25 tui/docs/verification/phase-3b-m6-correction-2-build-log.md
+17:36  18 users, load averages: 2.19 2.82 2.71
+Mon Dec 28 22:36:56 UTC 2026 to Mon Dec 28 22:36:56 UTC 2026
+exit 0
+logs/065-ledger.log 2eb80568ac9f7cf5dd14b8da0fdc8347a206c3419ef080d58a678b7efb768e32
+sed -i '' s/\ \}\ @l\;\$/\ \}\ @l\[2,-2\]\;/ /private/tmp/m6-c2.GYUgLSJs/evidence.pl
+17:37  18 users, load averages: 1.92 2.74 2.69
+Mon Dec 28 22:37:02 UTC 2026 to Mon Dec 28 22:37:02 UTC 2026
+exit 0
+logs/066-render.log b583338dd2dcca9f9a435119690e79f1b36d3759f57977ba2f75c83f98cf07cd
+perl /private/tmp/m6-c2.GYUgLSJs/open.pl
+17:37  18 users, load averages: 1.92 2.74 2.69
+Mon Dec 28 22:37:02 UTC 2026 to Mon Dec 28 22:37:03 UTC 2026
+exit 0
+logs/067-stage.log f2cc826c399836a0c1d5988b6d5475db41631e402ccebfbc5de456a685516664
+git -C tui add -- docs/verification/phase-3b-m6-correction-2-build-log.md
+17:37  18 users, load averages: 1.92 2.74 2.69
+Mon Dec 28 22:37:03 UTC 2026 to Mon Dec 28 22:37:03 UTC 2026
+exit 0
+logs/068-staged.log ed2701b07da52273bb4fdb4fcc920d9723aac6aeae545cdb35486961f619fdee
+git -C tui diff --cached --check
+17:37  18 users, load averages: 1.92 2.74 2.69
+Mon Dec 28 22:37:04 UTC 2026 to Mon Dec 28 22:37:04 UTC 2026
+exit 0
+logs/069-scan.log 9f9b61ebf5ab7e9613835a47437fa992563fbbdd5e89552b3e48a977c31428a1
+zsh /private/tmp/m6-c2.GYUgLSJs/scan tui/docs/verification/phase-3b-m6-correction-2-build-log.md
+17:37  18 users, load averages: 1.92 2.74 2.69
+Mon Dec 28 22:37:04 UTC 2026 to Mon Dec 28 22:37:04 UTC 2026
+exit 0
+logs/070-stat.log 107a63f75c750ad542af18db1f2339a44e021db1ea2df1f05fd1864ee1584365
+git -C tui diff --cached --stat
+17:37  18 users, load averages: 1.92 2.74 2.69
+Mon Dec 28 22:37:04 UTC 2026 to Mon Dec 28 22:37:04 UTC 2026
+exit 0
+logs/071-commit.log c1ccec3b1d89e94c6f9c4aa7bfe27dc640b1c08a75fc4151da0383387fca6a0c
+git -C tui commit -F /private/tmp/m6-c2.GYUgLSJs/open.txt
+17:37  18 users, load averages: 1.92 2.74 2.69
+Mon Dec 28 22:37:04 UTC 2026 to Mon Dec 28 22:37:04 UTC 2026
+exit 0
+logs/072-opening.log 46d1be4d2395d97559a81fcaa6882f05a0b24fe9a8e6205fff5208ede2af2f34
+git -C tui show --stat --format=fuller --no-abbrev-commit HEAD
+17:37  18 users, load averages: 1.92 2.74 2.69
+Mon Dec 28 22:37:04 UTC 2026 to Mon Dec 28 22:37:04 UTC 2026
+exit 0
+logs/073-registry.log de6516f94b52d0dd99cc09ff481343fe09fd81a9ba84bbcaec8670fcb8cfbb26
+git -C tui grep -nE supported_versions\|2.1.325\|identity_probe\|auth_readiness_probe HEAD -- packages/protocol/src/adapter-registry.ts
+17:37  18 users, load averages: 1.81 2.63 2.65
+Mon Dec 28 22:37:38 UTC 2026 to Mon Dec 28 22:37:38 UTC 2026
+exit 0
+logs/074-working.log 8f652d17d4b08b8f444759b8162652d2c279217d3cdfc1e84fcbb4d83751d7b9
+git -C tui diff --check
+17:37  18 users, load averages: 1.81 2.63 2.65
+Mon Dec 28 22:37:38 UTC 2026 to Mon Dec 28 22:37:38 UTC 2026
+exit 0
+logs/075-numstat.log 5825662e0efb74f58b7dd7f8d1669e9aac531fed31a4cc6e914cad4608c33775
+git -C tui diff --numstat
+17:37  18 users, load averages: 1.81 2.63 2.65
+Mon Dec 28 22:37:38 UTC 2026 to Mon Dec 28 22:37:38 UTC 2026
+exit 0
+logs/076-lines.log 4bdb9b154780af8e00679bd592e17711cd958c4bee3c462285642748d1f0b5ca
+grep -nE expect\\\(.\*\\.ok\\\)\|\^test\\\( tui/packages/supervisor/test/attestation.test.ts
+17:37  18 users, load averages: 1.81 2.63 2.65
+Mon Dec 28 22:37:38 UTC 2026 to Mon Dec 28 22:37:38 UTC 2026
+exit 0
+logs/077-work-runtime.log eb322e8dd4f60424e9292b60a884abdc0158a19a72be356437296c62966b390c
+command -v bun; command -v bunx; readlink bunx; shasum -a 256 bun; bun --version; bun -e 'process.stdout.write(Bun.revision)'
+17:41  up 8 days, 23:39, 18 users, load averages: 1.35 2.10 2.40
+Mon Dec 28 22:41:49 UTC 2026 to Mon Dec 28 22:41:49 UTC 2026
+exit 0
+logs/078-work-wait.log 5de9bd44eb855d5314de435c52ce4bae5088f5fe6bc048464ef0dc725d444efc
+uptime every 30 seconds for up to 20 minutes until one-minute load < 2.0
+17:42  up 8 days, 23:40, 18 users, load averages: 1.65 2.08 2.38
+exit 0
+logs/079-work-test.log a62d10f79342bbb0c0449966b291c26d62b9d8d214ff76be015f236b2a9f0d4b
+cd tui && bun test packages/supervisor/test/attestation.test.ts
+17:42  up 8 days, 23:40, 18 users, load averages: 1.65 2.08 2.38
+Mon Dec 28 22:42:54 UTC 2026 to Mon Dec 28 22:43:06 UTC 2026
+exit 0
+logs/080-work-types.log fa40b8018c5a2a349c665cd466f3d3d7a364a2b26d7b2f54d7ed4424ad832545
+cd tui && bunx tsc --noEmit
+17:43  up 8 days, 23:41, 18 users, load averages: 1.40 1.94 2.31
+Mon Dec 28 22:43:43 UTC 2026 to Mon Dec 28 22:43:46 UTC 2026
+exit 0
+logs/081-message.log 5a8ba4da4eb2da93d3d25452c208f443932919a8780d99711e273d7957c8749c
+zsh /private/tmp/m6-c2.GYUgLSJs/check /private/tmp/m6-c2.GYUgLSJs/c1.txt
+17:43  18 users, load averages: 1.36 1.92 2.30
+Mon Dec 28 22:43:50 UTC 2026 to Mon Dec 28 22:43:50 UTC 2026
+exit 0
+logs/082-stage.log 5db866ec33ff329c16298a3e9a69e4c5acd688dc6430970eb67b886a83f5f592
+git -C tui add -- packages/supervisor/src/attestation.ts packages/supervisor/test/attestation.test.ts
+17:43  18 users, load averages: 1.36 1.92 2.30
+Mon Dec 28 22:43:50 UTC 2026 to Mon Dec 28 22:43:50 UTC 2026
+exit 0
+logs/083-scan.log 41db608a141e8d1a33eea9e085d18b15642e601e58dcb1512634d87e5ee1ae6b
+zsh /private/tmp/m6-c2.GYUgLSJs/scan tui/packages/supervisor/src/attestation.ts tui/packages/supervisor/test/attestation.test.ts /private/tmp/m6-c2.GYUgLSJs/c1.txt
+17:43  18 users, load averages: 1.36 1.92 2.30
+Mon Dec 28 22:43:50 UTC 2026 to Mon Dec 28 22:43:50 UTC 2026
+exit 0
+logs/084-check.log 34645161e702bba229eddd335c7d7aeca6aa78f0e366a74478b49922f99c1e39
+git -C tui diff --cached --check
+17:43  18 users, load averages: 1.36 1.92 2.30
+Mon Dec 28 22:43:50 UTC 2026 to Mon Dec 28 22:43:50 UTC 2026
+exit 0
+logs/085-diff.log 5f8cb0cb42ac967e583444b6f52d2636a7368fb5d8d6fe793886b8a8c56dfef8
+git -C tui diff --cached --full-index
+17:43  18 users, load averages: 1.36 1.92 2.30
+Mon Dec 28 22:43:51 UTC 2026 to Mon Dec 28 22:43:51 UTC 2026
+exit 0
+logs/086-commit.log d23efd5d50dec3d49f058d3102465598b575f96a4fba5bf8cc75b5c7f679c12d
+git -C tui commit -F /private/tmp/m6-c2.GYUgLSJs/c1.txt
+17:43  18 users, load averages: 1.66 1.98 2.31
+Mon Dec 28 22:43:55 UTC 2026 to Mon Dec 28 22:43:55 UTC 2026
+exit 0
+logs/087-c1.log 8bf7588469185c493625cf741eca12dfa840409a99606e9464fcad7178c9372e
+git -C tui show --stat --format=fuller --no-abbrev-commit HEAD
+17:43  18 users, load averages: 1.66 1.98 2.31
+Mon Dec 28 22:43:55 UTC 2026 to Mon Dec 28 22:43:55 UTC 2026
+exit 0
+logs/088-hashes.log 26b15605ee1339044b429176ec5c827f55ac23fdfca8943f19d44055c04f3897
+shasum -a 256 tui/packages/supervisor/src/attestation.ts tui/packages/supervisor/test/attestation.test.ts
+17:43  18 users, load averages: 1.66 1.98 2.31
+Mon Dec 28 22:43:55 UTC 2026 to Mon Dec 28 22:43:55 UTC 2026
+exit 0
+logs/089-clean.log ad6a9705038c71e2d6ba092abb87ffd99e1c75924f32311ef84b021c030311ee
+git -C tui status --porcelain --untracked-files=all
+17:43  18 users, load averages: 1.66 1.98 2.31
+Mon Dec 28 22:43:55 UTC 2026 to Mon Dec 28 22:43:55 UTC 2026
+exit 0
+logs/090-L1-diff.log 1752b7266c299898c32625f0abb8825128bd7bc14ca80fe3af86b8bdeab23882
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks L1
+17:44  18 users, load averages: 1.53 1.93 2.29
+Mon Dec 28 22:44:08 UTC 2026 to Mon Dec 28 22:44:09 UTC 2026
+exit 0
+logs/091-L1-runtime.log f58f9c27f302997ba180eabda5a20b2644fb6b4e9d994b9f210999c71cb9f6d3
+command -v bun; command -v bunx; readlink bunx; shasum -a 256 bun; bun --version; bun -e 'process.stdout.write(Bun.revision)'
+17:45  up 8 days, 23:42, 18 users, load averages: 2.24 2.10 2.32
+Mon Dec 28 22:45:34 UTC 2026 to Mon Dec 28 22:45:34 UTC 2026
+exit 0
+logs/092-L1-wait.log 6ab61ea7c11509868dc6d338f27251253aa73a48b0ea15acd60ebe317eeb8264
+uptime every 30 seconds for up to 20 minutes until one-minute load < 2.0
+17:47  up 8 days, 23:44, 18 users, load averages: 2.12 2.04 2.26
+exit 0
+logs/093-L1-test.log a263941b15bc8363276bd5aa009765af468d2f93e48f0931d87b3aa833d4d118
+cd tui && bun test packages/supervisor/test/attestation.test.ts
+17:49  up 8 days, 23:46, 18 users, load averages: 1.80 2.04 2.24
+Mon Dec 28 22:49:23 UTC 2026 to Mon Dec 28 22:49:36 UTC 2026
+exit 1
+logs/094-L1-restore.log c6ecc552b22a33a6a18dc9cba275c291bbc40f1338f9a2d46d3d686b6c70e195
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks restore
+17:49  18 users, load averages: 1.79 2.02 2.23
+Mon Dec 28 22:49:43 UTC 2026 to Mon Dec 28 22:49:43 UTC 2026
+exit 0
+logs/095-L1-confirm.log 97455b6c815547dd8a42893584ab4cbefabdb40b2e4d0877c8b6659e3664a84c
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks confirm logs/093-L1-test.log 151 174
+17:49  18 users, load averages: 2.04 2.07 2.24
+Mon Dec 28 22:49:43 UTC 2026 to Mon Dec 28 22:49:43 UTC 2026
+exit 0
+logs/096-L2-diff.log 9aaf19e820cbebcb88dbdce63286c150fbd8e7d12af9d99ba0fe0a41aa001ca2
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks L2
+17:49  18 users, load averages: 2.04 2.07 2.24
+Mon Dec 28 22:49:43 UTC 2026 to Mon Dec 28 22:49:43 UTC 2026
+exit 0
+logs/097-L2-runtime.log 6c1e106cbb3a48b0d1687c0d78b6bfe3aa39f8cfff72fe2dcfa263d9ba834d52
+command -v bun; command -v bunx; readlink bunx; shasum -a 256 bun; bun --version; bun -e 'process.stdout.write(Bun.revision)'
+17:50  up 8 days, 23:47, 18 users, load averages: 1.80 2.01 2.22
+Mon Dec 28 22:50:04 UTC 2026 to Mon Dec 28 22:50:04 UTC 2026
+exit 0
+logs/098-L2-wait.log ee8aad1ddfb7d105c6dac2402b7c74358100518dd0b3dce4314fff4830ac55aa
+uptime every 30 seconds for up to 20 minutes until one-minute load < 2.0
+17:50  up 8 days, 23:47, 18 users, load averages: 1.73 2.00 2.21
+exit 0
+logs/099-L2-test.log cee79783574c5ca3021ef8bf7555cf1bbea370f23c83795ea7f419e2a3ec16ca
+cd tui && bun test packages/supervisor/test/attestation.test.ts
+17:50  up 8 days, 23:47, 18 users, load averages: 1.73 2.00 2.21
+Mon Dec 28 22:50:13 UTC 2026 to Mon Dec 28 22:50:24 UTC 2026
+exit 1
+logs/100-L2-restore.log 9215e596ea6005264ec227a8398e4a4bf126a0cdb899cf41ab6bed5b68439aaa
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks restore
+17:50  18 users, load averages: 1.85 2.01 2.21
+Mon Dec 28 22:50:27 UTC 2026 to Mon Dec 28 22:50:27 UTC 2026
+exit 0
+logs/101-L2-confirm.log f3fc054e0484de9a7bde2d3cba0ec07aa5cb7e7443dff10c56c7b31c19eebca0
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks confirm logs/099-L2-test.log 177
+17:50  18 users, load averages: 1.85 2.01 2.21
+Mon Dec 28 22:50:27 UTC 2026 to Mon Dec 28 22:50:27 UTC 2026
+exit 0
+logs/102-L3-diff.log 504bfd92a43caffbca07875747eca347c1e948018fe59ed47668ec67760139e4
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks L3
+17:50  18 users, load averages: 1.85 2.01 2.21
+Mon Dec 28 22:50:27 UTC 2026 to Mon Dec 28 22:50:28 UTC 2026
+exit 0
+logs/103-L3-runtime.log 8991e973b15e6929eab90050db876c4904fe552665c6c5573aba653ca31273e8
+command -v bun; command -v bunx; readlink bunx; shasum -a 256 bun; bun --version; bun -e 'process.stdout.write(Bun.revision)'
+18:20  up 9 days, 17 mins, 18 users, load averages: 1.88 2.32 2.19
+Mon Dec 28 23:20:06 UTC 2026 to Mon Dec 28 23:20:06 UTC 2026
+exit 0
+logs/104-L3-wait.log 3c3c5f81661fdb40728e81b022ab3dade38fdf5311a59fdc0423b6c7a46c47de
+uptime every 30 seconds for up to 20 minutes until one-minute load < 2.0
+18:20  up 9 days, 17 mins, 18 users, load averages: 1.88 2.32 2.19
+exit 0
+logs/105-L3-test.log 3a8244884e9ceb94f029dbe56af8988762ed9fb4ea7f1049c1e1f8d684f93ade
+cd tui && bun test packages/supervisor/test/attestation.test.ts
+18:20  up 9 days, 17 mins, 18 users, load averages: 1.88 2.32 2.19
+Mon Dec 28 23:20:08 UTC 2026 to Mon Dec 28 23:20:20 UTC 2026
+exit 1
+logs/106-L3-restore.log e6af2d16a19f2aa0612873e737708ee62da8254454f363fc8d097d0657425892
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks restore
+18:20  18 users, load averages: 2.71 2.49 2.25
+Mon Dec 28 23:20:24 UTC 2026 to Mon Dec 28 23:20:24 UTC 2026
+exit 0
+logs/107-L3-confirm.log fed612c4ecaf2a63c6f0b71e4d6913f600d7121e75935fa3fa0089ed79832f51
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks confirm logs/105-L3-test.log 189
+18:20  18 users, load averages: 2.71 2.49 2.25
+Mon Dec 28 23:20:24 UTC 2026 to Mon Dec 28 23:20:24 UTC 2026
+exit 0
+logs/108-L4-diff.log 2c39bf53a47f8beb9e3f6b99421ef457516d9fcb05ea42f22db9d12b852cc0b3
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks L4
+18:20  18 users, load averages: 2.71 2.49 2.25
+Mon Dec 28 23:20:24 UTC 2026 to Mon Dec 28 23:20:24 UTC 2026
+exit 0
+logs/109-L4-runtime.log 6a7489e898922d68522976bcf776d3add690441d5e5b2986c38483d4a37136e3
+command -v bun; command -v bunx; readlink bunx; shasum -a 256 bun; bun --version; bun -e 'process.stdout.write(Bun.revision)'
+18:23  up 9 days, 20 mins, 18 users, load averages: 2.02 2.31 2.21
+Mon Dec 28 23:23:12 UTC 2026 to Mon Dec 28 23:23:12 UTC 2026
+exit 0
+logs/110-L4-wait.log 24cea56498be9478fdcd91c6ff4c483b0df1f27607fe398cb8b31d1446bcf9e2
+uptime every 30 seconds for up to 20 minutes until one-minute load < 2.0
+18:23  up 9 days, 20 mins, 18 users, load averages: 2.02 2.29 2.21
+exit 0
+logs/111-L4-test.log 236ab7f1acc05c6a42dfaf3e0af48bac97b038b506d3250a4cf631531e696eb0
+cd tui && bun test packages/supervisor/test/attestation.test.ts
+18:23  up 9 days, 21 mins, 18 users, load averages: 1.87 2.23 2.19
+Mon Dec 28 23:23:55 UTC 2026 to Mon Dec 28 23:24:07 UTC 2026
+exit 1
+logs/112-L4-restore.log 4dbcba3107153b0ffe89affd5a68960618520cdefff251fca8376ec94f052f38
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks restore
+18:24  18 users, load averages: 1.91 2.22 2.18
+Mon Dec 28 23:24:11 UTC 2026 to Mon Dec 28 23:24:11 UTC 2026
+exit 0
+logs/113-L4-confirm.log 75ce267a0a83636fd83a00c9aa50954f68540a5d01c30ecbdf9f6f68282b771c
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks confirm logs/111-L4-test.log 198
+18:24  18 users, load averages: 1.91 2.22 2.18
+Mon Dec 28 23:24:11 UTC 2026 to Mon Dec 28 23:24:11 UTC 2026
+exit 0
+logs/114-L5-diff.log 5ec899113ef3e18371ff8945d7798a6bf28ddd856ba7c7948864db9b1e6358b6
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks L5
+18:24  18 users, load averages: 1.91 2.22 2.18
+Mon Dec 28 23:24:11 UTC 2026 to Mon Dec 28 23:24:11 UTC 2026
+exit 0
+logs/115-L5-runtime.log efd662884f259e5f27fc67e59ac812918fe8268be4eb3d2b06b0fe1a75f99e39
+command -v bun; command -v bunx; readlink bunx; shasum -a 256 bun; bun --version; bun -e 'process.stdout.write(Bun.revision)'
+18:30  up 9 days, 28 mins, 18 users, load averages: 1.49 1.84 2.01
+Mon Dec 28 23:30:57 UTC 2026 to Mon Dec 28 23:30:57 UTC 2026
+exit 0
+logs/116-L5-wait.log 78f1180d435a98a8b69325cd8eb29418e2fef66a1a74b8f8560d70878cc888ea
+uptime every 30 seconds for up to 20 minutes until one-minute load < 2.0
+18:31  up 9 days, 28 mins, 18 users, load averages: 1.37 1.81 2.00
+exit 0
+logs/117-L5-test.log f7f4d59daf8cd562f90138c9fce3ddabca1f99810f43f85eb443612dd8004828
+cd tui && bun test packages/supervisor/test/madv-probes.test.ts
+18:31  up 9 days, 28 mins, 18 users, load averages: 1.37 1.81 2.00
+Mon Dec 28 23:31:04 UTC 2026 to Mon Dec 28 23:31:04 UTC 2026
+exit 1
+logs/118-L5-restore.log 93b167ae968f3a3b741d1816544c54dc5b9e4614a4f7f84aebffdd237fe46316
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks restore
+18:31  18 users, load averages: 1.74 1.88 2.02
+Mon Dec 28 23:31:08 UTC 2026 to Mon Dec 28 23:31:08 UTC 2026
+exit 0
+logs/119-L5-confirm.log b64aa494829e77b5e5037bf049618b3ac6fc427d2bd2eb16cb173c9984d27ce4
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks confirm logs/117-L5-test.log 93
+18:31  18 users, load averages: 1.74 1.88 2.02
+Mon Dec 28 23:31:08 UTC 2026 to Mon Dec 28 23:31:08 UTC 2026
+exit 0
+logs/120-L6-diff.log 8cbfc45da36eeffcbf8ea5278defb11162976253acfdb4b27bdb7b42e9816409
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks L6
+18:31  18 users, load averages: 1.74 1.88 2.02
+Mon Dec 28 23:31:08 UTC 2026 to Mon Dec 28 23:31:08 UTC 2026
+exit 0
+logs/121-L6-runtime.log a32339376589b1eeee4d645d02ced75ffec161f320b525cd06736700ebbf17f1
+command -v bun; command -v bunx; readlink bunx; shasum -a 256 bun; bun --version; bun -e 'process.stdout.write(Bun.revision)'
+18:31  up 9 days, 28 mins, 18 users, load averages: 1.75 1.87 2.01
+Mon Dec 28 23:31:27 UTC 2026 to Mon Dec 28 23:31:27 UTC 2026
+exit 0
+logs/122-L6-wait.log 3d5632f71cad159a10a00174e33b6c8ead6279a898f7045aeb4772a627f3600b
+uptime every 30 seconds for up to 20 minutes until one-minute load < 2.0
+18:31  up 9 days, 28 mins, 18 users, load averages: 1.75 1.87 2.01
+exit 0
+logs/123-L6-test.log 76e24f146620b245ab68ac274d1a59de1f4e884c04c9c08b4df03191444fe8bb
+cd tui && bun test packages/supervisor/test/attestation.test.ts
+18:31  up 9 days, 28 mins, 18 users, load averages: 1.75 1.87 2.01
+Mon Dec 28 23:31:29 UTC 2026 to Mon Dec 28 23:31:41 UTC 2026
+exit 1
+logs/124-L6-madv-wait.log 6721742fb320a821f998fb73a12e84c7d07d6336f8334091efbf1ffe6fccd7f9
+uptime every 30 seconds for up to 20 minutes until one-minute load < 2.0
+18:31  up 9 days, 29 mins, 18 users, load averages: 1.72 1.85 2.00
+exit 0
+logs/125-L6-madv-test.log bad436072b8e862553a6c4a9fec6e1ac5e2243908cbf3efecaf11540f44b53fc
+cd tui && bun test packages/supervisor/test/madv-probes.test.ts
+18:31  up 9 days, 29 mins, 18 users, load averages: 1.72 1.85 2.00
+Mon Dec 28 23:31:51 UTC 2026 to Mon Dec 28 23:31:52 UTC 2026
+exit 1
+logs/126-L6-restore.log 3374ad1e0ca9a0d535f3cf1bc3407bf2538a2f83b0b8ca59d20a8197261f0349
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks restore
+18:31  18 users, load averages: 1.58 1.82 1.99
+Mon Dec 28 23:31:57 UTC 2026 to Mon Dec 28 23:31:57 UTC 2026
+exit 0
+logs/127-L6-confirm.log c8ad892c6fa5433c7d620aad9de2474e85905da80bbeb286d8c311f1b4a711b5
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks confirm logs/123-L6-test.log 198 214
+18:31  18 users, load averages: 1.58 1.82 1.99
+Mon Dec 28 23:31:57 UTC 2026 to Mon Dec 28 23:31:57 UTC 2026
+exit 0
+logs/128-L6-madv-confirm.log ccbbd991f90d0a7edf9cfbc159033e6aa3a1b5bc0b08834c9ff2aa833130543d
+zsh /private/tmp/m6-c2.GYUgLSJs/breaks confirm logs/125-L6-madv-test.log 93
+18:31  18 users, load averages: 1.58 1.82 1.99
+Mon Dec 28 23:31:57 UTC 2026 to Mon Dec 28 23:31:57 UTC 2026
+exit 0
+logs/129-clean.log 63103616441c0bf37fcdfa9cb6935ed671eae01391ac646f5b20f427a38b0083
+git -C tui status --porcelain --untracked-files=all
+18:31  18 users, load averages: 1.58 1.82 1.99
+Mon Dec 28 23:31:57 UTC 2026 to Mon Dec 28 23:31:57 UTC 2026
+exit 0
+logs/130-full-lock.log 985909bce66606c752b2150ded4176311ff5f49084010f470e42da469fd2989b
+shasum -a 256 tui/bun.lock
+18:31  18 users, load averages: 1.58 1.82 1.99
+Mon Dec 28 23:31:57 UTC 2026 to Mon Dec 28 23:31:57 UTC 2026
+exit 0
+logs/131-full-runtime.log 7e1d96f08a9e9247f1695117c471965202eff097a9af09c038d18596242e51ef
+command -v bun; command -v bunx; readlink bunx; shasum -a 256 bun; bun --version; bun -e 'process.stdout.write(Bun.revision)'
+18:32  up 9 days, 30 mins, 18 users, load averages: 1.69 1.80 1.97
+Mon Dec 28 23:32:47 UTC 2026 to Mon Dec 28 23:32:47 UTC 2026
+exit 0
+logs/132-full-install.log 3d976b546522c4a2a2563d33d5ccef01d8b10a2f6a45d83bff9771fc6c7e18d3
+cd tui && bun install --frozen-lockfile
+18:32  up 9 days, 30 mins, 18 users, load averages: 1.69 1.80 1.97
+Mon Dec 28 23:32:49 UTC 2026 to Mon Dec 28 23:32:49 UTC 2026
+exit 0
+logs/133-full-lock-after.log 48c3c949f40725750d6de51b623856e7db2a70104e1f66bf81f81bad20f1ef0e
+shasum -a 256 tui/bun.lock
+18:32  18 users, load averages: 1.56 1.77 1.96
+Mon Dec 28 23:32:53 UTC 2026 to Mon Dec 28 23:32:53 UTC 2026
+exit 0
+logs/134-full-state.log fb908e3dbc87a6b4b17666e7c6f878e8f3ffca8b3871ef1a8e275ebaec004465
+git -C tui status --porcelain --untracked-files=all
+18:32  18 users, load averages: 1.56 1.77 1.96
+Mon Dec 28 23:32:53 UTC 2026 to Mon Dec 28 23:32:53 UTC 2026
+exit 0
+logs/135-full-mode.log 80564d03e9127f6c24ecf41a8d6513af7e85f32c2a465c580c72d5377f67afa1
+git -C tui diff --summary
+18:32  18 users, load averages: 1.56 1.77 1.96
+Mon Dec 28 23:32:53 UTC 2026 to Mon Dec 28 23:32:53 UTC 2026
+exit 0
+logs/136-full-numstat.log 4e835097c00cc895423e0fb9fc0b26aa12defe72c9b44a0c7828cdfc3b08471e
+git -C tui diff --numstat
+18:32  18 users, load averages: 1.56 1.77 1.96
+Mon Dec 28 23:32:53 UTC 2026 to Mon Dec 28 23:32:53 UTC 2026
+exit 0
+logs/137-full-restore.log f259eece0b49ba88f5e6b5b11a08c34d2e46e61e5637f1c7ff041fcb43d335e0
+git -C tui checkout -- packages/founder-act/src/main.ts
+18:32  18 users, load averages: 1.83 1.82 1.97
+Mon Dec 28 23:32:57 UTC 2026 to Mon Dec 28 23:32:57 UTC 2026
+exit 0
+logs/138-full-clean.log 4a1742c7a92d7db95c0a97c5582c95315fc172981a0c02d79fd06764620f6eb4
+git -C tui status --porcelain --untracked-files=all
+18:32  18 users, load averages: 1.83 1.82 1.97
+Mon Dec 28 23:32:57 UTC 2026 to Mon Dec 28 23:32:57 UTC 2026
+exit 0
+logs/139-full-types.log 0965df7c0d0e67c1433ebc466e9d268a55ef61071b9cef7d838897d9b660eced
+cd tui && bunx tsc --noEmit
+18:35  up 9 days, 33 mins, 18 users, load averages: 1.50 1.78 1.93
+Mon Dec 28 23:35:54 UTC 2026 to Mon Dec 28 23:35:57 UTC 2026
+exit 0
+logs/140-full-runtime.log a47058f97da5fc806e8efaf9f909614d6beb222933b0e12b8fefb9e463846000
+command -v bun; command -v bunx; readlink bunx; shasum -a 256 bun; bun --version; bun -e 'process.stdout.write(Bun.revision)'
+18:38  up 9 days, 35 mins, 18 users, load averages: 2.99 2.39 2.16
+Mon Dec 28 23:38:23 UTC 2026 to Mon Dec 28 23:38:23 UTC 2026
+exit 0
+logs/141-full-wait.log c1403eb4cb73e9d145907d082ec1ef0784f0255f98166773d447c5ab57dffa6c
+uptime every 30 seconds for up to 20 minutes until one-minute load < 2.0
+18:38  up 9 days, 35 mins, 18 users, load averages: 2.92 2.41 2.17
+exit 0
+logs/142-full-test.log 79452c7ce8c0c225ab1848f3da64a1e8c4055cae600fede1e3e6b47dc612d579
+cd tui && bun test
+18:40  up 9 days, 37 mins, 18 users, load averages: 1.74 2.20 2.11
+Mon Dec 28 23:40:10 UTC 2026 to Mon Dec 28 23:47:18 UTC 2026
+exit 0
+logs/143-full-list.log e31de54c80be50602237efa3ca83d2afe3ec75836f91e40b629869eb6d6dcf50
+zsh /private/tmp/m6-c2.GYUgLSJs/list logs/142-full-test.log
+18:47  18 users, load averages: 2.25 2.24 2.16
+Mon Dec 28 23:47:22 UTC 2026 to Mon Dec 28 23:47:22 UTC 2026
+exit 0
+logs/144-full-compare.log b7910e26476c8bc6a25fd876dc6ad470de97229405817ca6df3a8843e032f434
+perl /private/tmp/m6-c2.GYUgLSJs/compare.pl logs/056-starting-list.log logs/143-full-list.log 142
+18:47  18 users, load averages: 2.25 2.24 2.16
+Mon Dec 28 23:47:22 UTC 2026 to Mon Dec 28 23:47:22 UTC 2026
+exit 0
+logs/145-full-check.log 11137bbd582def350979538fe0117eddcb9b8b450207b7c29758daf55e54e192
+record_git diff --check cefbef52bdc17b7b10d2292dbf88ae91d7a8922d HEAD
+18:47  18 users, load averages: 2.07 2.21 2.15
+Mon Dec 28 23:47:30 UTC 2026 to Mon Dec 28 23:47:31 UTC 2026
+exit 0
+logs/146-full-paths.log 6cf11de1757bfdd8820a24ca4b2cba09a1885b2a5b45f4ce3bb912b2d95e97a9
+record_git diff --name-status cefbef52bdc17b7b10d2292dbf88ae91d7a8922d HEAD
+18:47  18 users, load averages: 2.07 2.21 2.15
+Mon Dec 28 23:47:31 UTC 2026 to Mon Dec 28 23:47:31 UTC 2026
+exit 0
+logs/147-full-count.log 5d80d6071dd26650120cac6538ef45d89738d15a717ef06386eab29feacdbaa6
+record_git diff --numstat cefbef52bdc17b7b10d2292dbf88ae91d7a8922d HEAD -- packages/supervisor/test/attestation.test.ts
+18:47  18 users, load averages: 2.07 2.21 2.15
+Mon Dec 28 23:47:31 UTC 2026 to Mon Dec 28 23:47:31 UTC 2026
+exit 0
+logs/148-full-source.log 3e7b8cfd895ebd2a68d21d3a6445c36e5eaa0ce86febb052495445433a091e1d
+record_git diff --full-index cefbef52bdc17b7b10d2292dbf88ae91d7a8922d HEAD -- packages/supervisor/src/attestation.ts
+18:47  18 users, load averages: 2.07 2.21 2.15
+Mon Dec 28 23:47:31 UTC 2026 to Mon Dec 28 23:47:31 UTC 2026
+exit 0
+logs/149-full-tests.log 27b7f18aa108a7ba805ade0a2b2251b2d4f2b7f38598e35885e90af351fb32dc
+record_git diff --full-index cefbef52bdc17b7b10d2292dbf88ae91d7a8922d HEAD -- packages/supervisor/test/attestation.test.ts
+18:47  18 users, load averages: 2.07 2.21 2.15
+Mon Dec 28 23:47:31 UTC 2026 to Mon Dec 28 23:47:31 UTC 2026
+exit 0
+logs/150-full-opening.log 091adbcc3efd7b706a2c88f6d49ead37be39fe5b3c2ed5caab6c3e18f548a9cb
+record_git show --stat --format=%H\ %P\ %s 461fe63de0db63c2a6fdd3a64475d9afbbea95a8
+18:47  18 users, load averages: 2.07 2.21 2.15
+Mon Dec 28 23:47:31 UTC 2026 to Mon Dec 28 23:47:31 UTC 2026
+exit 0
+logs/151-full-c1.log 4e876fde5aefd5c25f0600f2d3d7c0a2fc5deff003d26fe4278b979a55f73ba0
+record_git show --stat --format=%H\ %P\ %s 1da14cd842320e2e1b51ad2c62e41e97720431f5
+18:47  18 users, load averages: 2.07 2.21 2.15
+Mon Dec 28 23:47:31 UTC 2026 to Mon Dec 28 23:47:31 UTC 2026
+exit 0
+logs/152-full-status.log 987684d5406dba25e7cca23c4c39f7b86ce06e7197b7e1e86629ba0112ad9cd8
+record_git status -sb
+18:47  18 users, load averages: 2.07 2.21 2.15
+Mon Dec 28 23:47:31 UTC 2026 to Mon Dec 28 23:47:31 UTC 2026
+exit 0
+logs/153-full-others.log 3b4f82b233861c53133ea88f37fe8bed15e065c1eb3bf22a26ec44c3333c6840
+record_git ls-files --others --exclude-standard
+18:47  18 users, load averages: 2.07 2.21 2.15
+Mon Dec 28 23:47:31 UTC 2026 to Mon Dec 28 23:47:31 UTC 2026
+exit 0
+logs/154-full-pins.log dbae33f48e9eeda9f79877513fd3f6a3f8f3f2fdfd29a90c658a34efc10005ce
+zsh /private/tmp/m6-c2.GYUgLSJs/pins
+18:47  18 users, load averages: 2.07 2.21 2.15
+Mon Dec 28 23:47:31 UTC 2026 to Mon Dec 28 23:47:31 UTC 2026
+exit 0
+logs/155-full-diff-check.log 24ef955e9be68fbbb397b6180fe702b12515570a25e278ae5d8dd665129581f9
+perl -e sub\ content\ \{open\ my\ \$f,\"\<\",shift\ or\ die\;\ my\ @l=\<\$f\>\;return\ join\(\"\",@l\[3..\$\#l-2\]\)\}\ die\ unless\ content\(\$ARGV\[0\]\)\ eq\ content\(\$ARGV\[1\]\).content\(\$ARGV\[2\]\)\;print\ \"Both\ full\ diffs\ equal\ the\ staged\ C1\ diff.\\n\" logs/085-diff.log logs/148-full-source.log logs/149-full-tests.log
+18:47  18 users, load averages: 1.99 2.19 2.15
+Mon Dec 28 23:47:31 UTC 2026 to Mon Dec 28 23:47:31 UTC 2026
+exit 0
+logs/156-pr-context.log 6abc943284488aa609ede20b2210243cd39cdb6e564d86d389de14856cd9b06b
+sed -n 590,618p m6/pr-body.md
+18:47  18 users, load averages: 1.83 2.15 2.13
+Mon Dec 28 23:47:36 UTC 2026 to Mon Dec 28 23:47:36 UTC 2026
+exit 0
+logs/157-evidence-review.log e231ecbe6d468918266207b2d2ba2240a1418f68aff923d42e5fbe4d39eb1f31
+cat /private/tmp/m6-c2.GYUgLSJs/evidence.pl
+18:47  18 users, load averages: 1.83 2.15 2.13
+Mon Dec 28 23:47:36 UTC 2026 to Mon Dec 28 23:47:36 UTC 2026
+exit 0
+logs/158-gates-context.log 683788306e3f2aa649a1588adb5323a6e397e85370d758f41d343090d1de3852
+grep -nE \^\(\#\#\ \|\#\#\#\ \)\|logs/05\[4-9\]- tui/docs/verification/phase-3b-m6-correction-2-build-log.md
+18:47  18 users, load averages: 1.83 2.15 2.13
+Mon Dec 28 23:47:36 UTC 2026 to Mon Dec 28 23:47:36 UTC 2026
+exit 0
+logs/159-close-context.log 84f042479cb726bafa72d554293d37ffeea31ed9daf2641b00526c292d3974e4
+record_git diff --stat 998bf121e7b83aeca6ed9c84618ccc632760dc82 HEAD
+18:47  18 users, load averages: 1.83 2.15 2.13
+Mon Dec 28 23:47:36 UTC 2026 to Mon Dec 28 23:47:36 UTC 2026
+exit 0
+~~~~
+
+End of the offline C1 record.
