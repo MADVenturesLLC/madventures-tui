@@ -48,6 +48,7 @@ const EXECUTION_MS = 5_000;
 const CLEANUP_MS = 1_000;
 const GRACE_MS = 500;
 const STREAM_LIMIT = 65_536;
+const CLAUDE_IDENTITY_STDOUT_LIMIT = 1_048_576;
 
 export function parseAuthReadiness(output: string): boolean {
   try {
@@ -120,6 +121,8 @@ export async function runBoundedProbe(request: ProbeRequest, overrides: Partial<
     });
   }
   async function consume(stream: ReadableStream<Uint8Array>, name: "stdout" | "stderr") {
+    const limit = name === "stdout" && request.kind === "identity" && !madv
+      ? CLAUDE_IDENTITY_STDOUT_LIMIT : STREAM_LIMIT;
     const reader = stream.getReader(); readers.push(reader);
     const decoder = new TextDecoder();
     try {
@@ -128,7 +131,7 @@ export async function runBoundedProbe(request: ProbeRequest, overrides: Partial<
         if (done) break;
         if (name === "stdout") stdoutBytes += value.byteLength; else stderrBytes += value.byteLength;
         const count = name === "stdout" ? stdoutBytes : stderrBytes;
-        if (count > STREAM_LIMIT) { oversized = true; wake("overflow"); continue; }
+        if (count > limit) { oversized = true; wake("overflow"); continue; }
         if (name === "stdout") {
           output += decoder.decode(value, { stream: true });
         }
