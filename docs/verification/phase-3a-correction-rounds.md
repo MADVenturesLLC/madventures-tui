@@ -3202,3 +3202,108 @@ Round 2's resolution, recorded above as pending, is now closed:
   by `DEC-20261216-01`. Under `DEC-20261108-04` C7, PR #264 stays a draft, is not marked ready and is
   not merged by `DEC-20261216-01`. M7 starts only on its own act, which names every live call before any
   is made.
+
+## M6 second correction commissioned (rubric milestone 9, no round, count 0)
+
+- **Recorded:** 2026-12-28, under `DEC-20261228-01` B1 to B21 and C1.
+- **Plan milestone:** Phase 3B slice M6, the certification candidate: the second correction of its
+  candidate, for the limit on the standard output of Claude Code's identity probe, offline
+  (`DEC-20261228-01` B1 and B10 to B17, under `DEC-20261108-04` B4 item 4 and C7). **Rubric
+  milestone:** 9 (`DEC-20261108-01` B9 item 2), in M6's own count, which stands at zero.
+- **Starting head:** `cefbef52bdc17b7b10d2292dbf88ae91d7a8922d` on PR #264 (`build/3b-m6-r1`), M6's
+  ten commits and the first correction's four on binding base
+  `998bf121e7b83aeca6ed9c84618ccc632760dc82`, with M6's verdict, PASS at
+  `71576fb428c0d50fb0ca4b024adcc42c7f91331f`, as comment 7714518725, and the first correction's
+  verdict, PASS with no finding at the head, as comment 7757016351 (`DEC-20261228-01` A2 and B4 item
+  1). The correction adds commits on that head, makes no candidate commit and does not re-base the
+  branch.
+- **M7's stop on the Founder's Ubuntu PC (`DEC-20261228-01` A3):** as he states, on 2026-12-28, under
+  `DEC-20261227-01`, SHA-256 `5b373ea43365b1e868f10834c3bc9b7525f8424c36e785fbca27e4d9d6e9f24d`, his
+  pre-checks and offline tests passed there, and his runs command stopped at Run 1 of that act's B14:
+  record `m7-ubuntu-runs-20261228T144652Z`, manifest SHA-256
+  `4eb9ab94cb6dd0c63e6e5d4e43e263652da76c45dcdd2978d02fa436d68b3b4c`. `start` ended with status 1
+  after 1.3 seconds, wrote `Start failed (start_component_failed): preflight.` and made no session.
+  The six calls of that start are marked, so that 16 of the 33 calls of that act's B13 item 4 are
+  marked on that PC. His Halt Ruling, SHA-256
+  `299e821c24457105b103996d84fc5b99eb771e1327655d0df70e2473c4048136`, halts M7 at
+  `cefbef52bdc17b7b10d2292dbf88ae91d7a8922d` on both hosts. No step of `DEC-20261227-01` has been made
+  on his MacBook.
+- **Its cause, as the Founder reads it (`DEC-20261228-01` A4 and A5):** at the head, `runBoundedProbe`
+  of `packages/supervisor/src/attestation.ts` holds each stream of every probe to 65,536 raw bytes
+  (line 50) and ends the probe at the first byte beyond them. In the captures of his records command
+  of 2026-12-28 on that PC, as he states, Claude Code 2.1.325 wrote 84,437, 91,900 and 92,277 bytes of
+  standard output in primitives 9, 10 and 11, of which one `system/commands_changed` event, directly
+  after its `system/init` event, is 75,106 to 76,004. So its identity probe passes the limit before
+  its reply, and the runner ends it. No record of the run names the probe or its byte counts, so this
+  reading rests on the code at the head and on those sizes; whatever stopped that start, the probe
+  cannot pass at the head. His replay of the captures through the candidate's own parsers and
+  attesters accepted those three, so that, on those captures, nothing but that limit stands between
+  Claude Code 2.1.325 and a passing preflight and attestation. A replay of captures is not a live run.
+- **The correction commissioned, as work of M6 (`DEC-20261228-01` B1, B2 and B10 to B16):** the
+  Founder commissions the second correction of M6's candidate under `DEC-20261108-04` B4 item 4 and
+  C7, as `DEC-20261227-01` B2 item 1 and B18 item 4 and `DEC-20261215-01` B8 item 2 and B17 item 4
+  leave it to an act of his. It makes one change: the limit on the standard output of Claude Code's
+  identity probe becomes 1,048,576 raw bytes, with exactly that many permitted, and the first byte
+  beyond them fails the probe as `identity_mismatch`. The limit stays 65,536 raw bytes on that probe's
+  standard error and on both streams of Claude Code's auth-readiness probe and of each of
+  madv-surface's two probes, and no deadline, interval, parser, input or diagnostic changes. It
+  changes `packages/supervisor/src/attestation.ts`; `packages/supervisor/test/attestation.test.ts`, by
+  added lines alone, with the tests and breaks of B14; and its build log,
+  `docs/verification/phase-3b-m6-correction-2-build-log.md`; and no other path. It is work of M6, the
+  certification candidate, and not a slice of its own, and M6's binding base stays
+  `998bf121e7b83aeca6ed9c84618ccc632760dc82`. The builder session starts only after this act is on
+  `main` and the Founder's setup command has run (B4 item 2). Under `DEC-20261108-04` C7, PR #264
+  stays a draft and is not merged in the correction, and M7 does not start again on this act.
+- **On the second governed Codex build (`DEC-20261228-01` B5 to B7):** the builder is governed Codex
+  0.177.4 on the Founder's MacBook, the second governed build of `DEC-20261213-01`, on the model
+  `gpt-6.3-astra`, with the configuration, SHA-256
+  `2066eed52bc2d2269050633e2768117fb2f2b98515fd18badb65e6f07139d1cc`, and the launcher
+  `/Users/michaeldaley/builds/codex-governed-2`, SHA-256
+  `409e6f9021cc05cf123157eb569ad4257d38dd945b665b12968f6ccd9a4cd75b`, that the first correction's
+  builder had, started only by its form `-s workspace-write -a on-request`, Actor-Id
+  `session:codex/3b-m6-c2`, in `/Users/michaeldaley/builds/m6-c2`, with the git identity
+  `daley40-lab`, no MCP server and no GitHub call. If Codex refuses that model or shows a model picker
+  when the session starts, the Founder chooses nothing and quits the session, and the correction halts
+  for his ruling (B6 item 3). The builder makes no live call and runs no production `start`; the only
+  live calls the act authorizes are the messages and turns of that builder session through the second
+  build (B5 item 3 and B21). B5 item 3 names the items of Part D of seven earlier acts that do not
+  reach this correction, for what it names and nothing else.
+- **Counting (`DEC-20261228-01` B3):** the correction adds no round: the limit at the head is the
+  limit that `DEC-20261013-01` B3 and `DEC-20261215-01` B14 item 4 required, neither verdict above
+  found against it, and raising it is a new Founder ruling made after M6's implementation, which Phase
+  3A design section 7.3 does not count. M6's count under rubric milestone 9 stands at **0**. This
+  correction's Tier-2 verdict of B18 counts under rubric milestone 9, in M6's own count; a FAIL, or a
+  verdict with a SUBSTANTIVE finding, is round 1 of that count, under Phase 3A design sections 7.3 and
+  7.6, read per builder under `DEC-20261108-02` B1. The two verdicts above stay the verdicts of the
+  heads they name.
+- **The texts of `DEC-20261213-01` B12 (`DEC-20261228-01` A7):** signed by the Founder, each as a
+  text, before the act, and held on the transfer branch: under its item 1, nothing new, but version 4
+  of his record check, `record-check-2-slice.mjs`, SHA-256
+  `b2366a292b34ac789895e41b673ef7f42005d0c5dab08306b600f8b11964c8d3`, filed as
+  `docs/decisions/DEC-20261215-01-record-check-2-slice-v4.mjs.txt` and used unchanged; under its item
+  2, this correction's setup command, `m6-c2-setup.sh`, SHA-256
+  `8c088fa82601b0c12ec8ea1c7e23c45035a85961f6bb23b1f656a93392694df5`; under its item 3, its builder
+  prompt, `builder-prompt-m6-c2-codex-macbook.md`, SHA-256
+  `eaa8672753ed31aa081057609d2dc3ce0ee8d19a2219dcdfdb5e9750666eb247`, whose first section, FIRST, is
+  the section that item requires; and under its item 4, version 5 of his M6 delivery command,
+  `m6-deliver-5.sh`, SHA-256 `2307ba92ff7e129a1aa3928e10a640b9857f7c9dcfb463a13baee700e1e2e78f`, which
+  B9 names. None of the three new texts names the SHA-256 of the act, which names theirs; the setup
+  command and version 5 of the delivery command each check the act at `main` against its copy on the
+  transfer branch.
+- **The clauses amended (`DEC-20261228-01` B11):** as the Founder chose on 2026-12-28 (A6), the first
+  sentence of `DEC-20261013-01` B3, as `DEC-20261215-01` B15 item 1 reads it, is read with a limit of
+  1,048,576 raw bytes on the standard output of Claude Code's identity probe and of 65,536 raw bytes
+  on its standard error, counted as `PLAN-OPEN-2` counts the auth-readiness probe's; "with both output
+  limits kept", in the sentence `DEC-20261215-01` B15 item 2 put into that B3, is read with those two
+  limits; the words of `DEC-20261115-02` B3 item 5 on "the output limit of every probe" are read with
+  that one exception; `DEC-20261014-02` B2 is read with that limit for the identity probe; and the
+  words of `DEC-20261215-01` B14 item 4 "the limit of 65,536 bytes on each stream (line 50)" stand for
+  what the first correction left unchanged and are read with that limit from this correction's head.
+  `PLAN-OPEN-2` is not amended. These take effect in code at this correction's head alone and reach
+  `main` only through the merge of M7.
+- **The verdict of the correction, and M7 (`DEC-20261228-01` C1, B18 and B20):** the verdict is not
+  entered here; the act that records it enters it. The Tier-2 reviewer is a fresh Gemini session in
+  Antigravity, reviewer id `antigravity`, that took no part in M6's review or in the first
+  correction's, at the exact head the Founder's delivery command pushes. M7 starts again only on the
+  new act of `DEC-20261227-01` B2 item 1, which names every live call before any is made. Whether a
+  real Claude Code passes the changed probe is first shown by M7's runs.
