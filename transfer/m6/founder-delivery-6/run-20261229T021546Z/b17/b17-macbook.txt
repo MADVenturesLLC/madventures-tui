@@ -1,0 +1,69 @@
+=== second M6 correction: the Founder run of DEC-20261228-01 B17 on a certification host at b22909b96b5a6066769430e40e2486da18884498, the head of build/3b-m6-r1 that the correction delivers: the frozen install, bunx tsc --noEmit and bare bun test, as B17 requires; nothing here runs start (B13) (bash 5.3.20(1)-release)
+host=macbook head=b22909b96b5a6066769430e40e2486da18884498 load now: 5.48 10.75 8.36; processes naming hermes: 0
+runtime OK: /Users/michaeldaley/.bun/bin/bun 1.4.2 744846f844374847c902b5e7fd59b4342a51ef99, SHA-256 35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5; node v26.15.1
+fresh clone at /Users/michaeldaley/builds/m6c2-b17-macbook-b22909b/repo detached at b22909b96b5a6066769430e40e2486da18884498 on build/3b-m6-r1, 3 commits on the starting head cefbef52bdc17b7b10d2292dbf88ae91d7a8922d, no merge; test files of the starting head deleted or renamed: 0
+load 6.88 before install: waiting
+load 6.93 before install: waiting
+load 5.91 before install: waiting
+load 4.98 before install: waiting
+load 4.44 before install: waiting
+load 3.33 before install: waiting
+load 4.20 before install: waiting
+load 4.34 before install: waiting
+load 4.29 before install: waiting
+load 4.43 before install: waiting
+load 4.45 before install: waiting
+load 3.54 before install: waiting
+load 4.26 before install: waiting
+load 3.92 before install: waiting
+load 4.08 before install: waiting
+load 2.95 before install: waiting
+load 1.96 before install (waited 480 s)
+001-install.log command_exit=0
+before restore:  M packages/founder-act/src/main.ts;
+after restore: 
+bun.lock a4456b4e2133404912b477ccf0196e4cfa41aed132f117d5ef85d4a25ce99830, unchanged by the frozen install
+load 1.96 before tsc (waited 0 s)
+002-tsc.log command_exit=0
+load 1.96 before bare-bun-test (waited 0 s)
+003-bare-bun-test.log command_exit=0
+bare bun test summary:  2279 pass / 0 fail / Ran 2279 tests across 206 files. [404.01s]; skip or todo lines: none
+against the floor of B17, the count at the starting head on both hosts (2274 pass, 0 fail, across 206 files): 2279 tests, 2279 pass, across 206 files; the baseline of the builder at the starting head is in its build log
+--- 001-install.log: first two and last eight lines
+$ bun install --frozen-lockfile
+uptime: 21:24  up 9 days,  3:21, 4 users, load averages: 1.96 4.90 6.38
++ @opentui/react@0.5.11
++ react@19.3.0
++ typescript@5.9.3
+
+51 packages installed [141.00ms]
+command_exit=0
+before restore:  M packages/founder-act/src/main.ts;
+after restore: 
+--- 002-tsc.log: first two and last eight lines
+$ bunx tsc --noEmit
+uptime: 21:24  up 9 days,  3:21, 4 users, load averages: 1.96 4.90 6.38
+$ bunx tsc --noEmit
+uptime: 21:24  up 9 days,  3:21, 4 users, load averages: 1.96 4.90 6.38
+started: 2026-12-29T02:24:25Z
+command_exit=0
+--- 003-bare-bun-test.log: first two and last eight lines
+$ bun test
+uptime: 21:24  up 9 days,  3:21, 4 users, load averages: 1.96 4.90 6.38
+(pass) finding 2 — usage errors are decided before any connection > human-readable usage errors go to stderr with exit 2 and no connection [0.04ms]
+(pass) finding 2 — usage errors are decided before any connection > valid usage through runCli connects exactly once and sends exactly one CreateRoom [0.21ms]
+
+ 2279 pass
+ 0 fail
+ 29516 expect() calls
+Ran 2279 tests across 206 files. [404.01s]
+command_exit=0
+manifest:
+74aa15a9661924dc51ba6f752454d6d709c4fa49fc05107bdd479b9f86915e5e  001-install.log
+c34ae8ae31df1b75987b08ed90fbea40ca6e04f19563c06c23b8736dfce3a5ab  002-tsc.log
+08ffab3037cef512687042dfe0174b2947d5c62c2ae74e714be2ad88dcc65a27  003-bare-bun-test.log
+11ed64c2c6c9d1ba4e8d4e3496a6fdad7b1b96ec08a88b5b345e4dd4cea757bb  ../load-waits.log
+manifest_sha256=90010c35ebc151b5db235e3b9e28033d2b653c3aef951106f278b9b850c68ca5
+processes naming hermes at the end: 0
+M6C2_B17_DONE host=macbook head=b22909b96b5a6066769430e40e2486da18884498 result=PASS
+run exit status 0
