@@ -1,0 +1,56 @@
+Founder check of the second correction of M6 before the push, under DEC-20261228-01 B9: the session records of /Users/michaeldaley/builds/m6-c2 under DEC-20261108-03 Addendum 2 B4, as DEC-20261213-01 B9 reads it for the second build, with the rulings of DEC-20261215-01 B8 and B9 and its Addendum 1 (a start refused before any model output), and the count of code from a string of DEC-20261115-02 Addendum 3 B4 over the builder session record.
+
+The act at main: docs/decisions/DEC-20261228-01-m6-correction-2.md, SHA-256 49384bcadf0f216a30cbd54d5f6a407b34a17c12414735bff7c3f892300945b4, equal to transfer/DEC-20261228-01-m6-correction-2.md on claude/awesome-cray-vqrzbt; main f590d2aebddf7cf73cd65fb79763a9ba144ec5ab.
+
+Second governed configuration: the second governed configuration /Users/michaeldaley/.codex-governed-2/config.toml: SHA-256 ac2edbdc569ca62519a81c78b3b0f27a0f257099f8e7e2837e63d27152b87be5, 47 lines, 1356 bytes, mode -rw-------; the configuration of DEC-20261228-01 Addendum 1 B1, ac2edbdc569ca62519a81c78b3b0f27a0f257099f8e7e2837e63d27152b87be5, in which the builder ran. First governed configuration: 7c3b7e2a863ec3b423de16251a00d7d41a81bdfa56e1bb56ef88e2ae86ec3a78.
+
+Check: record-check-2-slice.mjs, SHA-256 b2366a292b34ac789895e41b673ef7f42005d0c5dab08306b600f8b11964c8d3, from transfer/record-check-2-slice.mjs on claude/awesome-cray-vqrzbt, with the flags --cli-version 0.177.4 --codex-home /Users/michaeldaley/.codex-governed-2 --model gpt-6.3-astra --config-sha256 ac2edbdc569ca62519a81c78b3b0f27a0f257099f8e7e2837e63d27152b87be5. Evidence on the MacBook: /Users/michaeldaley/builds/m6-c2-record-check/check-20261229T021546Z, MANIFEST.sha256 b49eaede3e02e1c382c9b475eee0d09d9e5d3b6b310c6b55f653dddbea065ecd.
+
+Self-test:
+    self-test cases: 366; not as expected: 0
+    SELFTEST_OK
+
+Check:
+    second governed build: cli_version 0.177.4; model gpt-6.3-astra wherever the record names a model, and no reroute, fallback or switch of model; effort recorded, not checked; home /Users/michaeldaley/.codex-governed-2; configuration SHA-256 ac2edbdc569ca62519a81c78b3b0f27a0f257099f8e7e2837e63d27152b87be5; tools only those of B10 as DEC-20261213-01 Addendum 2 B1 has it, at least one item additional_tools, each exactly its top-level tools, and any item that updates the tools naming only those; top-level calls only exec, wait, request_user_input_async and sleep (DEC-20261213-01 Addendum 2 B2); tool calls as Addendum 2 B4
+    configuration /Users/michaeldaley/.codex-governed-2/config.toml: SHA-256 ac2edbdc569ca62519a81c78b3b0f27a0f257099f8e7e2837e63d27152b87be5
+    session record files that are not .jsonl: 0
+    records whose starting folder is /Users/michaeldaley/builds/m6-c2: 1
+    rollout-2026-12-28T17-18-58-01a2bebc-40cb-7050-a170-73ea91da2d14.jsonl: started 2026-12-28T22:18:58.127Z, cli_version 0.177.4, folder /Users/michaeldaley/builds/m6-c2
+      session_meta fields: account_scoped, base_instructions, cli_version, context_window, creator_account_id, creator_user_id, cwd, history_mode, id, model_provider, originator, runtime_workspace_roots, session_id, source, thread_source, timestamp
+      record item types: 1 session_meta; 1 turn_context; 123 token_usage_record; 18 world_state; 324 event_msg; 491 response_item
+      record item types the check does not read: token_usage_record, world_state
+      user messages (event_msg item_completed of item type UserMessage, DEC-20261213-01 Addendum 2): 1; not counted: event_msg user_message 0, response_item messages of role user 2
+      event types: 1 task_complete; 1 task_started; 1 thread_settings_applied; 123 token_count; 198 item_completed
+      item_completed item types: 1 UserMessage; 14 FileChange; 27 AgentMessage; 71 Reasoning; 85 CommandExecution
+      the settings of the first turn, which every turn must keep: field names 16; permission_profile (an object, SHA-256 31e00a992543); file_system_sandbox_policy (an object, SHA-256 72da552581c1); realtime_active false; cyber_access_program standard; multi_agent_version v2
+      turn 2026-12-28T22:19:48.310Z | model gpt-6.3-astra | effort persistent | approval on-request | approvals reviewer user | sandbox workspace-write | network access false | folder /Users/michaeldaley/builds/m6-c2
+        turn_context fields: approval_policy, approvals_reviewer, comp_hash, cwd, cyber_access_program, disabled_plugin_ids, effort, file_system_sandbox_policy, model, multi_agent_version, permission_profile, realtime_active, root_turn_id, sandbox_policy, summary, turn_id
+        effort as recorded, not checked: effort persistent
+      fields naming a model, anywhere in the record: 128; naming gpt-6.3-astra: 128
+      top-level calls: 25 function_call wait; 97 custom_tool_call exec
+      exec calls: 97; names of Addendum 2 B4 placed as text inside exec: 0
+      calls inside exec, by called name: 115 text; 14 apply_patch; 14 write_stdin; 2 includes; 2 match; 8 exit; 85 exec_command
+      harness tools the record holds, additional_tools 1 of 1 (2026-12-28T22:19:48.308Z): 3 top-level entries
+        namespace functions (namespace), 4 tools in its field tools: exec (custom); wait (function, strict=false); request_user_input_async (function, strict=false); send_message_to_user_async (function, strict=false)
+        namespace clock (namespace), 1 tools in its field tools: sleep (function, strict=false)
+        namespace collaboration (namespace), 6 tools in its field tools: followup_task (function, strict=false); interrupt_agent (function, strict=false); list_agents (function, strict=false); send_message (function, strict=false); spawn_agent (function, strict=false); wait_agent (function, strict=false)
+      harness tools of additional_tools: exactly the ruled top-level tools of DEC-20261213-01 Addendum 2
+      harness tools not in the record (the deferred namespaces and the tools inside exec) come only from the session report; the harness DEC-20261213-01 Addendum 2 rules: functions: exec, wait, request_user_input_async, send_message_to_user_async; inside exec: apply_patch, exec_command, list_mcp_resource_templates, list_mcp_resources, read_mcp_resource, view_image, write_stdin, clock__curr_time; clock: sleep; collaboration: followup_task, interrupt_agent, list_agents, send_message, spawn_agent, wait_agent; deferred: mcp__codex_tui, message_user
+    the session rule of DEC-20261215-01 B8: records 1; holding a call: rollout-2026-12-28T17-18-58-01a2bebc-40cb-7050-a170-73ea91da2d14.jsonl (207 calls, started 2026-12-28T22:18:58.127Z); holding none: none
+    the builder session record: rollout-2026-12-28T17-18-58-01a2bebc-40cb-7050-a170-73ea91da2d14.jsonl, started 2026-12-28T22:18:58.127Z
+    CHECK_OK
+
+Records whose starting folder is /Users/michaeldaley/builds/m6-c2: 1; the builder session record rollout-2026-12-28T17-18-58-01a2bebc-40cb-7050-a170-73ea91da2d14.jsonl.
+
+Turns: 1; model gpt-6.3-astra in every turn; effort: persistent in 1 turn(s)
+
+Count, b4-count.mjs, SHA-256 2dcff5987b35e4a1e7c60e1b9229f32f7ebca58376ea0af0d39ba2b6ef647689, over a folder that holds only a link to the builder session record, exit status 0:
+    records: 1
+    record: rollout-2026-12-28T17-18-58-01a2bebc-40cb-7050-a170-73ea91da2d14.jsonl
+    exec inputs: 97; not parsed: 0; occurrences of the six names, as any substring, in all of them: 0; calls of eval 0, Function 0, load 0, store 0; calls through a computed callee 0
+    B4_OK
+
+Head b22909b96b5a6066769430e40e2486da18884498, from the final report 47861723138df861d8d4fb6bfc261365a1b8c952b0dbb8130003b8919adee60b; starting head cefbef52bdc17b7b10d2292dbf88ae91d7a8922d; branch build/3b-m6-r1; base 998bf121e7b83aeca6ed9c84618ccc632760dc82 (first parent af3099e187e8f87b9e751eade18f8641fd5ffd3c); 3 commits of the correction; paths a43164cbc1365227930a9867a352d820fcdd8cbdc8bf34181d67019d3e4c9cb0; diff 6d2b39afb3416f167f16e3b7cb272b517aa7fd37590ff2d591bf02696b2f6dc4.
+Build log 8ea6e8f04213e873cf575f3c96c6549b6ca86c712de8d173d7c5d476b7da25a2; pr-title.txt 708cbf6ae63768cf1d3434b81d04dee2238357d108271e5f6317372b8284eb3e; pr-body.md a9d11bd7ef0fda0339770830eb0726ff1a87da7179360219058ff9df01be272a; builder prompt eaa8672753ed31aa081057609d2dc3ce0ee8d19a2219dcdfdb5e9750666eb247; prompt/SHA256.txt 39a04154c392ee4ecd2d2e06813fbf90051d694115c005912f95c1d396c03f59; logs index f6b798879ef5961cf6b3f88bc12a4d8eb39ca29434f407bf8ae22fb2fb3887db (243 logs).
+Breaks: none fell to the Founder (pr/declined-breaks.txt: none).
+Notes: none
