@@ -3307,3 +3307,151 @@ Round 2's resolution, recorded above as pending, is now closed:
   correction's, at the exact head the Founder's delivery command pushes. M7 starts again only on the
   new act of `DEC-20261227-01` B2 item 1, which names every live call before any is made. Whether a
   real Claude Code passes the changed probe is first shown by M7's runs.
+
+## M6 second correction verdict PASS (rubric milestone 9, no round, count 0)
+
+- **Recorded:** 2026-12-29, under `DEC-20261229-01` B1 to B8 and C1.
+- **Plan milestone:** Phase 3B slice M6, the certification candidate: the second correction of its
+  candidate, for the limit on the standard output of Claude Code's identity probe, offline
+  (`DEC-20261228-01` B1 and B10 to B17, with its Addenda 1 and 2). **Rubric milestone:** 9
+  (`DEC-20261108-01` B9 item 2; `DEC-20261228-01` B3), in M6's own count, which stood at zero.
+- **Head reviewed:** `b22909b96b5a6066769430e40e2486da18884498` on PR #264 (`build/3b-m6-r1`), root
+  tree `23724728609678f8fdf8d149cf908c6fa84fca0b`: three commits on the first correction's head
+  `cefbef52bdc17b7b10d2292dbf88ae91d7a8922d`, built by `session:codex/3b-m6-c2`:
+  `461fe63de0db63c2a6fdd3a64475d9afbbea95a8`, `1da14cd842320e2e1b51ad2c62e41e97720431f5` and
+  `b22909b96b5a6066769430e40e2486da18884498` (`DEC-20261229-01` A1 item 2).
+- **The change (`DEC-20261229-01` A1 item 2 and B1):** in `packages/supervisor/src/attestation.ts`,
+  the limit of `DEC-20261228-01` B10 is one new constant and one choice of limit for each stream: the
+  standard output of Claude Code's identity probe may reach 1,048,576 raw bytes, and every other limit
+  of 65,536 raw bytes stays. Five tests are added to `packages/supervisor/test/attestation.test.ts`,
+  which loses no line, and the build log `docs/verification/phase-3b-m6-correction-2-build-log.md`,
+  SHA-256 `8ea6e8f04213e873cf575f3c96c6549b6ca86c712de8d173d7c5d476b7da25a2`. No other path changes.
+- **The builder session (`DEC-20261229-01` A1 and B1):** governed Codex 0.177.4 on the second governed
+  build, in `/Users/michaeldaley/builds/m6-c2`, which the Founder's setup command `m6-c2-setup.sh`,
+  SHA-256 `8c088fa82601b0c12ec8ea1c7e23c45035a85961f6bb23b1f656a93392694df5`, had made, under the
+  builder prompt with SHA-256 `eaa8672753ed31aa081057609d2dc3ce0ee8d19a2219dcdfdb5e9750666eb247`. Its
+  record, `rollout-2026-12-28T17-18-58-01a2bebc-40cb-7050-a170-73ea91da2d14.jsonl`, the only one that
+  starts in that folder, started at 2026-12-28T22:18:58.127Z and holds one turn, one message of the
+  Founder's, the builder prompt, and 207 calls. The model is `gpt-6.3-astra` in each of the 128 fields
+  that name one, with no reroute, fallback model or switch of model, and the turn records the effort
+  `persistent`. Its final report has SHA-256
+  `47861723138df861d8d4fb6bfc261365a1b8c952b0dbb8130003b8919adee60b`, `pr-title.txt`
+  `708cbf6ae63768cf1d3434b81d04dee2238357d108271e5f6317372b8284eb3e`, `pr-body.md`
+  `a9d11bd7ef0fda0339770830eb0726ff1a87da7179360219058ff9df01be272a`, and `declined-breaks.txt`, which
+  reads "none", `fcf33dfbe13c2354bf0e1b063f9fb422747a46cee00b7420bceff2b81457b345`; its logs are 001
+  to 243. Bare `bun test` gave 2274 pass, 0 fail, across 206 files at the starting head, and 2279
+  pass, 0 fail, across 206 files after the change, with `bun.lock` unchanged and `bunx tsc --noEmit`
+  clean. Each of the six breaks failed the tests `DEC-20261228-01` B14 names and was restored. It
+  raised no halt, corrected no failure of its own work after a commit and declined no break. The build
+  stands within `DEC-20261228-01` B1, B4 to B8, B10 to B16 and B19, as Addendum 1 reads them; the
+  model rule of its B6 is met, and the recorded effort is neither a stop nor a deviation.
+- **The changed configuration and Addendum 1 (`DEC-20261229-01` A2 and B2):** as Addendum 1 of
+  `DEC-20261228-01`, SHA-256 `af03e7af9351ec212b01d683e2e7015fabe33fdcc0ed033a54e164b05f2e6ea5`,
+  records, the Founder turned on the effort `persistent` and the speed `fast` inside Codex before he
+  sent the builder prompt. So the builder ran with `/Users/michaeldaley/.codex-governed-2/config.toml`
+  at SHA-256 `ac2edbdc569ca62519a81c78b3b0f27a0f257099f8e7e2837e63d27152b87be5`, and version 5 of his
+  delivery command stopped on that file before any push. Addendum 1 B1, B2 and B4 ruled on the changed
+  configuration, which B1 records as a deviation and accepts for that session alone, on the persistent
+  mode and on that stop, and `DEC-20261229-01` records them and does not rule on them again. As he
+  states, after version 6 of the delivery command had ended he ran `m6-c2-config-restore.sh`, SHA-256
+  `46c2c32e7a767227800a9382fd498f42618dc3f892152d1506c9526a8653fc5c`, once, under Addendum 1 B5. It
+  printed `RESTORED`: the file is at
+  `2066eed52bc2d2269050633e2768117fb2f2b98515fd18badb65e6f07139d1cc` again, the configuration of
+  `DEC-20261213-01` B2, and the one the builder ran in is kept as
+  `/Users/michaeldaley/builds/m6-c2-config-record/config-the-builder-ran-in.toml`.
+- **The Founder's delivery and runs (`DEC-20261229-01` A3 and B3):** version 6 of his delivery
+  command, `m6-deliver-6.sh`, SHA-256
+  `c6f335bca48b274540875905b6a2efdf36373cf503ab02fb7972c5b428b33329`, transfer commit
+  `3f3623aae98662f7542ad4a8411f4da6ed104ecc`, ran on his MacBook, run stamp `20261229T021546Z`, after
+  he quit the builder session, and ended "SECOND M6 CORRECTION DELIVERED, B17 PASSED on both hosts".
+  It passed its part 1: version 4 of his record check, SHA-256
+  `b2366a292b34ac789895e41b673ef7f42005d0c5dab08306b600f8b11964c8d3`, ended `CHECK_OK` over the
+  builder's record after its self-test of 366 cases, with the configuration of Addendum 1 B1; the
+  count of code from a string ended `B4_OK` over 97 exec inputs, 0 not parsed and 0 of the six names;
+  and the branch, its three commits, its paths and its deliverables passed. No break fell to the
+  Founder, and no note. As `decivantiq` it pushed `build/3b-m6-r1` from
+  `cefbef52bdc17b7b10d2292dbf88ae91d7a8922d` to the head as a fast-forward, set the title and body of
+  PR #264 from the builder's files, left it an open draft with no auto-merge, and changed none of its
+  comments. It ran `DEC-20261228-01` B17 from fresh clones at the head, on the MacBook and on the
+  Ubuntu PC over ssh, log manifests SHA-256
+  `90010c35ebc151b5db235e3b9e28033d2b653c3aef951106f278b9b850c68ca5` and
+  `824589e86822f61c15629522b5b2708e9128acdbdd2489e86ee90f0ca01f1307`, each with the frozen install,
+  `bun.lock` unchanged, `bunx tsc --noEmit` clean and bare `bun test` 2279 pass, 0 fail, across 206
+  files, with no skip or todo; the Ubuntu run counted 18 processes naming Hermes, a count only. It
+  copied its record, eight files, to `transfer/m6/founder-delivery-6/run-20261229T021546Z/`, the last
+  in transfer commit `621ca692552177ffc54cc0f01341c8cb45eb9cf8`. Version 6 meets `DEC-20261228-01` B9
+  at the head, as Addendum 1 B3 reads it, and B17 is met on both certification hosts there. One record
+  starts in the correction's folder, and it is the builder's, so nothing is left to `DEC-20261229-01`
+  under `DEC-20261228-01` B6 item 3.
+- **Checks at the head (`DEC-20261229-01` A3 and B3):** fourteen check runs: thirteen succeeded,
+  Verify and Verify (macOS) among them, and fork-pr-notice was skipped.
+- **Reviewer (`DEC-20261229-01` A4 items 1 and 2):** `antigravity`, a fresh Gemini session in
+  Antigravity, which declares that it took no part in the review of M6 or of its first correction,
+  reviewed `b22909b96b5a6066769430e40e2486da18884498`. Its report records the harness Antigravity, the
+  model Gemini Hydrogen (Medium), and the active workspaces the harness showed, `/Users/michaeldaley`
+  and `/Users/michaeldaley/MADVenturesOPs` besides the review folder. Under Addendum 2 of
+  `DEC-20261228-01`, SHA-256 `4c631968e0df1ef8a93695af7ddeaf0936c0ccad8c84b046ed4bac4fe1348d13`, which
+  rules on what the review may run and on the Founder's credential for its report and its verdict, his
+  review setup command `m6c2-review-setup.sh`, SHA-256
+  `f821c22bd0aa03790f8ed8e27d1739c0ab78103ba0416d466415209c2a8f176e`, built
+  `/Users/michaeldaley/builds/review-m6-c2` from his review prompt
+  `review-prompt-m6-c2-antigravity-r2.md`, SHA-256
+  `22fbeddc418d31413be774bf027b7e9ce54a8e829a5280e990fe82ab48de6460`; all three were signed on
+  2026-12-29, transfer commit `de6307f4022002db19ce50483aa2fe4c57475257`.
+- **Verdict text SHA-256:** `f48e382f9e9df0686fb8b9180dcd3d2d775441f892d581fea65ef8546f390577`, 32,592
+  bytes, 408 lines. It needed no correction of its form. The reviewer's own run of bare `bun test` at
+  the head gave 2279 pass and 0 fail; it made the six breaks again with the results of the build log,
+  and four mutations and two attempts of its own. The Founder's command `m6c2-review-post.sh`, SHA-256
+  `d63f45b8504904ad2ff05fef0c43e151ebf25a8ab2ebe6079ecafaa4de0799f9`, signed on 2026-12-29, transfer
+  commit `9838e7c0b96f9851ad15f86684394c7348f1ded0`, checked the report and its folder as plan section
+  2C and the prompt require, 15 quoted blocks found and 54 files matching; uploaded the report as
+  `transfer/m6/review-c2/review-m6-c2.md` in transfer commit
+  `c2aaab1749e095cde89af8148436264e9e31a078`; and posted it as `decivantiq` on PR #264, after his
+  note, as comment 8192190471 at 2026-12-29T16:26:44Z, and read both back. PR #264 stayed an open
+  draft at the head, with no auto-merge (`DEC-20261229-01` A4 items 3 and 4).
+- **Result (`DEC-20261229-01` B4):** PASS, items 1 to 14 PASS, no finding. The report is this
+  correction's Tier-2 verdict under `DEC-20261228-01` B18: PASS at
+  `b22909b96b5a6066769430e40e2486da18884498`, comment 8192190471. It is not the exact-SHA verdict of
+  plan section 3 M7, which follows M7's runs. **Counted:** no round.
+- **M6's count (`DEC-20261229-01` B5):** under `DEC-20261228-01` B3 this verdict counts under rubric
+  milestone 9, in M6's own count; it is neither a FAIL nor a verdict with a SUBSTANTIVE finding, so
+  M6's count stays at **0** correction rounds. M6's verdict of `DEC-20261214-01` B4 stays the verdict
+  of `71576fb428c0d50fb0ca4b024adcc42c7f91331f`, the first correction's, of `DEC-20261216-01` B4, that
+  of `cefbef52bdc17b7b10d2292dbf88ae91d7a8922d`, and the verdict of `DEC-20261229-01` B4 is that of
+  `b22909b96b5a6066769430e40e2486da18884498`. Nothing else that act records is a verdict or adds a
+  round.
+- **Remarks on the report (`DEC-20261229-01` A5 and B6):** the drafting assistant made three; none is
+  a finding or changes an item's result, and the report stands as posted. The reviewer's attempt A2, a
+  limit that names Claude Code where the code excludes madv-surface, passes every test of the three
+  probe test files and would refuse output of 65,537 to 1,048,576 bytes from the identity probe of a
+  registration that is neither; the code at the head allows it, as `DEC-20261228-01` B10 item 1
+  requires, and the Founder requires no test of it in this correction. The report gives the length of
+  the pull request's title as 64 characters, and it is 68, within the limit of 72. For its item 6 it
+  names two prefixes of a key, fewer than the shape the prompt cites; the setup had searched
+  `prompt/`, E1 and E3 to E6 for strings of a key's shape before the review started, and stops if it
+  finds one that no file of the repository holds.
+- **The drafting assistant's slips (`DEC-20261229-01` A6 and B6):** none changed a result, a check or
+  a pin, none is a finding, and none adds to M6's count: `DEC-20261228-01` B5 item 3 lifted bars for
+  the builder and the Founder's runs and not for the reviewer, its report or its verdict; as he
+  states, Plato found the first part, and Addendum 2, signed before the review started, rules on all
+  of it. The builder prompt names the delivery command as version 5, and version 6 ran in its place,
+  as Addendum 1 B3 has it. The read-only look at the session's record that Addendum 1 A3 names,
+  `m6-c2-record-look.sh`, SHA-256 `66948f9121053f0c4286c23bff6b82cff2313f7b3e33d95857fd715589a290aa`,
+  was never put on the transfer branch; with `DEC-20261229-01` it is added there as
+  `transfer/m6-c2-record-look.sh`.
+- **The filings (`DEC-20261229-01` C2):** one docs-only pull request adds, each unchanged,
+  `DEC-20261229-01` as `docs/decisions/DEC-20261229-01-m6-correction-2-verdict.md`; Addendum 1 of
+  `DEC-20261228-01` as `docs/decisions/DEC-20261228-01-addendum-1-configuration.md`; and its Addendum
+  2 as `docs/decisions/DEC-20261228-01-addendum-2-review.md`; and it appends this entry. As
+  `DEC-20261015-05` B3 allows, it also files `DEC-20261229-02`, the new act of `DEC-20261227-01` B2
+  item 1, SHA-256 `27112913da18b061b907f18e8707f58acacd8baec76209b15b2cc5ca94f41ba8`, as
+  `docs/decisions/DEC-20261229-02-m7-certification-2.md`, under that act's own Part C, which adds no
+  entry of its own to this log. The items of Part D that `DEC-20261229-01` C4 names do not reach that
+  filing and its merge, and bind everything else as they did. It touches `docs/decisions/`, so it
+  merges only by an act of the Founder naming its exact head.
+- **What the act does not take (`DEC-20261229-01` B7):** `DEC-20261228-01` B20 stands: whether a real
+  Claude Code passes the changed probe is first shown by M7's runs. M7 starts again only on the new
+  act of `DEC-20261227-01` B2 item 1, which commissions it at
+  `b22909b96b5a6066769430e40e2486da18884498` and names every live call before any is made. Under
+  `DEC-20261108-04` C7, PR #264 stays a draft, is not marked ready and is not merged by
+  `DEC-20261229-01`.
