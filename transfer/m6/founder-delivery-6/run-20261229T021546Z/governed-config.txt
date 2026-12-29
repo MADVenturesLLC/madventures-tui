@@ -1,0 +1,1 @@
+the second governed configuration /Users/michaeldaley/.codex-governed-2/config.toml: SHA-256 ac2edbdc569ca62519a81c78b3b0f27a0f257099f8e7e2837e63d27152b87be5, 47 lines, 1356 bytes, mode -rw-------
