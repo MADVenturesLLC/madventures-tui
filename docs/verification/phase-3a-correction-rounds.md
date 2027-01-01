@@ -3455,3 +3455,110 @@ Round 2's resolution, recorded above as pending, is now closed:
   `b22909b96b5a6066769430e40e2486da18884498` and names every live call before any is made. Under
   `DEC-20261108-04` C7, PR #264 stays a draft, is not marked ready and is not merged by
   `DEC-20261229-01`.
+
+## M6 third correction commissioned (rubric milestone 9, no round, count 0)
+
+- **Recorded:** 2026-12-31, under `DEC-20261231-01` B1 to B21 and C1.
+- **Plan milestone:** Phase 3B slice M6, the certification candidate: the third correction of its
+  candidate, which connects each governed child to its PTY host by three pipes and no terminal and
+  prints why a start failed, offline (`DEC-20261231-01` B1 and B10 to B16, under `DEC-20261108-04` B4
+  item 4 and C7). **Rubric milestone:** 9 (`DEC-20261108-01` B9 item 2), in M6's own count, which
+  stands at zero.
+- **Starting head:** `b22909b96b5a6066769430e40e2486da18884498` on PR #264 (`build/3b-m6-r1`), root
+  tree `23724728609678f8fdf8d149cf908c6fa84fca0b`: seventeen commits on M6's binding base
+  `998bf121e7b83aeca6ed9c84618ccc632760dc82`, the fourteen of `DEC-20261228-01` A2 and the second
+  correction's three. It carries three verdicts, each PASS, as comments 7714518725, 7757016351 and
+  8192190471 (`DEC-20261231-01` A2 and B4). The correction adds commits on that head and does not
+  re-base the branch, and the candidate commit stays `fb08c6fce2516fd2a96bf9f15b894fcda1d8bfe9` (its
+  B1).
+- **M7's stop on the Founder's Ubuntu PC (`DEC-20261231-01` A3):** as he states, in M7's second
+  attempt, which `DEC-20261229-02`, SHA-256
+  `27112913da18b061b907f18e8707f58acacd8baec76209b15b2cc5ca94f41ba8`, commissioned, every step up to
+  the capability records passed there at that head, and Run 1, started on 2026-12-30 at 21:52:24 UTC,
+  did not pass: `start` ended with status 1 and wrote
+  `Start failed (start_component_failed): reattest.` Its record is `m7-ubuntu-runs-20261230T215224Z`,
+  manifest SHA-256 `f286408b759060f5bde00ff59785a54d46d129e77e4888d455e930d95e7ddbff`. His command
+  `m7-ubuntu-stdin-check-r1.py`, SHA-256
+  `3d40650a5a5b05e9686a10d4b3939098e547b37c8dc0f02f829ff0fa40b065c3`, then passed there with no live
+  call: record `m7-ubuntu-stdin-check-20261230T231143Z`, manifest SHA-256
+  `b202409717ddbb3c3205594c3534c9bb918e5f52dac8c917b0c32849ee36d939`. His Halt Ruling of 2026-12-31,
+  SHA-256 `85b0d63d7a1dc07f44d8f0fd9651a4e573a4220d17399f9d1a05e224c5470cf3`, halts M7 at that head on
+  both hosts. No run was made on his MacBook.
+- **Its cause (`DEC-20261231-01` A4 and A5):** at the head, `spawnGoverned` in
+  `packages/pty-host/src/terminal.ts` (lines 53 to 86) makes one `Bun.Terminal` and gives it to the
+  child as its input, its output and its errors, and the registry starts Claude Code with `--print`
+  and with `stream-json` on its input and its output. Claude Code 2.1.325 refuses a terminal there and
+  exits 1; the attester reads the line it writes as `attestation_malformed`, and the build stops at
+  `reattest`. The Founder's check showed the refusal on the host. madv-surface takes a terminal and a
+  pipe alike. The test stand-ins hid it: they took a terminal on their input as the sign of a live
+  session, where the real program refuses one. A second defect is in the same place: a terminal passes
+  at most 4,095 bytes of one line on Linux and drops the rest, so that a longer prompt typed in the
+  TUI, which goes to the child as one line of JSON, would arrive cut. On macOS the documented limit is
+  1,024 bytes, and nobody has tested it there.
+- **The correction commissioned, as work of M6 (`DEC-20261231-01` B1, B2 and B10 to B15):** the
+  Founder commissions the third correction of M6's candidate under `DEC-20261108-04` B4 item 4 and C7,
+  as `DEC-20261229-02` B2 item 1 and `DEC-20261227-01` B18 item 4 leave it to an act of his. It has
+  two deliverables. The first is the pipes: the child's input, output and errors are each a pipe, and
+  no terminal is made; the child still leads its own session and process group; every byte of the
+  input arrives, in order, whatever the length of a line; the bytes of both streams go to the one
+  reader; the session's output ends only when both streams have ended, for which the host waits at
+  most the 3,000 ms it has now, and if another process still holds a stream open then, it publishes
+  neither `drained` nor `exited` and ends with a status other than 0; and a resize is accepted and
+  acknowledged and has no effect on the child. The second is the printed cause: when the live session
+  cannot be composed, `start` prints after the component what it knows, from closed lists alone, and
+  no exit status changes. B14 has twelve tests, which must catch eleven breaks. The correction changes
+  `packages/pty-host/src/terminal.ts`, and `packages/pty-host/src/main.ts` in `makeSessionCloser` and
+  the comments on it alone, for the first; `apps/madbridge/src/tui/live/composition.ts` and
+  `apps/madbridge/src/commands/start.ts` for the second; nine test helpers, five existing test files
+  in the lines B15 item 5 gives and two new test files; and its build log,
+  `docs/verification/phase-3b-m6-correction-3-build-log.md`; and no other path. It is work of M6, the
+  certification candidate, and not a slice of its own. The builder session starts only after the pull
+  request that files the act has merged (C1). PR #264 stays a draft and is not merged in the
+  correction, and M7 does not start again on this act (B1).
+- **The builder and its model (`DEC-20261231-01` A8, B4 to B6 and B20):** the builder is governed
+  Codex 0.177.4 on the Founder's MacBook, the second governed build of `DEC-20261213-01`, on the model
+  `gpt-6.3-astra`, with the configuration SHA-256
+  `2066eed52bc2d2269050633e2768117fb2f2b98515fd18badb65e6f07139d1cc`, on the terms of
+  `DEC-20261228-01` B5 and B6, Actor-Id `session:codex/3b-m6-c3`, in
+  `/Users/michaeldaley/builds/m6-c3`. The Founder changes no setting inside Codex before or during the
+  session, its effort and its speed among them (B5). In the build nothing runs `start` in a way that
+  reaches `runPurePreflight`, and nothing launches or probes a real surface's executable; the trial of
+  B17 is no part of the build (B6). The Founder signed three texts before the act, which the transfer
+  branch holds: the setup command `m6-c3-setup.sh`, SHA-256
+  `b983dc14ca7a1bbc6a9442568dd810cf389f8317a37870fa135ec611172e14df`; the builder prompt
+  `builder-prompt-m6-c3-codex-macbook.md`, SHA-256
+  `403adcb552dee90ebf591e33e4b16c6b3e9ae76e23d5a861ba474699e45a161b`; and version 7 of his M6 delivery
+  command, `m6-deliver-7.sh`, SHA-256
+  `ed59b016a3fcf5b7ffa4774a851b57040f221df4b6ec17663b61810b80b1daaa`. Version 4 of his record check,
+  SHA-256 `b2366a292b34ac789895e41b673ef7f42005d0c5dab08306b600f8b11964c8d3`, is used unchanged. B20
+  names the items of earlier acts that do not reach this correction, for what it names and nothing
+  else.
+- **Counting (`DEC-20261231-01` B3):** the correction adds no round: the terminal is what Phase 3A
+  design section 3.6 required, none of the three verdicts above found against it, and replacing it is
+  a new Founder ruling made after M6's implementation, which that design's section 7.3 does not count.
+  M6's count under rubric milestone 9 stands at **0**. This correction's Tier-2 verdict counts under
+  rubric milestone 9, in M6's own count; a FAIL, or a verdict with a SUBSTANTIVE finding, is round 1
+  of that count.
+- **The clauses amended (`DEC-20261231-01` B11):** as the Founder chose on 2026-12-31 (A7), for Claude
+  Code and madv-surface, the two surfaces the registry starts non-interactively with `stream-json` on
+  their input and output, Phase 3A design section 2.1 step 6 and section 3.3 item 6 are read with
+  three new pipes and a new session and process group in place of a new PTY; "resize the PTY" in
+  section 3.1 is read as to accept and acknowledge a resize, which has no effect on a child on pipes;
+  and "No pipe-based fallback is allowed." in section 3.6 and "or a pipe fallback is not an
+  implementation choice" in section 9.7 are read so that the three pipes of B10 are the approved
+  design and no other pipe-based design is allowed. The host starts every child in that one way. For a
+  surface that needs a terminal, sections 3.6 and 9.7 stand as written, and this host does not start
+  one until an act of his rules on it. `DEC-20261123-01` Addendum 2 B1 to B3 and `DEC-20261103-01` B6
+  item 3 are read as B11 items 3 and 4 say, because a child on pipes has no echo and reports no
+  resize. The process group, the lifeline, the termination ladder, the deadlines of section 9.8 and
+  the spike's record do not change. The design's own text is not edited in this correction. These
+  readings take effect in code at this correction's head and reach `main` with the merge of M7.
+- **The verdict, the offline trial and M7 (`DEC-20261231-01` B8, B17 and B19):** the verdict is not
+  entered here; the act that records it follows and enters it. The Tier-2 reviewer is a fresh Gemini
+  session in Antigravity, reviewer id `antigravity`, that took no part in the reviews of the three
+  verdicts above. M7 does not start again before one guarded command of the Founder's has started the
+  real Claude Code 2.1.325 through the candidate's own PTY host at this correction's head, with no
+  login and no live call, and has passed on his Ubuntu PC, and on his MacBook too if B17 item 3 can be
+  shown there. A failure of that trial returns to him; it is not a verdict and adds no round.
+  Everything for M7's next act stays with that act, how the 32 calls marked on his Ubuntu PC count
+  among it. An answer of a real model through the pipes is first shown by M7's runs.
