@@ -4,7 +4,7 @@ import { parseTaskEnvelope, type TaskEnvelopeV1 } from "@madventures/protocol";
 import { attestClaudeSession } from "@madventures/adapter-claude-code";
 import { attestMadvSession } from "../../../../../packages/adapter-madv-surface/src/index";
 import { rollbackBuild, runLiveTransactionalBuild, runPurePreflight, type LiveBuildInput,
-  type PartialBuildState, type PreflightInput } from "../../../../../packages/supervisor/src/index";
+  type BuildFailureCode, type PartialBuildState, type PreflightFailure, type PreflightInput } from "../../../../../packages/supervisor/src/index";
 import { settingsSources } from "./settings-sources";
 
 interface Start {
@@ -15,10 +15,37 @@ interface Start {
   managedFolder?: string;
   present(client: BrokerClient): void | Promise<void>;
 }
-type Result = { exitCode: 0; close(): Promise<void> } | { exitCode: 1; component: string; detail: string };
+const sharedCauses = ["child_exited", "host_exited", "auth_failed", "identity_mismatch", "attestation_deadline",
+  "attestation_cancelled", "attestation_tool_call", "attestation_round_trips", "attestation_budget_exhausted"] as const;
+const causes = {
+  "claude-code": [...sharedCauses, "attestation_missing", "attestation_malformed", "attestation_duplicate"],
+  "madv-surface": [...sharedCauses, "endpoint_refused", "provider_error", "identity_unavailable", "model_refused", "domain_unresolved"],
+} as const;
 
-function failed(component: string, detail: string = component): Result {
-  return { exitCode: 1, component, detail };
+type Surface = keyof typeof causes;
+type Failure = {
+  exitCode: 1;
+  component: string;
+  detail: string;
+  failure?: PreflightFailure | BuildFailureCode;
+  surface?: Surface;
+  cause?: (typeof causes)[Surface][number];
+};
+type Result = { exitCode: 0; close(): Promise<void> } | Failure;
+
+function failed(component: string, detail: string = component, failure?: Failure["failure"]): Failure {
+  return { exitCode: 1, component, detail, ...(failure === undefined ? {} : { failure }) };
+}
+
+// Keep the supervisor's diagnostic private. Only a complete, recognized
+// suffix from a live reattestation failure can supply the public pair.
+function livePair(detail: string) {
+  const match = / surface=([^ ]+) cause=([^ ]+)$/.exec(detail);
+  if (!match) return {};
+  const [, surface, cause] = match;
+  if (surface !== "claude-code" && surface !== "madv-surface") return {};
+  const known = causes[surface].find(value => value === cause);
+  return known === undefined ? {} : { surface, cause: known } as const;
 }
 
 // The registered identity and auth probes have both passed when the build
@@ -89,7 +116,7 @@ export async function composeLiveSession(start: Start): Promise<Result> {
   if (!sources.ok) return failed(sources.cause);
   let envelope: TaskEnvelopeV1;
   try { envelope = parseTaskEnvelope(structuredClone({ ...start.envelope })); }
-  catch { return failed("preflight", "envelope_invalid"); }
+  catch { return failed("preflight", "envelope_invalid", "envelope_invalid"); }
   const controller = new AbortController();
   const abort = () => controller.abort();
   const caller = start.preflight.signal;
@@ -101,12 +128,14 @@ export async function composeLiveSession(start: Start): Promise<Result> {
   try {
     const preflight = await runPurePreflight({ ...start.preflight, envelope: { ...envelope },
       settingsSources: sources.paths, signal: controller.signal });
-    if (!preflight.ok) return failed("preflight", preflight.failure);
+    if (!preflight.ok) return failed("preflight", preflight.failure, preflight.failure);
     const built = await runLiveTransactionalBuild({ sessionId: crypto.randomUUID(), envelope, plan: preflight.plan,
       signal: controller.signal, attesterFor: createStartAttesters() });
     if (!built.ok) {
       await rollbackBuild(built.partialState);
-      return failed(built.failedStep, built.detail);
+      const result = failed(built.failedStep, built.detail, built.failure);
+      if (built.failedStep !== "reattest" || built.failure !== "reattestation_failed") return result;
+      return { ...result, ...livePair(built.detail) };
     }
     let closing: Promise<void> | undefined;
     const close = () => closing ??= closeActive(built.state);

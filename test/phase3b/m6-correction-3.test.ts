@@ -1,9 +1,15 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnPtyHost } from "../../packages/broker/src/pty-host-supervisor";
 import { offlineStart } from "./offline";
 import { runOfflineScenario } from "./scenarios";
+import * as storage from "@madventures/storage";
+import * as supervisor from "../../packages/supervisor/src/index";
+import * as composition from "../../apps/madbridge/src/tui/live/composition";
+import * as facts from "../../apps/madbridge/src/commands/host-facts";
+import { startCommand } from "../../apps/madbridge/src/commands/start";
+import { offlinePreflight } from "./preflight-input";
 
 type Host = ReturnType<typeof spawnPtyHost>;
 async function exercise(body: string, react: (host: Host, event: string, text: string) => void) {
@@ -101,3 +107,100 @@ test("T10 resize is silent and subsequent input arrives", async () => {
   expect(result.events).toContain("ack input");
   expect(result.text).toBe("A\n");
 });
+
+type Offline = ReturnType<typeof offlineStart>;
+type Outcome = Awaited<ReturnType<typeof composition.composeLiveSession>>;
+
+// Run composition only with fixed supervisor answers. Never launch a host
+// through startCommand, even for the case built from an offline transcript.
+async function composeFailure(f: Offline, input: supervisor.PreflightInput, detail?: string): Promise<Outcome> {
+  const preflight = spyOn(supervisor, "runPurePreflight").mockResolvedValue(detail === undefined
+    ? { ok: false, failure: "home_mismatch", detail: "private" }
+    : { ok: true, plan: f.plan });
+  const build = spyOn(supervisor, "runLiveTransactionalBuild").mockResolvedValue({
+    ok: false, failedStep: "reattest", failure: "reattestation_failed",
+    detail: detail ?? "", partialState: {} as supervisor.PartialBuildState,
+  });
+  const rollback = spyOn(supervisor, "rollbackBuild").mockImplementation(async () => ({
+    sessionId: "offline", completedSteps: [], hostsKilled: 0, childrenKilled: 0,
+    descriptorsClosed: 0, sessionDirRemoved: false, abortAppended: false,
+  }));
+  try {
+    const result = await composition.composeLiveSession({
+      envelope: f.envelope, preflight: input, workingDirectory: f.work,
+      configFolder: f.config, managedFolder: f.managed, present() { throw new Error("unexpected presentation"); },
+    });
+    expect(preflight).toHaveBeenCalledTimes(1);
+    expect(build).toHaveBeenCalledTimes(detail === undefined ? 0 : 1);
+    return result;
+  } finally {
+    rollback.mockRestore();
+    build.mockRestore();
+    preflight.mockRestore();
+  }
+}
+
+async function render(f: Offline, answer: Outcome) {
+  const envelope = join(f.root, "envelope.json");
+  writeFileSync(envelope, JSON.stringify(f.envelope));
+  const flags = { envelope, "repository-root": f.work, worktree: f.work, "working-directory": f.work,
+    "config-folder": f.config, "managed-folder": f.managed, "approved-path": f.bin };
+  const host = spyOn(facts, "observeHostFacts").mockReturnValue({
+    host: { os_name: "Linux", os_version: "synthetic", kernel_release: "synthetic" },
+    hostCapabilities: { pty: true, processGroups: true, termination: true, timing: true },
+  });
+  const root = spyOn(storage, "proposeStorageRoot").mockReturnValue(f.storageRootOverride);
+  const compose = spyOn(composition, "composeLiveSession").mockResolvedValue(answer);
+  try {
+    const human = await startCommand(flags, { json: false, stdin: "", cwd: f.work });
+    const json = await startCommand({ ...flags, json: true }, { json: true, stdin: "", cwd: f.work });
+    expect(compose.mock.calls.length).toBe(2);
+    return { human, json };
+  } finally {
+    compose.mockRestore();
+    root.mockRestore();
+    host.mockRestore();
+  }
+}
+
+function expected(component: string, failure?: string, surface?: string, cause?: string) {
+  const error = "start_component_failed";
+  const line = [component, failure, surface, cause].filter(Boolean).join(", ");
+  return {
+    human: { exitCode: 1, stdout: "", stderr: "Start failed (" + error + "): " + line + ".\n" },
+    json: { exitCode: 1, stdout: JSON.stringify({ ok: false, error, component, failure, surface, cause }), stderr: "" },
+  };
+}
+
+test("T11 start reports known failures in both forms", async () => {
+  const f = offlineStart();
+  try {
+    const input = offlinePreflight(f);
+    for (const [surface, cause] of [["claude-code", "attestation_malformed"], ["madv-surface", "provider_error"],
+      ["madv-surface", "identity_mismatch"]] as const) {
+      const result = await composeFailure(f, input, "step=reattest execution=private failure=reattestation_failed surface=" + surface + " cause=" + cause);
+      expect(await render(f, result)).toEqual(expected("reattest", "reattestation_failed", surface, cause));
+    }
+    expect(await render(f, await composeFailure(f, input))).toEqual(expected("preflight", "home_mismatch"));
+    expect(await render(f, { exitCode: 1, component: "present", detail: "private" })).toEqual(expected("present"));
+  } finally { f.dispose(); }
+});
+
+test("T12 start excludes execution ids and invalid pairs", async () => {
+  const offline = await runOfflineScenario("stderr");
+  expect(offline.detail).toContain(" execution=builder ");
+  const f = offlineStart();
+  try {
+    const input = offlinePreflight(f);
+    const result = await render(f, await composeFailure(f, input, offline.detail));
+    expect(result.human.stderr).not.toContain("builder");
+    expect(result.json.stdout).not.toContain("builder");
+    expect(result).toEqual(expected("reattest", "reattestation_failed", "claude-code", "attestation_malformed"));
+    for (const suffix of [" surface=claude-code cause=private", " surface=claude-code cause=provider_error",
+      " surface=madv-surface cause=attestation_malformed", " surface=unknown cause=child_exited", "",
+      " surface=claude-code cause=child_exited extra"]) {
+      const answer = await composeFailure(f, input, "step=reattest execution=private failure=reattestation_failed" + suffix);
+      expect(await render(f, answer)).toEqual(expected("reattest", "reattestation_failed"));
+    }
+  } finally { f.dispose(); }
+}, 15000);

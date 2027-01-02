@@ -145,7 +145,17 @@ export async function startCommand(flags: CommandFlags, ctx: CommandContext): Pr
       },
     }).catch(() => undefined);
     if (composed === undefined) return fail("start_component_failed", "composition", 1);
-    if (composed.exitCode !== 0) return fail("start_component_failed", composed.component, 1);
+    if (composed.exitCode !== 0) {
+      const { component, failure, surface, cause } = composed;
+      const error = "start_component_failed";
+      if (failure === undefined) return fail(error, component, 1);
+      if (ctx.json) {
+        const stdout = JSON.stringify({ ok: false, error, component, failure, surface, cause });
+        return { exitCode: 1, stdout, stderr: "" };
+      }
+      const reason = [component, failure, surface, cause].filter(value => value !== undefined).join(", ");
+      return fail(error, reason, 1);
+    }
     try { await uiDone; }
     finally { await composed.close(); }
     return { exitCode: 0, stdout: "", stderr: "" };
