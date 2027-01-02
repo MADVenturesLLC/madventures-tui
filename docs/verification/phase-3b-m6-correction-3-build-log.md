@@ -1578,3 +1578,5313 @@ B14 test names by row and deliberate breaks. Rows 1, 5, 6 and 7 belong to child-
 10. T10 resize is silent and subsequent input arrives — K8 throw on resize.
 11. T11 start reports known failures in both forms — K9 omit cause.
 12. T12 start excludes execution ids and invalid pairs — K10 print detail for component and K11 bypass lists.
+
+## Closing record
+
+C1 is 9e3503671acee58936e83da3c54c5bbbc684546f and C2 is 7d60f68f962be4056ee676618141f4aa9dfc025d. The opening commit is 4e25ddffb38f4e9c3361a0f5d98e0bcfd3d6b2af. The full run used C2. The closing commit changes this log alone. All quoted diffs here have trailing whitespace removed. Log references give SHA-256. A gap marker replaces the long line of terminal bells in each K1 offline failure. The underlying logs are complete.
+
+### Changes to task detail, rulings and deviations
+
+DEC-20261129-01 B11 items 1 to 5 apply through DEC-20261215-01 B10 and DEC-20261228-01 B8 as read by DEC-20261231-01 B4. DEC-20261023-01 B4 governs my own fixes. No committed correction needed a later code fix.
+
+Under B11 item 5 the opening generator left a space after each quote heading. Log 070 caught it and 071 confirmed removal before commit. The opening's reference to independent child reaping describes the original plan. Addendum 1 B2 now couples successful settlement to the exit or its new bound. No earlier log was edited.
+
+In C1 a replacement touched the resize frame expectation as well as the child observation. I restored the frame before testing or committing. Only dispatch.test.ts line 14 remains changed. Logs 074 to 076 show the edit and restoration. The Claude stderr scenario writes one diagnostic and exits after 200 ms if still running so K7 reaches an observable failure without waiting out an attestation deadline. Its normal path sends no success event. The standalone Phase 3A child still uses its fixture argument. The transport helper relies on the m2 wrapper and its stand-in.
+
+B11 items 1 and 3. T4 and T7 missed both final facts. I retained the failure, ran the two files separately twenty times each, and observed the same failure 20/20 in each. The temporary T7 diagnostic exposed ENOENT in the macOS lookup when pipes closed before reaping. The host received only the stand-in PATH. The diff in 091 exited 1 because the files differed. The restore in 094 compared equal. No approval source or system directory was added to PATH. The failing run, diagnostic and exact per-run evidence follow. The repeated failures are retained verbatim in logs 088 and 090, with every summary and status.
+
+
+logs/085-c1.log a68b968300261f984f34c1829518a589924ce4e009ce91775d61fefb923fa775
+
+~~~~~~~
+cd tui || exit 1
+export PATH="/Users/michaeldaley/.bun/bin:$PATH"
+b=$(command -v bun) && [[ "$b" = /Users/michaeldaley/.bun/bin/bun ]] || exit 1
+x=$(command -v bunx) && [[ "$x" = /Users/michaeldaley/.bun/bin/bunx ]] || exit 1
+l=$(readlink /Users/michaeldaley/.bun/bin/bunx) && [[ "$l" = bun ]] || exit 1
+h=$(shasum -a 256 "$b") && [[ "$h" = "35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  $b" ]] || exit 1
+bun test packages/pty-host/test/child-streams.test.ts test/phase3b/m6-correction-3.test.ts
+ 2:03  up  6:08, 5 users, load averages: 1.73 1.77 1.85
+Sat Jan  2 07:03:24 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [438.85ms]
+(pass) T3 a 100000 byte line arrives whole [140.01ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [286.48ms]
+(pass) T8 closed input contains the child without acknowledgement [159.29ms]
+(pass) T9 Claude stderr fails reattestation [394.18ms]
+(pass) T10 resize is silent and subsequent input arrives [140.96ms]
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [119.12ms]
+(pass) T5 signalled close waits for settlement [139.69ms]
+(pass) T6 held streams fail closed and release after host termination [192.70ms]
+(pass) T6 held streams fail closed and release after voluntary exit [187.51ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [146.83ms]
+
+ 9 pass
+ 2 fail
+ 35 expect() calls
+Ran 11 tests across 2 files. [2.36s]
+Sat Jan  2 07:03:27 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/088-before.log 56357da495bd5741e6b340729202aa13e85d352ebb1b95528953c5098e28464d
+
+~~~~~~~
+cd tui || exit 1
+export PATH="/Users/michaeldaley/.bun/bin:$PATH"
+failures=0
+for run in {1..20}; do
+b=$(command -v bun) && [[ "$b" = /Users/michaeldaley/.bun/bin/bun ]] || exit 1
+x=$(command -v bunx) && [[ "$x" = /Users/michaeldaley/.bun/bin/bunx ]] || exit 1
+l=$(readlink /Users/michaeldaley/.bun/bin/bunx) && [[ "$l" = bun ]] || exit 1
+h=$(shasum -a 256 "$b") && [[ "$h" = "35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  $b" ]] || exit 1
+print "run $run"; date -u
+bun test packages/pty-host/test/child-streams.test.ts
+rc=$?; date -u; print "run status $rc"
+(( failures += rc != 0 ))
+done
+print "failed runs $failures"
+ 2:05  up  6:10, 5 users, load averages: 1.32 1.68 1.81
+Sat Jan  2 07:05:20 UTC 2027
+run 1
+Sat Jan  2 07:05:20 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [151.24ms]
+(pass) T5 signalled close waits for settlement [111.94ms]
+(pass) T6 held streams fail closed and release after host termination [168.52ms]
+(pass) T6 held streams fail closed and release after voluntary exit [155.81ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [116.46ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [718.00ms]
+Sat Jan  2 07:05:21 UTC 2027
+run status 1
+run 2
+Sat Jan  2 07:05:21 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [127.67ms]
+(pass) T5 signalled close waits for settlement [111.25ms]
+(pass) T6 held streams fail closed and release after host termination [163.24ms]
+(pass) T6 held streams fail closed and release after voluntary exit [153.91ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [108.88ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [679.00ms]
+Sat Jan  2 07:05:22 UTC 2027
+run status 1
+run 3
+Sat Jan  2 07:05:22 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [90.97ms]
+(pass) T5 signalled close waits for settlement [195.13ms]
+(pass) T6 held streams fail closed and release after host termination [158.92ms]
+(pass) T6 held streams fail closed and release after voluntary exit [153.28ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [194.59ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [807.00ms]
+Sat Jan  2 07:05:23 UTC 2027
+run status 1
+run 4
+Sat Jan  2 07:05:23 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [95.15ms]
+(pass) T5 signalled close waits for settlement [107.50ms]
+(pass) T6 held streams fail closed and release after host termination [169.31ms]
+(pass) T6 held streams fail closed and release after voluntary exit [153.53ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [117.78ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [657.00ms]
+Sat Jan  2 07:05:24 UTC 2027
+run status 1
+run 5
+Sat Jan  2 07:05:24 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [93.88ms]
+(pass) T5 signalled close waits for settlement [113.08ms]
+(pass) T6 held streams fail closed and release after host termination [159.45ms]
+(pass) T6 held streams fail closed and release after voluntary exit [169.47ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [104.75ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [655.00ms]
+Sat Jan  2 07:05:24 UTC 2027
+run status 1
+run 6
+Sat Jan  2 07:05:25 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [137.35ms]
+(pass) T5 signalled close waits for settlement [109.59ms]
+(pass) T6 held streams fail closed and release after host termination [154.91ms]
+(pass) T6 held streams fail closed and release after voluntary exit [155.66ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [119.19ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [691.00ms]
+Sat Jan  2 07:05:25 UTC 2027
+run status 1
+run 7
+Sat Jan  2 07:05:25 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [92.39ms]
+(pass) T5 signalled close waits for settlement [199.44ms]
+(pass) T6 held streams fail closed and release after host termination [164.47ms]
+(pass) T6 held streams fail closed and release after voluntary exit [155.29ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [212.22ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [837.00ms]
+Sat Jan  2 07:05:26 UTC 2027
+run status 1
+run 8
+Sat Jan  2 07:05:27 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [91.22ms]
+(pass) T5 signalled close waits for settlement [189.93ms]
+(pass) T6 held streams fail closed and release after host termination [165.10ms]
+(pass) T6 held streams fail closed and release after voluntary exit [150.04ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [204.21ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [815.00ms]
+Sat Jan  2 07:05:27 UTC 2027
+run status 1
+run 9
+Sat Jan  2 07:05:28 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [94.22ms]
+(pass) T5 signalled close waits for settlement [101.02ms]
+(pass) T6 held streams fail closed and release after host termination [151.35ms]
+(pass) T6 held streams fail closed and release after voluntary exit [157.44ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [105.02ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [623.00ms]
+Sat Jan  2 07:05:28 UTC 2027
+run status 1
+run 10
+Sat Jan  2 07:05:28 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [101.05ms]
+(pass) T5 signalled close waits for settlement [115.51ms]
+(pass) T6 held streams fail closed and release after host termination [160.33ms]
+(pass) T6 held streams fail closed and release after voluntary exit [183.98ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [117.65ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [692.00ms]
+Sat Jan  2 07:05:29 UTC 2027
+run status 1
+run 11
+Sat Jan  2 07:05:29 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [125.63ms]
+(pass) T5 signalled close waits for settlement [110.71ms]
+(pass) T6 held streams fail closed and release after host termination [278.64ms]
+(pass) T6 held streams fail closed and release after voluntary exit [198.26ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [122.19ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [849.00ms]
+Sat Jan  2 07:05:30 UTC 2027
+run status 1
+run 12
+Sat Jan  2 07:05:30 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [109.48ms]
+(pass) T5 signalled close waits for settlement [104.58ms]
+(pass) T6 held streams fail closed and release after host termination [152.73ms]
+(pass) T6 held streams fail closed and release after voluntary exit [150.36ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [113.72ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [645.00ms]
+Sat Jan  2 07:05:31 UTC 2027
+run status 1
+run 13
+Sat Jan  2 07:05:31 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [96.75ms]
+(pass) T5 signalled close waits for settlement [104.85ms]
+(pass) T6 held streams fail closed and release after host termination [165.19ms]
+(pass) T6 held streams fail closed and release after voluntary exit [152.84ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [109.48ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [643.00ms]
+Sat Jan  2 07:05:32 UTC 2027
+run status 1
+run 14
+Sat Jan  2 07:05:32 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [88.09ms]
+(pass) T5 signalled close waits for settlement [103.23ms]
+(pass) T6 held streams fail closed and release after host termination [159.34ms]
+(pass) T6 held streams fail closed and release after voluntary exit [202.69ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [114.78ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [682.00ms]
+Sat Jan  2 07:05:33 UTC 2027
+run status 1
+run 15
+Sat Jan  2 07:05:33 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [123.59ms]
+(pass) T5 signalled close waits for settlement [106.03ms]
+(pass) T6 held streams fail closed and release after host termination [155.17ms]
+(pass) T6 held streams fail closed and release after voluntary exit [146.73ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [115.57ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [661.00ms]
+Sat Jan  2 07:05:34 UTC 2027
+run status 1
+run 16
+Sat Jan  2 07:05:34 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [92.73ms]
+(pass) T5 signalled close waits for settlement [100.32ms]
+(pass) T6 held streams fail closed and release after host termination [170.18ms]
+(pass) T6 held streams fail closed and release after voluntary exit [143.01ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [106.69ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [626.00ms]
+Sat Jan  2 07:05:34 UTC 2027
+run status 1
+run 17
+Sat Jan  2 07:05:35 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [99.63ms]
+(pass) T5 signalled close waits for settlement [109.60ms]
+(pass) T6 held streams fail closed and release after host termination [158.57ms]
+(pass) T6 held streams fail closed and release after voluntary exit [194.23ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [102.45ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [679.00ms]
+Sat Jan  2 07:05:35 UTC 2027
+run status 1
+run 18
+Sat Jan  2 07:05:36 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [146.10ms]
+(pass) T5 signalled close waits for settlement [113.29ms]
+(pass) T6 held streams fail closed and release after host termination [165.80ms]
+(pass) T6 held streams fail closed and release after voluntary exit [158.01ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [114.02ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [712.00ms]
+Sat Jan  2 07:05:36 UTC 2027
+run status 1
+run 19
+Sat Jan  2 07:05:37 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [92.62ms]
+(pass) T5 signalled close waits for settlement [192.18ms]
+(pass) T6 held streams fail closed and release after host termination [156.43ms]
+(pass) T6 held streams fail closed and release after voluntary exit [152.49ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [207.30ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [814.00ms]
+Sat Jan  2 07:05:37 UTC 2027
+run status 1
+run 20
+Sat Jan  2 07:05:38 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [96.28ms]
+(pass) T5 signalled close waits for settlement [194.23ms]
+(pass) T6 held streams fail closed and release after host termination [165.33ms]
+(pass) T6 held streams fail closed and release after voluntary exit [151.25ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [203.42ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [824.00ms]
+Sat Jan  2 07:05:38 UTC 2027
+run status 1
+failed runs 20
+Sat Jan  2 07:05:38 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/090-before.log dd5a62b3b981311bed8e5004abcc754c2910f24f3698a9d6bd9be2d793032c2d
+
+~~~~~~~
+cd tui || exit 1
+export PATH="/Users/michaeldaley/.bun/bin:$PATH"
+failures=0
+for run in {1..20}; do
+b=$(command -v bun) && [[ "$b" = /Users/michaeldaley/.bun/bin/bun ]] || exit 1
+x=$(command -v bunx) && [[ "$x" = /Users/michaeldaley/.bun/bin/bunx ]] || exit 1
+l=$(readlink /Users/michaeldaley/.bun/bin/bunx) && [[ "$l" = bun ]] || exit 1
+h=$(shasum -a 256 "$b") && [[ "$h" = "35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  $b" ]] || exit 1
+print "run $run"; date -u
+bun test test/phase3b/m6-correction-3.test.ts
+rc=$?; date -u; print "run status $rc"
+(( failures += rc != 0 ))
+done
+print "failed runs $failures"
+ 2:08  up  6:13, 5 users, load averages: 1.45 1.63 1.76
+Sat Jan  2 07:08:38 UTC 2027
+run 1
+Sat Jan  2 07:08:38 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [433.00ms]
+(pass) T3 a 100000 byte line arrives whole [145.48ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [230.93ms]
+(pass) T8 closed input contains the child without acknowledgement [158.36ms]
+(pass) T9 Claude stderr fails reattestation [260.98ms]
+(pass) T10 resize is silent and subsequent input arrives [200.15ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1443.00ms]
+Sat Jan  2 07:08:39 UTC 2027
+run status 1
+run 2
+Sat Jan  2 07:08:39 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [339.01ms]
+(pass) T3 a 100000 byte line arrives whole [333.04ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [211.61ms]
+(pass) T8 closed input contains the child without acknowledgement [129.22ms]
+(pass) T9 Claude stderr fails reattestation [263.89ms]
+(pass) T10 resize is silent and subsequent input arrives [109.69ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1400.00ms]
+Sat Jan  2 07:08:41 UTC 2027
+run status 1
+run 3
+Sat Jan  2 07:08:41 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [341.08ms]
+(pass) T3 a 100000 byte line arrives whole [110.32ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [204.96ms]
+(pass) T8 closed input contains the child without acknowledgement [118.31ms]
+(pass) T9 Claude stderr fails reattestation [260.98ms]
+(pass) T10 resize is silent and subsequent input arrives [111.47ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1161.00ms]
+Sat Jan  2 07:08:42 UTC 2027
+run status 1
+run 4
+Sat Jan  2 07:08:42 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [246.69ms]
+(pass) T3 a 100000 byte line arrives whole [172.83ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [207.57ms]
+(pass) T8 closed input contains the child without acknowledgement [136.02ms]
+(pass) T9 Claude stderr fails reattestation [315.43ms]
+(pass) T10 resize is silent and subsequent input arrives [110.37ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1203.00ms]
+Sat Jan  2 07:08:44 UTC 2027
+run status 1
+run 5
+Sat Jan  2 07:08:44 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [257.16ms]
+(pass) T3 a 100000 byte line arrives whole [106.33ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [302.91ms]
+(pass) T8 closed input contains the child without acknowledgement [137.82ms]
+(pass) T9 Claude stderr fails reattestation [251.64ms]
+(pass) T10 resize is silent and subsequent input arrives [116.75ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1186.00ms]
+Sat Jan  2 07:08:45 UTC 2027
+run status 1
+run 6
+Sat Jan  2 07:08:45 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [360.01ms]
+(pass) T3 a 100000 byte line arrives whole [110.81ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [210.25ms]
+(pass) T8 closed input contains the child without acknowledgement [119.70ms]
+(pass) T9 Claude stderr fails reattestation [267.61ms]
+(pass) T10 resize is silent and subsequent input arrives [206.60ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1289.00ms]
+Sat Jan  2 07:08:47 UTC 2027
+run status 1
+run 7
+Sat Jan  2 07:08:47 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [360.33ms]
+(pass) T3 a 100000 byte line arrives whole [115.43ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [204.69ms]
+(pass) T8 closed input contains the child without acknowledgement [154.29ms]
+(pass) T9 Claude stderr fails reattestation [256.13ms]
+(pass) T10 resize is silent and subsequent input arrives [105.51ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1210.00ms]
+Sat Jan  2 07:08:48 UTC 2027
+run status 1
+run 8
+Sat Jan  2 07:08:48 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [265.07ms]
+(pass) T3 a 100000 byte line arrives whole [173.17ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [208.76ms]
+(pass) T8 closed input contains the child without acknowledgement [123.47ms]
+(pass) T9 Claude stderr fails reattestation [332.61ms]
+(pass) T10 resize is silent and subsequent input arrives [114.88ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1233.00ms]
+Sat Jan  2 07:08:49 UTC 2027
+run status 1
+run 9
+Sat Jan  2 07:08:50 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [264.94ms]
+(pass) T3 a 100000 byte line arrives whole [115.61ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [282.96ms]
+(pass) T8 closed input contains the child without acknowledgement [128.04ms]
+(pass) T9 Claude stderr fails reattestation [256.66ms]
+(pass) T10 resize is silent and subsequent input arrives [110.11ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1173.00ms]
+Sat Jan  2 07:08:51 UTC 2027
+run status 1
+run 10
+Sat Jan  2 07:08:51 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [343.66ms]
+(pass) T3 a 100000 byte line arrives whole [108.41ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [206.49ms]
+(pass) T8 closed input contains the child without acknowledgement [120.66ms]
+(pass) T9 Claude stderr fails reattestation [262.26ms]
+(pass) T10 resize is silent and subsequent input arrives [113.66ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1169.00ms]
+Sat Jan  2 07:08:52 UTC 2027
+run status 1
+run 11
+Sat Jan  2 07:08:52 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [258.12ms]
+(pass) T3 a 100000 byte line arrives whole [154.71ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [211.15ms]
+(pass) T8 closed input contains the child without acknowledgement [135.05ms]
+(pass) T9 Claude stderr fails reattestation [308.12ms]
+(pass) T10 resize is silent and subsequent input arrives [117.17ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1198.00ms]
+Sat Jan  2 07:08:54 UTC 2027
+run status 1
+run 12
+Sat Jan  2 07:08:54 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [268.64ms]
+(pass) T3 a 100000 byte line arrives whole [108.02ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [297.72ms]
+(pass) T8 closed input contains the child without acknowledgement [128.97ms]
+(pass) T9 Claude stderr fails reattestation [257.78ms]
+(pass) T10 resize is silent and subsequent input arrives [112.14ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1188.00ms]
+Sat Jan  2 07:08:55 UTC 2027
+run status 1
+run 13
+Sat Jan  2 07:08:55 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [357.77ms]
+(pass) T3 a 100000 byte line arrives whole [114.55ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [213.35ms]
+(pass) T8 closed input contains the child without acknowledgement [118.88ms]
+(pass) T9 Claude stderr fails reattestation [263.87ms]
+(pass) T10 resize is silent and subsequent input arrives [203.89ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1286.00ms]
+Sat Jan  2 07:08:57 UTC 2027
+run status 1
+run 14
+Sat Jan  2 07:08:57 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [371.34ms]
+(pass) T3 a 100000 byte line arrives whole [117.96ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [210.36ms]
+(pass) T8 closed input contains the child without acknowledgement [126.28ms]
+(pass) T9 Claude stderr fails reattestation [255.88ms]
+(pass) T10 resize is silent and subsequent input arrives [109.23ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1205.00ms]
+Sat Jan  2 07:08:58 UTC 2027
+run status 1
+run 15
+Sat Jan  2 07:08:58 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [247.06ms]
+(pass) T3 a 100000 byte line arrives whole [203.77ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [204.05ms]
+(pass) T8 closed input contains the child without acknowledgement [127.91ms]
+(pass) T9 Claude stderr fails reattestation [322.63ms]
+(pass) T10 resize is silent and subsequent input arrives [107.50ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1227.00ms]
+Sat Jan  2 07:08:59 UTC 2027
+run status 1
+run 16
+Sat Jan  2 07:09:00 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [255.32ms]
+(pass) T3 a 100000 byte line arrives whole [114.16ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [292.39ms]
+(pass) T8 closed input contains the child without acknowledgement [129.12ms]
+(pass) T9 Claude stderr fails reattestation [280.43ms]
+(pass) T10 resize is silent and subsequent input arrives [108.57ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1194.00ms]
+Sat Jan  2 07:09:01 UTC 2027
+run status 1
+run 17
+Sat Jan  2 07:09:01 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [340.93ms]
+(pass) T3 a 100000 byte line arrives whole [104.72ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [199.84ms]
+(pass) T8 closed input contains the child without acknowledgement [114.68ms]
+(pass) T9 Claude stderr fails reattestation [248.74ms]
+(pass) T10 resize is silent and subsequent input arrives [113.93ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1137.00ms]
+Sat Jan  2 07:09:02 UTC 2027
+run status 1
+run 18
+Sat Jan  2 07:09:02 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [251.00ms]
+(pass) T3 a 100000 byte line arrives whole [192.23ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [208.05ms]
+(pass) T8 closed input contains the child without acknowledgement [126.40ms]
+(pass) T9 Claude stderr fails reattestation [314.13ms]
+(pass) T10 resize is silent and subsequent input arrives [102.09ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1208.00ms]
+Sat Jan  2 07:09:04 UTC 2027
+run status 1
+run 19
+Sat Jan  2 07:09:04 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [253.00ms]
+(pass) T3 a 100000 byte line arrives whole [104.54ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [211.30ms]
+(pass) T8 closed input contains the child without acknowledgement [129.81ms]
+(pass) T9 Claude stderr fails reattestation [251.04ms]
+(pass) T10 resize is silent and subsequent input arrives [166.65ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1130.00ms]
+Sat Jan  2 07:09:05 UTC 2027
+run status 1
+run 20
+Sat Jan  2 07:09:05 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [251.40ms]
+(pass) T3 a 100000 byte line arrives whole [112.34ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [200.98ms]
+(pass) T8 closed input contains the child without acknowledgement [122.64ms]
+(pass) T9 Claude stderr fails reattestation [246.98ms]
+(pass) T10 resize is silent and subsequent input arrives [118.83ms]
+
+ 5 pass
+ 1 fail
+ 19 expect() calls
+Ran 6 tests across 1 file. [1068.00ms]
+Sat Jan  2 07:09:06 UTC 2027
+run status 1
+failed runs 20
+Sat Jan  2 07:09:06 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/091-diagnostic.log 731f5d3f6c10cf16bc89abe157d9d44fe8479284931b0fe97bd6f83e25e112e5
+
+~~~~~~~
+cd tui && grep -nE 'env:|PATH|stderr|Bun.spawn' packages/broker/src/pty-host-supervisor.ts && sed -n '260,286p' packages/pty-host/src/main.ts && cp packages/pty-host/test/child-streams.test.ts /private/tmp/m6-c3.WRUooL6p/stream-original && sed -i '' '/const status = await host.exited;/a\
+      console.log("host diagnostic", status, await errors);
+' packages/pty-host/test/child-streams.test.ts && git diff --no-index /private/tmp/m6-c3.WRUooL6p/stream-original packages/pty-host/test/child-streams.test.ts
+ 2:09  5 users, load averages: 2.04 1.78 1.81
+23://   - The write end is a `FileSink` created by `Bun.spawn` with
+63:  readonly env: Readonly<Record<string, string>>;
+432:  const proc = Bun.spawn([BUN_EXECUTABLE, "--no-env-file", HOST_ENTRY], {
+436:    stderr: "pipe",
+438:    env: { ...descriptor.env },
+444:  // deliberate EOF. Stdout/stderr remain the fact and diagnostics channels.
+467:      env: descriptor.env,
+  return false;
+}
+
+export function defaultChildRunningProbe(session: GovernedSession): boolean {
+  const child = session.child;
+  // Bun: killed/exitCode/signalCode reflect a reaped process.
+  if (child.killed) return false;
+  if (child.exitCode !== null || child.signalCode !== null) return false;
+  try {
+    process.kill(child.pid, 0);
+  } catch (err) {
+    // Only ESRCH proves absence. EPERM/EACCES/unknown → still-running
+    // (fail closed toward containment).
+    return classifyKillZeroError(err) !== "absent";
+  }
+  // Entry exists: running or zombie. Only "running" is live-child failure.
+  if (isZombiePid(child.pid)) return false;
+  return true;
+}
+
+function isPtyReadLifecycleError(err: unknown): boolean {
+  return err instanceof PtyReadError || (err instanceof Error && err.name === "PtyReadError");
+}
+
+/**
+ * How the session closer correlates the two independent lifecycle facts
+ * (child termination and PTY termination). Arrival order is not meaningful
+diff --git a/private/tmp/m6-c3.WRUooL6p/stream-original b/packages/pty-host/test/child-streams.test.ts
+index cec679d..43a8967 100644
+--- a/private/tmp/m6-c3.WRUooL6p/stream-original
++++ b/packages/pty-host/test/child-streams.test.ts
+@@ -163,6 +163,7 @@ test("T7 unread input leaves the host clean", async () => {
+         }
+       }
+       const status = await host.exited;
++      console.log("host diagnostic", status, await errors);
+       expect(kinds).toContain("ack");
+       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+       expect(status).toBe(0);
+exit status 1
+~~~~~~~
+
+
+logs/093-diagnostic.log a3810912f6d263f4e3f4ac24eed1e0eab8e94f2f5e9a307b1c996e86012d7743
+
+~~~~~~~
+cd tui || exit 1
+export PATH="/Users/michaeldaley/.bun/bin:$PATH"
+[[ $(command -v bun) = /Users/michaeldaley/.bun/bin/bun && $(command -v bunx) = /Users/michaeldaley/.bun/bin/bunx && $(readlink /Users/michaeldaley/.bun/bin/bunx) = bun && $(shasum -a 256 /Users/michaeldaley/.bun/bin/bun) = "35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun" ]] || exit 1
+bun test packages/pty-host/test/child-streams.test.ts
+ 2:26  up  6:31, 5 users, load averages: 1.64 1.55 1.63
+Sat Jan  2 07:26:38 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [334.03ms]
+(pass) T5 signalled close waits for settlement [165.49ms]
+(pass) T6 held streams fail closed and release after host termination [308.41ms]
+(pass) T6 held streams fail closed and release after voluntary exit [202.75ms]
+host diagnostic 1 244 |       // fails closed toward running.
+245 |       return false;
+246 |     }
+247 |   }
+248 |   if (process.platform === "darwin") {
+249 |     const result = Bun.spawnSync(["ps", "-o", "state=", "-p", String(pid)], {
+                             ^
+error: Executable not found in $PATH: "ps"
+  path: "ps",
+ errno: -2,
+  code: "ENOENT"
+
+      at isZombiePid (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/src/main.ts:249:24)
+      at defaultChildRunningProbe (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/src/main.ts:276:7)
+      at onPtySettled (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/src/main.ts:527:10)
+      at runSteadyState (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/src/main.ts:572:13)
+      at async main (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/src/main.ts:778:9)
+
+Bun v1.4.2 (macOS arm64)
+
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       console.log("host diagnostic", status, await errors);
+167 |       expect(kinds).toContain("ack");
+168 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ready",
++   "ack",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:168:31)
+(fail) T7 unread input leaves the host clean [165.13ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [1210.00ms]
+Sat Jan  2 07:26:40 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/094-restore.log 9156875998656c9e3f6a88aa3a4c99b1b322b07718345198ec8e3812d39ed950
+
+~~~~~~~
+cp /private/tmp/m6-c3.WRUooL6p/stream-original tui/packages/pty-host/test/child-streams.test.ts && git diff --no-index /private/tmp/m6-c3.WRUooL6p/stream-original tui/packages/pty-host/test/child-streams.test.ts && awk '/^SOURCE /{use=($0~/DEC-20261123-01-madv/)} use && /^B21\./{show=1} /^B22\./{show=0} use && show {print}' logs/033-decisions.log && git -C tui grep -nE 'PATH:|PATH =' -- test/phase3b/preflight-input.ts packages/pty-host/test/main-guard.test.ts packages/broker/test/pty-host-supervisor.test.ts
+ 2:26  5 users, load averages: 1.99 1.63 1.66
+B21. **Tests and breaks.** Each test is named for what it proves, uses stand-in executables or synthetic streams, and is shown failing on a deliberate break of the code or value it guards, after which the break is restored. No test or evidence script reads my home's governed or personal configuration folders, the managed-settings folders of either operating system, or any real key: each takes disposable folders as the working directory and folders of B16, uses a `TMPDIR` made for it outside `/tmp` and `/var/tmp`, and has an approved `PATH` that holds only folders of stand-ins; the preflight input may carry my real home path as a string that nothing reads. They prove:
+1. for each surface, a healthy start: composition, both probes, the attestation and the `present` callback, in the order of Phase 3A design §2.1, with a transcript kept as offline evidence;
+2. a barrier failure that exits nonzero naming the component, with a transcript;
+3. for each surface, each attestation failure of B17 item 4: a wrong model; for `claude-code` also an unsupported version, a provider other than `firstParty`, and a `result` that is an error or has `is_error` true; a missing, malformed or duplicate event; an echoed input line; the deadline passing; a cancellation, after which the timer is cleared, the subscription closed and the child group ended; a tool call; a round-trip beyond the limit; and a write beyond the budget of B20 item 1, made by invoking, for one start, the attester composition installs a second time; each with its typed failure, and transcripts of an attestation failure and of a fallback;
+4. for each surface, the handover of B17 item 1: a read that ends the attestation's `result` and begins a later event, whose rest arrives in the next read, gives the continuous monitor that event whole; a failure the monitor finds before activation fails the build as `reattestation_failed`; for `claude-code`, that a later response naming another model, or the fallback event, ends the session as `identity_mismatch` (plan §2D item 12); and for `madv-surface`, that a later response failing the parser's checks ends the session with the reason B17 item 4 names, and that only the attestation message carries `no_tools`;
+5. the exact bytes each encoder writes for a fixed message, both forms of madv-surface's included;
+6. each detector of B16 item 4;
+7. that composition passes preflight the user, managed, project and local settings sources, and that a refused project or local file in a child's working directory stops the start (B16 item 5);
+8. `managedSettingsDirectory` with `darwin`, `linux` and another value, and with `process.platform`, comparing the returned path only and reading nothing there, and each stop of B18 (`DEC-20261119-02` B5);
+9. the validator of B19: each key of its items 1 to 6 passes with each value it allows; synthetic files with the keys and values A14 records for each host, built in the test, pass, the Ubuntu one with an envelope whose `claude-code` model is `claude-fable-5-2`; and each other key, and each other value of those keys, fails;
+10. for the first ADVISORY finding of A8, that a `model_response` naming a Claude id, and one of an unknown family, each without `response_id`, give `model_refused` and `domain_unresolved`, so that moving the `response_id` check first fails;
+11. for the second, the `required` and `secret` attribute of every variable of `madv-surface-v1`, so that turning the requirement of `MINIMAX_API_KEY` off fails; that break is made in `packages/supervisor/src/environment.ts`;
+12. by a test under `test/phase3b/`, that no file under `apps/` imports the internal test seam of `build.ts` or of `preflight.ts`, and that `runTransactionalBuild(input)` with no attester still fails as the base's tests require.
+If the builder declines a break, it records that in one line and goes on, and I make the break at its last commit before the push.
+
+packages/broker/test/pty-host-supervisor.test.ts:166:    PATH: process.env.PATH ?? "",
+packages/broker/test/pty-host-supervisor.test.ts:1067:    env: { PATH: "/bin:/usr/bin" },
+packages/broker/test/pty-host-supervisor.test.ts:1326:    PATH: "/bin:/usr/bin",
+packages/broker/test/pty-host-supervisor.test.ts:1404:    env: { PATH: "/bin:/usr/bin" },
+packages/broker/test/pty-host-supervisor.test.ts:1464:    env: { PATH: "/usr/bin:/bin" },
+packages/broker/test/pty-host-supervisor.test.ts:1516:    env: { PATH: "/usr/bin:/bin" },
+packages/broker/test/pty-host-supervisor.test.ts:1562:    env: { PATH: "/usr/bin:/bin" },
+packages/broker/test/pty-host-supervisor.test.ts:1601:    env: { PATH: "/usr/bin:/bin" },
+packages/pty-host/test/main-guard.test.ts:237:      env: { MADV_LAUNCH_PATH: sentinel.scriptPath, MADV_RUNTIME_DIR: "/tmp" },
+packages/pty-host/test/main-guard.test.ts:254:      env: { MADV_LAUNCH_PATH: sentinel.scriptPath },
+test/phase3b/preflight-input.ts:34:      PATH: f.bin, TMPDIR: f.temp, CLAUDE_CONFIG_DIR: config, MINIMAX_API_KEY: "M1-SYNTHETIC-CANARY" },
+exit status 0
+~~~~~~~
+
+
+### Halt 1 and signed resume
+
+Report pr/m6-c3-halt-1-report.md SHA-256 11c5d6a68590e7ec429071227d0c0d5d969687ba0330179068c6d965e662e548. B18 required a ruling because the lookup at starting line 252 was outside B15 item 1. DEC-20261231-01 Addendum 1, resume message 1, SHA-256 0b0962295f1f01082f74a22d21b66f553e6e270d506caf5537a9f48677efae42 as received without a final newline, fb417cc9a4e0b8ff4322c7c66206bdd1e64921d214165a744fb930a4d2ba4a5b with one final LF, transcribed in 105. No round or verdict. Identity unchanged. Logs 099–104 confirmed the prompt manifest and contents, CLI, runtime, head and working tree before resuming.
+
+B1 authorizes main.ts lines 251–259. The existing single-child lookup uses /bin/ps and treats inability to start it as no proof of a zombie. B2 gives terminal.ts EXIT_AFTER_EOF_MS of 1000. After both normal EOFs the first of child exit and the timer completes the join. Cancellation bypasses that wait. A read failure rejects directly. B3 adds T13, T14 and K12, K13 after K8. T14 alone exercises that real bound per run. B4 requires twenty clean runs of each file. B5 adds the limitation below and accepts the two restores. B6 replaces delivery version 7 with 8. B7 reserves filing to the verdict act. The drafting assistant's trials supply no build evidence.
+
+
+logs/097-scope.log eb5dd73230d7c0b3df30a100653ed3b4b1cf1fca6871698a78f0e290adfd6572
+
+~~~~~~~
+git -C tui rev-parse HEAD && git -C tui status --porcelain --untracked-files=all && git -C tui show HEAD:packages/pty-host/src/main.ts | awk 'NR>=235 && NR<=282 || NR>=549 && NR<=572 {print NR,$0}' && git -C tui diff -U0 -- packages/pty-host/src/main.ts | grep '^@@' && shasum -a 256 logs/08[45789]-*.log logs/09[0-6]-*.log
+ 2:27  5 users, load averages: 3.59 2.14 1.85
+4e25ddffb38f4e9c3361a0f5d98e0bcfd3d6b2af
+ M packages/pty-host/src/main.ts
+ M packages/pty-host/src/terminal.ts
+ M packages/pty-host/test/main-guard.test.ts
+ M test/phase3a/environment-equality.test.ts
+ M test/phase3a/fixture-adapters.ts
+ M test/phase3a/harness-lifecycle.test.ts
+ M test/phase3b/dispatch.test.ts
+ M test/phase3b/end-stand-in.ts
+ M test/phase3b/m2-offline.ts
+ M test/phase3b/m4-stand-in.ts
+ M test/phase3b/pty-input-echo.test.ts
+ M test/phase3b/scenarios.ts
+ M test/phase3b/stand-in.ts
+ M test/phase3b/transport-stand-in.ts
+ M test/phase3b/transport.ts
+ M test/phase3b/unbridged-stand-in.ts
+?? packages/pty-host/test/child-streams.test.ts
+?? test/phase3b/m6-correction-3.test.ts
+235 export function isMacOsZombiePsState(state: string): boolean {
+236   return state.trimStart().startsWith("Z");
+237 }
+238
+239 function isZombiePid(pid: number): boolean {
+240   if (process.platform === "linux") {
+241     try {
+242       const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+243       return parseLinuxProcStatState(stat) === "Z";
+244     } catch {
+245       // Cannot read stat after kill(0) succeeded: do not claim "zombie"
+246       // (which would force not-running). Treat as not-zombie so the probe
+247       // fails closed toward running.
+248       return false;
+249     }
+250   }
+251   if (process.platform === "darwin") {
+252     const result = Bun.spawnSync(["ps", "-o", "state=", "-p", String(pid)], {
+253       stdout: "pipe",
+254       stderr: "ignore",
+255     });
+256     if (result.exitCode !== 0) return false;
+257     const state = new TextDecoder().decode(result.stdout as Uint8Array).trim();
+258     return isMacOsZombiePsState(state);
+259   }
+260   // Unknown platform: cannot discriminate zombies. Treat as not-zombie so
+261   // kill(0) success is interpreted as running (fail closed toward
+262   // containment if the PTY is already gone).
+263   return false;
+264 }
+265
+266 export function defaultChildRunningProbe(session: GovernedSession): boolean {
+267   const child = session.child;
+268   // Bun: killed/exitCode/signalCode reflect a reaped process.
+269   if (child.killed) return false;
+270   if (child.exitCode !== null || child.signalCode !== null) return false;
+271   try {
+272     process.kill(child.pid, 0);
+273   } catch (err) {
+274     // Only ESRCH proves absence. EPERM/EACCES/unknown → still-running
+275     // (fail closed toward containment).
+276     return classifyKillZeroError(err) !== "absent";
+277   }
+278   // Entry exists: running or zombie. Only "running" is live-child failure.
+279   if (isZombiePid(child.pid)) return false;
+280   return true;
+281 }
+282
+549   async function onPtySettled(kind: "pty_closed" | "pty_read_error", err?: Error): Promise<void> {
+550     if (childExitedObserved) {
+551       // Both facts present (either order). Join succeeds; EIO is fine.
+552       await close({ announce: false, signal: false, ptyPath: "pty_already_settled_success" });
+553       return;
+554     }
+555     if (!isChildRunning(session)) {
+556       // Child is not running (reaped, fully gone, or zombie). Await the
+557       // authoritative exited promise — however many turns that takes — then
+558       // complete the successful join. No containment.
+559       await session.child.exited;
+560       childExitedObserved = true;
+561       await close({ announce: false, signal: false, ptyPath: "pty_already_settled_success" });
+562       return;
+563     }
+564     // PTY gone beneath an authoritatively live child: fail closed once.
+565     const detail =
+566       kind === "pty_read_error" && err
+567         ? `PTY read error while child still running: ${err.message}`
+568         : "PTY closed while child still running";
+569     process.stderr.write(`pty-host: ${detail}; containing the child and failing closed\n`);
+570     process.exitCode = 1;
+571     await close({ announce: false, signal: true, ptyPath: "pty_already_settled_failure" });
+572   }
+@@ -134,6 +134,3 @@ export function makeOutputPipeline(): {
+@@ -436,23 +433,2 @@ export function makeSessionCloser(
+@@ -479,8 +455,4 @@ export function makeSessionCloser(
+@@ -709,16 +681,2 @@ export async function runSteadyState(
+4edf7a8c6da7ae4316cebb8167636907254cf36094e0af565fd34b41201948ce  logs/084-wait.log
+a68b968300261f984f34c1829518a589924ce4e009ce91775d61fefb923fa775  logs/085-c1.log
+311468490d092af37ec28716dc82c24b6ea0c3bcbf22f095698b533586b7dd32  logs/087-wait.log
+56357da495bd5741e6b340729202aa13e85d352ebb1b95528953c5098e28464d  logs/088-before.log
+193e9833cb0a302af83591abfa16a0f0ed285b9dddec2421f4ea58cc7de31e17  logs/089-wait.log
+dd5a62b3b981311bed8e5004abcc754c2910f24f3698a9d6bd9be2d793032c2d  logs/090-before.log
+731f5d3f6c10cf16bc89abe157d9d44fe8479284931b0fe97bd6f83e25e112e5  logs/091-diagnostic.log
+a0f728109df0ee2d20a6746431350167e5261623a7907f2f0b02620caaabbc30  logs/092-wait.log
+a3810912f6d263f4e3f4ac24eed1e0eab8e94f2f5e9a307b1c996e86012d7743  logs/093-diagnostic.log
+9156875998656c9e3f6a88aa3a4c99b1b322b07718345198ec8e3812d39ed950  logs/094-restore.log
+7054a7be0f29c9bd47fbcb1bbb5e76b0c0ddb97add4af8feccb42148020c69e0  logs/095-lifecycle.log
+85c1158ac9c1f91b46243fee02fed29765f8077cf6647ff42c9ee37e536e9260  logs/096-live-child.log
+exit status 0
+~~~~~~~
+
+
+B11 item 1. Log 109 had seven passes including T7, T13 and T14 but command status 1. In T6 I restored an undefined exit code after exercising status 1. I applied the existing test pattern in 110, restoring zero when previously undefined, in 111. No assertion changed. Logs 113 and 115 each contain fifty consecutive isolated passes with status zero, including the twenty required by B4. This also verifies the fixes to T4 and T7. The load wait precedes each loop command, with each iteration timed and logged separately inside it. I used combined wait and test approvals with separate logs where indicated by consecutive wait and run logs. K1 used separate wait commands. No second load interval, request to quiet the host or repeat to obtain a pass was needed.
+
+B11 item 5. The C1 staging range included a blank path and omitted terminal.ts. Git rejected the blank path in 117. I staged terminal.ts and verified the complete list in 118 before committing. The context search in 180 found no matching example and returned 1. Logs 181–184 supplied the types and constraints.
+
+B11 item 1. C2 used fixed supervisor answers to compose failures and a fixed composition answer to exercise startCommand. Its storage root, capabilities and executable paths are disposable. T12 uses detail from an actual offline stand-in failure. Logs 187 and 189 show the first type check and failed tests. Repeated setup in each test attempted to create the same exclusive capability records twice. I moved setup to once per fixture in 190. TypeScript and the file passed in 191 and 193 without assertion changes. The full run followed both commits and all breaks.
+
+
+logs/109-verify.log 6194a56b60a213b86f4139bdf0a4a4349344fd35a7ce35c3709540b0c73e0fc4
+
+~~~~~~~
+for run in {1..50}; do
+print "run $run"; uptime; date -u
+(
+cd tui || exit 1
+export PATH="/Users/michaeldaley/.bun/bin:$PATH"
+[[ $(command -v bun) = /Users/michaeldaley/.bun/bin/bun && $(command -v bunx) = /Users/michaeldaley/.bun/bin/bunx && $(readlink /Users/michaeldaley/.bun/bin/bunx) = bun && $(shasum -a 256 /Users/michaeldaley/.bun/bin/bun) = "35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun" ]] || exit 1
+bun test packages/pty-host/test/child-streams.test.ts
+)
+rc=$?; date -u; print "run status $rc"
+(( rc == 0 )) || exit $rc
+done
+ 3:52  up  7:57, 5 users, load averages: 1.71 1.53 1.56
+Sat Jan  2 08:52:43 UTC 2027
+run 1
+ 3:52  up  7:57, 5 users, load averages: 1.71 1.53 1.56
+Sat Jan  2 08:52:43 UTC 2027
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [282.67ms]
+(pass) T5 signalled close waits for settlement [155.32ms]
+(pass) T6 held streams fail closed and release after host termination [203.24ms]
+(pass) T6 held streams fail closed and release after voluntary exit [238.63ms]
+(pass) T7 unread input leaves the host clean [141.98ms]
+(pass) T13 streams close before a voluntary exit and the host joins [344.37ms]
+(pass) T14 a live child with both streams closed is contained [1175.34ms]
+
+ 7 pass
+ 0 fail
+ 26 expect() calls
+Ran 7 tests across 1 file. [2.56s]
+Sat Jan  2 08:52:46 UTC 2027
+run status 1
+Sat Jan  2 08:52:46 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/111-cleanup.log 2cf7e783b4654a75bc65cf0d866a8d34ece12ded58ef25e9ac012c5cf4ee6389
+
+~~~~~~~
+sed -i '' 's/process.exitCode = previous;/process.exitCode = previous === undefined ? 0 : previous;/' tui/packages/pty-host/test/child-streams.test.ts && grep -n 'process.exitCode' tui/packages/pty-host/test/child-streams.test.ts
+ 3:52  5 users, load averages: 1.78 1.56 1.56
+39:  const out = process.stdout.write, err = process.stderr.write, previous = process.exitCode;
+49:    return { facts, errors, status: process.exitCode };
+53:    process.exitCode = previous === undefined ? 0 : previous;
+exit status 0
+~~~~~~~
+
+
+logs/189-c2.log 360dcd07fe473b52b1fc54618c3e18621da74fb0b72dbf3c00f9fd636671dee1
+
+~~~~~~~
+cd tui || exit 1
+export PATH="/Users/michaeldaley/.bun/bin:$PATH"
+[[ $(command -v bun) = /Users/michaeldaley/.bun/bin/bun && $(command -v bunx) = /Users/michaeldaley/.bun/bin/bunx && $(readlink /Users/michaeldaley/.bun/bin/bunx) = bun && $(shasum -a 256 /Users/michaeldaley/.bun/bin/bun) = "35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun" ]] || exit 1
+bun test test/phase3b/m6-correction-3.test.ts
+ 7:50  up 11:55, 5 users, load averages: 1.97 1.64 1.49
+Sat Jan  2 12:50:20 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [376.10ms]
+(pass) T3 a 100000 byte line arrives whole [155.70ms]
+(pass) T4 both streams precede drained and exited [235.09ms]
+(pass) T8 closed input contains the child without acknowledgement [239.93ms]
+(pass) T9 Claude stderr fails reattestation [287.97ms]
+(pass) T10 resize is silent and subsequent input arrives [141.90ms]
+50 |   const entry = capabilityRecordFilename(parsed);
+51 |   const file = join(directory, entry);
+52 |   try {
+53 |     writeFileSync(file, `${JSON.stringify(parsed)}\n`, { flag: "wx", mode: 0o600 });
+54 |   } catch (error) {
+55 |     throw new CapabilityStoreError((error as NodeJS.ErrnoException).code === "EEXIST" ? "exists" : "invalid_root", entry);
+               ^
+CapabilityStoreError: capability store rejected: exists (2027-01-02T12:50:22.320Z-a9a2fb967c051c88814ac1a0964885be49c0ff6cfb0dc4e90c2bfdb7fc3e31aa-linux-6487918628cb1d797efdf19553d5fb5d5bcb37257d6611cc3686ba5b67d941bb.json)
+  kind: "exists",
+ entry: "2027-01-02T12:50:22.320Z-a9a2fb967c051c88814ac1a0964885be49c0ff6cfb0dc4e90c2bfdb7fc3e31aa-linux-6487918628cb1d797efdf19553d5fb5d5bcb37257d6611cc3686ba5b67d941bb.json",
+
+      at writeCapabilityRecord (/Users/michaeldaley/builds/m6-c3/tui/packages/storage/src/capability-store.ts:55:11)
+      at offlinePreflight (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/preflight-input.ts:18:5)
+      at composeFailure (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:117:17)
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:181:28)
+(fail) T11 start reports known failures in both forms [61.89ms]
+50 |   const entry = capabilityRecordFilename(parsed);
+51 |   const file = join(directory, entry);
+52 |   try {
+53 |     writeFileSync(file, `${JSON.stringify(parsed)}\n`, { flag: "wx", mode: 0o600 });
+54 |   } catch (error) {
+55 |     throw new CapabilityStoreError((error as NodeJS.ErrnoException).code === "EEXIST" ? "exists" : "invalid_root", entry);
+               ^
+CapabilityStoreError: capability store rejected: exists (2027-01-02T12:50:22.646Z-a9a2fb967c051c88814ac1a0964885be49c0ff6cfb0dc4e90c2bfdb7fc3e31aa-linux-6487918628cb1d797efdf19553d5fb5d5bcb37257d6611cc3686ba5b67d941bb.json)
+  kind: "exists",
+ entry: "2027-01-02T12:50:22.646Z-a9a2fb967c051c88814ac1a0964885be49c0ff6cfb0dc4e90c2bfdb7fc3e31aa-linux-6487918628cb1d797efdf19553d5fb5d5bcb37257d6611cc3686ba5b67d941bb.json",
+
+      at writeCapabilityRecord (/Users/michaeldaley/builds/m6-c3/tui/packages/storage/src/capability-store.ts:55:11)
+      at offlinePreflight (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/preflight-input.ts:18:5)
+      at composeFailure (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:117:17)
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:201:28)
+(fail) T12 start excludes execution ids and invalid pairs [325.05ms]
+
+ 6 pass
+ 2 fail
+ 30 expect() calls
+Ran 8 tests across 1 file. [1.84s]
+Sat Jan  2 12:50:22 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/190-fixture.log ae64475aa8f82c17bfe92c256a29941d47b841a51f6df48e6f4f69bb989956fc
+
+~~~~~~~
+p=tui/test/phase3b/m6-correction-3.test.ts
+sed -i '' -e 's/async function composeFailure(f: Offline, detail/async function composeFailure(f: Offline, input: supervisor.PreflightInput, detail/' -e '/^  const input = offlinePreflight(f);$/d' -e '/^    for (const \[surface, cause\]/i\
+    const input = offlinePreflight(f);
+' -e '/^    const result = await render(f, await composeFailure/i\
+    const input = offlinePreflight(f);
+' -e 's/composeFailure(f, /composeFailure(f, input, /g' -e 's/composeFailure(f)/composeFailure(f, input)/g' "$p" && grep -nE 'composeFailure|offlinePreflight|expect\(result.human|expect\(await render' "$p"
+ 7:50  5 users, load averages: 1.90 1.64 1.49
+12:import { offlinePreflight } from "./preflight-input";
+116:async function composeFailure(f: Offline, input: supervisor.PreflightInput, detail?: string): Promise<Outcome> {
+178:    const input = offlinePreflight(f);
+181:      const result = await composeFailure(f, input, "step=reattest execution=private failure=reattestation_failed surface=" + surface + " cause=" + cause);
+182:      expect(await render(f, result)).toEqual(expected("reattest", "reattestation_failed", surface, cause));
+184:    expect(await render(f, await composeFailure(f, input))).toEqual(expected("preflight", "home_mismatch"));
+185:    expect(await render(f, { exitCode: 1, component: "present", detail: "private" })).toEqual(expected("present"));
+194:    const input = offlinePreflight(f);
+195:    const result = await render(f, await composeFailure(f, input, offline.detail));
+196:    expect(result.human.stderr).not.toContain("builder");
+202:      const answer = await composeFailure(f, input, "step=reattest execution=private failure=reattestation_failed" + suffix);
+203:      expect(await render(f, answer)).toEqual(expected("reattest", "reattestation_failed"));
+exit status 0
+~~~~~~~
+
+
+logs/193-c2.log e1cc74b63dff216eb0dea00d302da564156b5eda23f9764869adcfdefb90f311
+
+~~~~~~~
+cd tui || exit 1
+export PATH="/Users/michaeldaley/.bun/bin:$PATH"
+[[ $(command -v bun) = /Users/michaeldaley/.bun/bin/bun && $(command -v bunx) = /Users/michaeldaley/.bun/bin/bunx && $(readlink /Users/michaeldaley/.bun/bin/bunx) = bun && $(shasum -a 256 /Users/michaeldaley/.bun/bin/bun) = "35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun" ]] || exit 1
+bun test test/phase3b/m6-correction-3.test.ts
+ 7:54  up 12 hrs, 5 users, load averages: 1.27 1.53 1.48
+Sat Jan  2 12:54:57 UTC 2027
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [345.71ms]
+(pass) T3 a 100000 byte line arrives whole [114.50ms]
+(pass) T4 both streams precede drained and exited [212.90ms]
+(pass) T8 closed input contains the child without acknowledgement [118.79ms]
+(pass) T9 Claude stderr fails reattestation [280.92ms]
+(pass) T10 resize is silent and subsequent input arrives [126.85ms]
+(pass) T11 start reports known failures in both forms [64.07ms]
+(pass) T12 start excludes execution ids and invalid pairs [332.31ms]
+
+ 8 pass
+ 0 fail
+ 68 expect() calls
+Ran 8 tests across 1 file. [1.61s]
+Sat Jan  2 12:54:58 UTC 2027
+exit status 0
+~~~~~~~
+
+### B14 proof table including Addendum 1 B3
+
+| B14 row | Test | Break |
+| --- | --- | --- |
+| 1 | T1 child leads its group without a terminal on any descriptor | K1 |
+| 13 | T13 streams close before a voluntary exit and the host joins | K12 |
+| 14 | T14 a live child with both streams closed is contained | K13 |
+| 5 | T5 signalled close waits for settlement | K3 |
+| 6 | T6 held streams fail closed and release after host termination | K4 |
+| 6 | T6 held streams fail closed and release after voluntary exit | K4 |
+| 7 | T7 unread input leaves the host clean | K5 |
+| 10 | T10 resize is silent and subsequent input arrives | K8 |
+| 11 | T11 start reports known failures in both forms | K9 |
+| 12 | T12 start excludes execution ids and invalid pairs | K10 and K11 |
+| 2 | T2 both surfaces attest and reach presentation | K1 |
+| 3 | T3 a 100000 byte line arrives whole | K1 |
+| 4 | T4 both streams precede drained and exited | K2 |
+| 8 | T8 closed input contains the child without acknowledgement | K6 |
+| 9 | T9 Claude stderr fails reattestation | K7 |
+
+### B11 item 4 deliberate breaks
+
+Each diff was local to one production file. The following records give the diff, test results for the entire file including collateral failures, assertion locations, and the empty file status and matching working and committed hashes after restoration. Runtime and wait logs immediately precede the tests in the index. All targets failed at their guarded assertion. None declined.
+
+#### K1
+
+Original terminal. T2 and T3 caught start refusal and a damaged line. T1 timed out waiting for the old terminal callback before its descriptor assertion, so this attempt was inconclusive for T1. T5 and T14 also timed out. Bun reported killing a dangling process.
+
+logs/120-K1-diff.log 3b43a2391db335cb56ddb9325e6527de9b54e3c222efdbe3f9c378c4f3e4e730
+
+~~~~~~~
+diff --git a/packages/pty-host/src/terminal.ts b/packages/pty-host/src/terminal.ts
+index 25c0a77..9009665 100644
+--- a/packages/pty-host/src/terminal.ts
++++ b/packages/pty-host/src/terminal.ts
+@@ -1,5 +1,26 @@
+-// The frame protocol retains the terminal names for a child on three pipes.
+-// Only legacy terminal lifecycle errors represent normal Linux PTY closure.
++// packages/pty-host/src/terminal.ts
++// Minimal Bun.Terminal wrapper: one PTY, one governed child. No workspace
++// imports — private infrastructure, closed operation set only.
++
++/**
++ * `Bun.Terminal`'s `exit` callback reports PTY lifecycle status, not the
++ * subprocess exit code: `exitCode === 0` is a clean EOF, `exitCode === 1` is
++ * a PTY read error. A read error is not a successful closure and must not
++ * be treated as one.
++ *
++ * Authoritative contract (bun-types 1.3.14, bun.d.ts:7789): "Callback invoked
++ * when the PTY stream closes (EOF or read error). Note: exitCode is a PTY
++ * lifecycle status (0=clean EOF, 1=error), NOT the subprocess exit code. Use
++ * Subprocess.exited or onExit callback for actual process exit information."
++ *
++ * Corroborating spike evidence (test/phase3a/spike/bun-terminal-spike.ts,
++ * descriptor-hygiene criterion): the same child (`/bin/cat`, which exits 0)
++ * reports `code:0` (EOF) on macOS and `code:1` (EIO on the slave read) on
++ * Linux — the reported value tracks the PTY's read representation, not the
++ * child's exit code. The child's authoritative exit code is read from
++ * `Bun.Subprocess.exitCode`/`signalCode` after reaping, never from this
++ * callback.
++ */
+ export class PtyReadError extends Error {
+   constructor(exitCode: number, signal: string | null) {
+     super(`PTY lifecycle reported a read error (exitCode=${exitCode}, signal=${signal ?? "null"})`);
+@@ -8,75 +29,58 @@ export class PtyReadError extends Error {
+ }
+
+ export interface GovernedSession {
+-  readonly terminal: {
+-    write(bytes: Uint8Array): void;
+-    resize(cols: number, rows: number): void;
+-    close(): void;
+-  };
++  readonly terminal: Bun.Terminal;
+   readonly child: Bun.Subprocess;
+   // A `detached: true` spawn makes the child the leader of its own new
+   // process group, so its pgid equals its pid at spawn time.
+   readonly pgid: number;
+-  // Independent of child reaping. Both streams must reach EOF for success.
++  /**
++   * Settles once `Bun.Terminal`'s own `exit` lifecycle callback fires — PTY
++   * EOF/read closure, which is distinct from `Bun.Subprocess.exited` (child
++   * process reaping) and, empirically, fires strictly after every `data`
++   * callback the PTY will ever deliver. This is the only reliable "no
++   * further output callback can occur" signal; a fixed quiet interval since
++   * the last callback is not — it can only prove nothing has arrived *yet*,
++   * never that nothing more will.
++   *
++   * Resolves only on a clean EOF (`exitCode === 0`); rejects with
++   * `PtyReadError` on a PTY read error (`exitCode === 1`) — a non-clean
++   * lifecycle result is not a successful closure.
++   */
+   readonly ptyClosed: Promise<void>;
+ }
+
+-const EXIT_AFTER_EOF_MS = 1000;
+-
+ export function spawnGoverned(
+   path: string,
+   argv: readonly string[],
+   env: Readonly<Record<string, string>>,
+   onOutput: (bytes: Uint8Array) => void,
+ ): GovernedSession {
++  let resolvePtyClosed: () => void = () => {};
++  let rejectPtyClosed: (err: Error) => void = () => {};
++  const ptyClosed = new Promise<void>((resolve, reject) => {
++    resolvePtyClosed = resolve;
++    rejectPtyClosed = reject;
++  });
++
++  const terminal = new Bun.Terminal({
++    cols: 80,
++    rows: 24,
++    name: "xterm-256color",
++    data: (_terminal, chunk) => onOutput(chunk),
++    exit: (_terminal, exitCode, signal) => {
++      if (exitCode === 0) {
++        resolvePtyClosed();
++      } else {
++        rejectPtyClosed(new PtyReadError(exitCode, signal));
++      }
++    },
++  });
++  terminal.localFlags &= ~8; // ECHO on macOS and Linux.
+   const child = Bun.spawn([path, ...argv], {
+-    stdin: "pipe", stdout: "pipe", stderr: "pipe",
++    terminal,
+     detached: true,
+     env: { ...env },
+   });
+-  const stdout = child.stdout.getReader();
+-  const stderr = child.stderr.getReader();
+-  let closed = false;
+-  async function forward(reader: typeof stdout): Promise<void> {
+-    for (;;) {
+-      const { done, value } = await reader.read();
+-      if (done || closed) return;
+-      onOutput(value);
+-    }
+-  }
+-  // EOF can precede reaping. Give the exit observer a bounded opportunity
+-  // to join, then let the host check liveness. Cancellation skips the wait.
+-  const ptyClosed = Promise.all([forward(stdout), forward(stderr)]).then(async () => {
+-    if (closed) return;
+-    let timer: ReturnType<typeof setTimeout> | undefined;
+-    try {
+-      await Promise.race([
+-        child.exited,
+-        new Promise<void>(resolve => { timer = setTimeout(resolve, EXIT_AFTER_EOF_MS); }),
+-      ]);
+-    } finally { clearTimeout(timer); }
+-  });
+-
+-  // FileSink can throw before returning or reject later with bytes pending.
+-  // A later failure cannot retract an ack. Refuse all subsequent input.
+-  let failed = false;
+-  function observe(result: number | Promise<number> | void): void {
+-    if (result instanceof Promise) void result.catch(() => { failed = true; });
+-  }
+-  const terminal = {
+-    write(bytes: Uint8Array) {
+-      if (closed || failed) throw new Error("child input closed");
+-      observe(child.stdin.write(bytes));
+-      observe(child.stdin.flush());
+-    },
+-    resize() { /* A pipe has no window. */ },
+-    close() {
+-      if (closed) return;
+-      closed = true;
+-      void stdout.cancel().catch(() => {});
+-      void stderr.cancel().catch(() => {});
+-      try { observe(child.stdin.end()); } catch { failed = true; }
+-    },
+-  };
+   return { terminal, child, pgid: child.pid, ptyClosed };
+ }
+Sat Jan  2 08:59:25 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/123-K1-streams.log 992dd31147e2464c18e57b0fa3d6e0f8ea991eadacca2e4dcea53e9709f82203
+
+~~~~~~~
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(fail) T1 child leads its group without a terminal on any descriptor [5000.49ms]
+  ^ this test timed out after 5000ms.
+(fail) T5 signalled close waits for settlement [5001.54ms]
+  ^ this test timed out after 5000ms.
+(pass) T6 held streams fail closed and release after host termination [215.68ms]
+(pass) T6 held streams fail closed and release after voluntary exit [185.75ms]
+162 |           if (fact.kind === "ack" && fact.ofKind === "input") writeFileSync(join(f.work, "end"), "");
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "ack",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:167:31)
+(fail) T7 unread input leaves the host clean [3213.70ms]
+222 |   } finally { f.dispose(); }
+223 | }
+224 |
+225 | test("T13 streams close before a voluntary exit and the host joins", async () => {
+226 |   const result = await earlyEof(false);
+227 |   expect(result.kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "launched",
++   "ready",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:227:34)
+(fail) T13 streams close before a voluntary exit and the host joins [3362.36ms]
+killed 1 dangling process
+(fail) T14 a live child with both streams closed is contained [5001.59ms]
+  ^ this test timed out after 5000ms.
+
+ 2 pass
+ 5 fail
+ 14 expect() calls
+Ran 7 tests across 1 file. [22.00s]
+Sat Jan  2 09:00:43 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/125-K1-offline.log df3fa74b01e9b33bfef610b852e64e86bc2a104629c6e2733f4623f3f7d136fb
+
+~~~~~~~
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+32 |   } finally { f.dispose(); }
+33 | }
+34 |
+35 | test("T2 both surfaces attest and reach presentation", async () => {
+36 |   const result = await runOfflineScenario("healthy");
+37 |   expect(result.code).toBe(0);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:37:23)
+(fail) T2 both surfaces attest and reach presentation [284.37ms]
+52 |     });
+53 |     setTimeout(() => process.exit(2), 1500);
+54 |   `, (host, event) => {
+55 |     if (event === "ready") host.send({ kind: "input", bytes: new TextEncoder().encode("a".repeat(99999) + "\n") });
+56 |   });
+57 |   expect(result.text).toBe("100000");
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: "100000"
+(lines omitted)
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:57:23)
+(fail) T3 a 100000 byte line arrives whole [4627.89ms]
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+68 |   expect(result.events.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "output",
++   "output",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:68:35)
+(fail) T4 both streams precede drained and exited [3229.63ms]
+75 |     await Bun.sleep(1500);
+76 |   `, (host, event, text) => {
+77 |     if (event === "output" && text === "closed") host.send({ kind: "input", bytes: Uint8Array.of(65) });
+78 |   });
+79 |   expect(result.text).toBe("closed");
+80 |   expect(result.events).not.toContain("ack input");
+                                 ^
+error: expect(received).not.toContain(expected)
+
+Expected to not contain: "ack input"
+Received: [ "launched", "ready", "output", "ack input" ]
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:80:29)
+(fail) T8 closed input contains the child without acknowledgement [4639.85ms]
+(pass) T9 Claude stderr fails reattestation [271.20ms]
+ 97 |     if (event === "ready") host.send({ kind: "resize", cols: 91, rows: 21 });
+ 98 |     if (event === "ack resize") host.send({ kind: "input", bytes: Uint8Array.of(65, 10) });
+ 99 |   });
+100 |   expect(result.events).toContain("ack resize");
+101 |   expect(result.events).toContain("ack input");
+102 |   expect(result.text).toBe("A\n");
+                            ^
+error: expect(received).toBe(expected)
+
+  "A
+  "
+
+- Expected  - 0
++ Received  + 0
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:102:23)
+(fail) T10 resize is silent and subsequent input arrives [3139.04ms]
+
+ 1 pass
+ 5 fail
+ 13 expect() calls
+Ran 6 tests across 1 file. [16.22s]
+Sat Jan  2 09:01:52 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/126-K1-restore.log 889921075e2f65bd4fcdf608972b8b5903a48b7d11fc0623b839cd369899f74e
+
+~~~~~~~
+git -C tui restore --worktree -- packages/pty-host/src/terminal.ts && git -C tui status --porcelain -- packages/pty-host/src/terminal.ts && shasum -a 256 tui/packages/pty-host/src/terminal.ts && git -C tui show HEAD:packages/pty-host/src/terminal.ts | shasum -a 256 && git -C tui diff --quiet -- packages/pty-host/src/terminal.ts
+ 4:01  5 users, load averages: 1.11 1.72 1.75
+Sat Jan  2 09:01:52 UTC 2027
+0d8d5146c3e1ad4be30b4744554d5b0e1c9e44c30b3933c0fb6e0e7e8aa9bc40  tui/packages/pty-host/src/terminal.ts
+0d8d5146c3e1ad4be30b4744554d5b0e1c9e44c30b3933c0fb6e0e7e8aa9bc40  -
+Sat Jan  2 09:01:52 UTC 2027
+exit status 0
+~~~~~~~
+
+#### K1 attempt 2
+
+Kept the original terminal and let exit settle the break promise after 25 ms to reach T1 without changing a test. T1 saw terminal descriptors, T2 saw refusal and T3 lost the full line.
+
+logs/128-K1b-diff.log 042c72d49976c8e865422c2dd5ad9ecbe4239f3d86756f5bfba4e125a3cf018b
+
+~~~~~~~
+diff --git a/packages/pty-host/src/terminal.ts b/packages/pty-host/src/terminal.ts
+index 25c0a77..e6c7fe0 100644
+--- a/packages/pty-host/src/terminal.ts
++++ b/packages/pty-host/src/terminal.ts
+@@ -1,5 +1,26 @@
+-// The frame protocol retains the terminal names for a child on three pipes.
+-// Only legacy terminal lifecycle errors represent normal Linux PTY closure.
++// packages/pty-host/src/terminal.ts
++// Minimal Bun.Terminal wrapper: one PTY, one governed child. No workspace
++// imports — private infrastructure, closed operation set only.
++
++/**
++ * `Bun.Terminal`'s `exit` callback reports PTY lifecycle status, not the
++ * subprocess exit code: `exitCode === 0` is a clean EOF, `exitCode === 1` is
++ * a PTY read error. A read error is not a successful closure and must not
++ * be treated as one.
++ *
++ * Authoritative contract (bun-types 1.3.14, bun.d.ts:7789): "Callback invoked
++ * when the PTY stream closes (EOF or read error). Note: exitCode is a PTY
++ * lifecycle status (0=clean EOF, 1=error), NOT the subprocess exit code. Use
++ * Subprocess.exited or onExit callback for actual process exit information."
++ *
++ * Corroborating spike evidence (test/phase3a/spike/bun-terminal-spike.ts,
++ * descriptor-hygiene criterion): the same child (`/bin/cat`, which exits 0)
++ * reports `code:0` (EOF) on macOS and `code:1` (EIO on the slave read) on
++ * Linux — the reported value tracks the PTY's read representation, not the
++ * child's exit code. The child's authoritative exit code is read from
++ * `Bun.Subprocess.exitCode`/`signalCode` after reaping, never from this
++ * callback.
++ */
+ export class PtyReadError extends Error {
+   constructor(exitCode: number, signal: string | null) {
+     super(`PTY lifecycle reported a read error (exitCode=${exitCode}, signal=${signal ?? "null"})`);
+@@ -8,75 +29,59 @@ export class PtyReadError extends Error {
+ }
+
+ export interface GovernedSession {
+-  readonly terminal: {
+-    write(bytes: Uint8Array): void;
+-    resize(cols: number, rows: number): void;
+-    close(): void;
+-  };
++  readonly terminal: Bun.Terminal;
+   readonly child: Bun.Subprocess;
+   // A `detached: true` spawn makes the child the leader of its own new
+   // process group, so its pgid equals its pid at spawn time.
+   readonly pgid: number;
+-  // Independent of child reaping. Both streams must reach EOF for success.
++  /**
++   * Settles once `Bun.Terminal`'s own `exit` lifecycle callback fires — PTY
++   * EOF/read closure, which is distinct from `Bun.Subprocess.exited` (child
++   * process reaping) and, empirically, fires strictly after every `data`
++   * callback the PTY will ever deliver. This is the only reliable "no
++   * further output callback can occur" signal; a fixed quiet interval since
++   * the last callback is not — it can only prove nothing has arrived *yet*,
++   * never that nothing more will.
++   *
++   * Resolves only on a clean EOF (`exitCode === 0`); rejects with
++   * `PtyReadError` on a PTY read error (`exitCode === 1`) — a non-clean
++   * lifecycle result is not a successful closure.
++   */
+   readonly ptyClosed: Promise<void>;
+ }
+
+-const EXIT_AFTER_EOF_MS = 1000;
+-
+ export function spawnGoverned(
+   path: string,
+   argv: readonly string[],
+   env: Readonly<Record<string, string>>,
+   onOutput: (bytes: Uint8Array) => void,
+ ): GovernedSession {
++  let resolvePtyClosed: () => void = () => {};
++  let rejectPtyClosed: (err: Error) => void = () => {};
++  const ptyClosed = new Promise<void>((resolve, reject) => {
++    resolvePtyClosed = resolve;
++    rejectPtyClosed = reject;
++  });
++
++  const terminal = new Bun.Terminal({
++    cols: 80,
++    rows: 24,
++    name: "xterm-256color",
++    data: (_terminal, chunk) => onOutput(chunk),
++    exit: (_terminal, exitCode, signal) => {
++      if (exitCode === 0) {
++        resolvePtyClosed();
++      } else {
++        rejectPtyClosed(new PtyReadError(exitCode, signal));
++      }
++    },
++  });
++  terminal.localFlags &= ~8; // ECHO on macOS and Linux.
+   const child = Bun.spawn([path, ...argv], {
+-    stdin: "pipe", stdout: "pipe", stderr: "pipe",
++    terminal,
+     detached: true,
+     env: { ...env },
+   });
+-  const stdout = child.stdout.getReader();
+-  const stderr = child.stderr.getReader();
+-  let closed = false;
+-  async function forward(reader: typeof stdout): Promise<void> {
+-    for (;;) {
+-      const { done, value } = await reader.read();
+-      if (done || closed) return;
+-      onOutput(value);
+-    }
+-  }
+-  // EOF can precede reaping. Give the exit observer a bounded opportunity
+-  // to join, then let the host check liveness. Cancellation skips the wait.
+-  const ptyClosed = Promise.all([forward(stdout), forward(stderr)]).then(async () => {
+-    if (closed) return;
+-    let timer: ReturnType<typeof setTimeout> | undefined;
+-    try {
+-      await Promise.race([
+-        child.exited,
+-        new Promise<void>(resolve => { timer = setTimeout(resolve, EXIT_AFTER_EOF_MS); }),
+-      ]);
+-    } finally { clearTimeout(timer); }
+-  });
+-
+-  // FileSink can throw before returning or reject later with bytes pending.
+-  // A later failure cannot retract an ack. Refuse all subsequent input.
+-  let failed = false;
+-  function observe(result: number | Promise<number> | void): void {
+-    if (result instanceof Promise) void result.catch(() => { failed = true; });
+-  }
+-  const terminal = {
+-    write(bytes: Uint8Array) {
+-      if (closed || failed) throw new Error("child input closed");
+-      observe(child.stdin.write(bytes));
+-      observe(child.stdin.flush());
+-    },
+-    resize() { /* A pipe has no window. */ },
+-    close() {
+-      if (closed) return;
+-      closed = true;
+-      void stdout.cancel().catch(() => {});
+-      void stderr.cancel().catch(() => {});
+-      try { observe(child.stdin.end()); } catch { failed = true; }
+-    },
+-  };
++  void child.exited.then(() => setTimeout(resolvePtyClosed, 25));
+   return { terminal, child, pgid: child.pid, ptyClosed };
+ }
+Sat Jan  2 09:02:23 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/131-K1b-streams.log 625994dddbdfaa597f41134b5893ef4e080b8be58a043be7621268984da54153
+
+~~~~~~~
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+26 |     let text = "";
+27 |     const s = spawnGoverned(spec.path, spec.argv, spec.env, bytes => { text += Buffer.from(bytes).toString(); });
+28 |     try {
+29 |       expect(await s.child.exited).toBe(0);
+30 |       await s.ptyClosed.catch(() => {});
+31 |       expect(JSON.parse(text)).toEqual([false, false, false]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   false,
+-   false,
+-   false,
++   true,
++   true,
++   true,
+  ]
+
+- Expected  - 3
++ Received  + 3
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:31:32)
+(fail) T1 child leads its group without a terminal on any descriptor [187.27ms]
+(pass) T5 signalled close waits for settlement [182.11ms]
+114 |       try {
+115 |         await untilFile(join(f.work, "holding"));
+116 |         if (!signal) await s.child.exited;
+117 |         const close = makeSessionCloser(s, frames, () => {}, 40);
+118 |         const result = await capture(() => close({ announce: false, signal }));
+119 |         expect(result.errors).toContain("PTY did not close within 40ms");
+                                    ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "PTY did not close within 40ms"
+Received: ""
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:119:31)
+(fail) T6 held streams fail closed and release after host termination [155.64ms]
+114 |       try {
+115 |         await untilFile(join(f.work, "holding"));
+116 |         if (!signal) await s.child.exited;
+117 |         const close = makeSessionCloser(s, frames, () => {}, 40);
+118 |         const result = await capture(() => close({ announce: false, signal }));
+119 |         expect(result.errors).toContain("PTY did not close within 40ms");
+                                    ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "PTY did not close within 40ms"
+Received: ""
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:119:31)
+(fail) T6 held streams fail closed and release after voluntary exit [136.69ms]
+(pass) T7 unread input leaves the host clean [211.28ms]
+(pass) T13 streams close before a voluntary exit and the host joins [353.66ms]
+229 |   expect(result.errors).toBe("");
+230 | });
+231 |
+232 | test("T14 a live child with both streams closed is contained", async () => {
+233 |   const result = await earlyEof(true);
+234 |   expect(result.kinds).not.toContain("drained");
+                                 ^
+error: expect(received).not.toContain(expected)
+
+Expected to not contain: "drained"
+Received: [ "launched", "ready", "drained", "exited" ]
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:234:28)
+(fail) T14 a live child with both streams closed is contained [4110.24ms]
+
+ 3 pass
+ 4 fail
+ 14 expect() calls
+Ran 7 tests across 1 file. [5.35s]
+Sat Jan  2 09:03:51 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/133-K1b-offline.log 48e2b2b76e2fc932a407386e9e8bd04b8b2b2e697cb5512da92ca548287c4fc4
+
+~~~~~~~
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+32 |   } finally { f.dispose(); }
+33 | }
+34 |
+35 | test("T2 both surfaces attest and reach presentation", async () => {
+36 |   const result = await runOfflineScenario("healthy");
+37 |   expect(result.code).toBe(0);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:37:23)
+(fail) T2 both surfaces attest and reach presentation [433.44ms]
+52 |     });
+53 |     setTimeout(() => process.exit(2), 1500);
+54 |   `, (host, event) => {
+55 |     if (event === "ready") host.send({ kind: "input", bytes: new TextEncoder().encode("a".repeat(99999) + "\n") });
+56 |   });
+57 |   expect(result.text).toBe("100000");
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: "100000"
+(lines omitted)
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:57:23)
+(fail) T3 a 100000 byte line arrives whole [1689.23ms]
+(pass) T4 both streams precede drained and exited [312.96ms]
+75 |     await Bun.sleep(1500);
+76 |   `, (host, event, text) => {
+77 |     if (event === "output" && text === "closed") host.send({ kind: "input", bytes: Uint8Array.of(65) });
+78 |   });
+79 |   expect(result.text).toBe("closed");
+80 |   expect(result.events).not.toContain("ack input");
+                                 ^
+error: expect(received).not.toContain(expected)
+
+Expected to not contain: "ack input"
+Received: [ "launched", "ready", "output", "ack input", "drained", "exited" ]
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:80:29)
+(fail) T8 closed input contains the child without acknowledgement [1688.96ms]
+(pass) T9 Claude stderr fails reattestation [355.65ms]
+ 97 |     if (event === "ready") host.send({ kind: "resize", cols: 91, rows: 21 });
+ 98 |     if (event === "ack resize") host.send({ kind: "input", bytes: Uint8Array.of(65, 10) });
+ 99 |   });
+100 |   expect(result.events).toContain("ack resize");
+101 |   expect(result.events).toContain("ack input");
+102 |   expect(result.text).toBe("A\n");
+                            ^
+error: expect(received).toBe(expected)
+
+  "A
+  "
+
+- Expected  - 0
++ Received  + 0
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:102:23)
+(fail) T10 resize is silent and subsequent input arrives [168.41ms]
+
+ 2 pass
+ 4 fail
+ 13 expect() calls
+Ran 6 tests across 1 file. [4.66s]
+Sat Jan  2 09:11:42 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/134-K1b-restore.log 8d5f0fb8585858aca6e6511e7e97ac2d613afaaed0203eb14e872be2e07e3a4d
+
+~~~~~~~
+git -C tui restore --worktree -- packages/pty-host/src/terminal.ts && git -C tui status --porcelain -- packages/pty-host/src/terminal.ts && shasum -a 256 tui/packages/pty-host/src/terminal.ts && git -C tui show HEAD:packages/pty-host/src/terminal.ts | shasum -a 256 && git -C tui diff --quiet -- packages/pty-host/src/terminal.ts
+ 4:11  5 users, load averages: 1.19 1.68 1.75
+Sat Jan  2 09:11:42 UTC 2027
+0d8d5146c3e1ad4be30b4744554d5b0e1c9e44c30b3933c0fb6e0e7e8aa9bc40  tui/packages/pty-host/src/terminal.ts
+0d8d5146c3e1ad4be30b4744554d5b0e1c9e44c30b3933c0fb6e0e7e8aa9bc40  -
+Sat Jan  2 09:11:42 UTC 2027
+exit status 0
+~~~~~~~
+
+#### K2
+
+Ending on stdout alone cancels stderr before its delayed bytes. T4 lost err.
+
+logs/135-K2-diff.log d47c6c06157bfd5dfa559fd27253fa65b5b38ba70732c8afece7368c6a962019
+
+~~~~~~~
+diff --git a/packages/pty-host/src/terminal.ts b/packages/pty-host/src/terminal.ts
+index 25c0a77..f829a49 100644
+--- a/packages/pty-host/src/terminal.ts
++++ b/packages/pty-host/src/terminal.ts
+@@ -46,7 +46,7 @@ export function spawnGoverned(
+   }
+   // EOF can precede reaping. Give the exit observer a bounded opportunity
+   // to join, then let the host check liveness. Cancellation skips the wait.
+-  const ptyClosed = Promise.all([forward(stdout), forward(stderr)]).then(async () => {
++  const ptyClosed = Promise.all([forward(stdout).then(() => stderr.cancel()), forward(stderr)]).then(async () => {
+     if (closed) return;
+     let timer: ReturnType<typeof setTimeout> | undefined;
+     try {
+Sat Jan  2 09:12:17 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/138-K2-test.log 84bcf8b9dd539f0fed8267f307ca4c74dc606141df51b619beb780882d29b57f
+
+~~~~~~~
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [355.03ms]
+(pass) T3 a 100000 byte line arrives whole [111.90ms]
+62 |     writeSync(1, "out");
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: "outerr"
+Received: "out"
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:67:23)
+(fail) T4 both streams precede drained and exited [204.17ms]
+(pass) T8 closed input contains the child without acknowledgement [129.72ms]
+(pass) T9 Claude stderr fails reattestation [273.48ms]
+(pass) T10 resize is silent and subsequent input arrives [112.39ms]
+
+ 5 pass
+ 1 fail
+ 18 expect() calls
+Ran 6 tests across 1 file. [1200.00ms]
+Sat Jan  2 09:12:25 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/139-K2-restore.log e1c4cd1956c12316da4ab99dd9f721a1d702e8844b13cbd8232af4a4c0b9f251
+
+~~~~~~~
+set -e
+git -C tui restore --worktree -- packages/pty-host/src/terminal.ts
+git -C tui status --porcelain -- packages/pty-host/src/terminal.ts
+shasum -a 256 tui/packages/pty-host/src/terminal.ts
+git -C tui show HEAD:packages/pty-host/src/terminal.ts | shasum -a 256
+git -C tui diff --quiet -- packages/pty-host/src/terminal.ts
+ 4:12  5 users, load averages: 1.28 1.64 1.73
+Sat Jan  2 09:12:25 UTC 2027
+0d8d5146c3e1ad4be30b4744554d5b0e1c9e44c30b3933c0fb6e0e7e8aa9bc40  tui/packages/pty-host/src/terminal.ts
+0d8d5146c3e1ad4be30b4744554d5b0e1c9e44c30b3933c0fb6e0e7e8aa9bc40  -
+Sat Jan  2 09:12:25 UTC 2027
+exit status 0
+~~~~~~~
+
+#### K3
+
+T5 saw close before settlement. The signalled T6 case also lost its timeout.
+
+logs/140-K3-diff.log 264b0f3c13876532a396437f42fa89e143979792e88f68ac30356c3be608da09
+
+~~~~~~~
+diff --git a/packages/pty-host/src/main.ts b/packages/pty-host/src/main.ts
+index 877df9f..a232049 100644
+--- a/packages/pty-host/src/main.ts
++++ b/packages/pty-host/src/main.ts
+@@ -438,6 +438,7 @@ export function makeSessionCloser(
+     // Reaping can precede the final bytes on either pipe, including after
+     // SIGTERM. Wait for both before releasing readers on either exit path.
+     try {
++      if (opts.signal) session.terminal.close();
+       await awaitPtyClosure(session.ptyClosed, ptyCloseWaitMs);
+     } catch (err) {
+       // Child is already reaped here. A PTY read-error/EIO is the Linux
+Sat Jan  2 09:12:25 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/143-K3-test.log 9d179af483823c189b0ed0c0a6f93cfb6af0e9bc3a75ef8fd13e2af617c06fca
+
+~~~~~~~
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [148.60ms]
+73 |       await Bun.sleep(15);
+74 |       events.push("settle");
+75 |       settle();
+76 |       await pending;
+77 |     });
+78 |     expect(events).toEqual(["signal " + s.pgid, "settle", "close"]);
+                        ^
+error: expect(received).toEqual(expected)
+
+  [
+    "signal 43521",
++   "close",
+    "settle",
+    "close",
+  ]
+
+- Expected  - 0
++ Received  + 1
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:78:20)
+(fail) T5 signalled close waits for settlement [141.28ms]
+114 |       try {
+115 |         await untilFile(join(f.work, "holding"));
+116 |         if (!signal) await s.child.exited;
+117 |         const close = makeSessionCloser(s, frames, () => {}, 40);
+118 |         const result = await capture(() => close({ announce: false, signal }));
+119 |         expect(result.errors).toContain("PTY did not close within 40ms");
+                                    ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "PTY did not close within 40ms"
+Received: ""
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:119:31)
+(fail) T6 held streams fail closed and release after host termination [142.93ms]
+(pass) T6 held streams fail closed and release after voluntary exit [269.48ms]
+(pass) T7 unread input leaves the host clean [163.65ms]
+(pass) T13 streams close before a voluntary exit and the host joins [340.94ms]
+(pass) T14 a live child with both streams closed is contained [1181.03ms]
+
+ 5 pass
+ 2 fail
+ 21 expect() calls
+Ran 7 tests across 1 file. [2.40s]
+Sat Jan  2 09:12:33 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/144-K3-restore.log a1a6e6b0ee35ae39424e08826bd9e857173bb6ae227bf48633c4411c2517662a
+
+~~~~~~~
+set -e
+git -C tui restore --worktree -- packages/pty-host/src/main.ts
+git -C tui status --porcelain -- packages/pty-host/src/main.ts
+shasum -a 256 tui/packages/pty-host/src/main.ts
+git -C tui show HEAD:packages/pty-host/src/main.ts | shasum -a 256
+git -C tui diff --quiet -- packages/pty-host/src/main.ts
+ 4:12  5 users, load averages: 1.32 1.63 1.73
+Sat Jan  2 09:12:33 UTC 2027
+034ccb4a0a3c18ffa219aa01d29bd1ee2326c396d2768d8d793d023568d38365  tui/packages/pty-host/src/main.ts
+034ccb4a0a3c18ffa219aa01d29bd1ee2326c396d2768d8d793d023568d38365  -
+Sat Jan  2 09:12:33 UTC 2027
+exit status 0
+~~~~~~~
+
+#### K4
+
+Both T6 cases still had an unsettled promise with the holder alive.
+
+logs/145-K4-diff.log 60b9e58dd071169f34816b970a3e3626514f903e014f9d12acc7fa54b144246d
+
+~~~~~~~
+diff --git a/packages/pty-host/src/terminal.ts b/packages/pty-host/src/terminal.ts
+index 25c0a77..817851d 100644
+--- a/packages/pty-host/src/terminal.ts
++++ b/packages/pty-host/src/terminal.ts
+@@ -73,8 +73,6 @@ export function spawnGoverned(
+     close() {
+       if (closed) return;
+       closed = true;
+-      void stdout.cancel().catch(() => {});
+-      void stderr.cancel().catch(() => {});
+       try { observe(child.stdin.end()); } catch { failed = true; }
+     },
+   };
+Sat Jan  2 09:12:33 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/148-K4-test.log dfe4c35d13b76e25d425e30f3667e7ee22553a873079cd59d67c3abc19bc92b0
+
+~~~~~~~
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [253.43ms]
+(pass) T5 signalled close waits for settlement [130.77ms]
+117 |         const close = makeSessionCloser(s, frames, () => {}, 40);
+118 |         const result = await capture(() => close({ announce: false, signal }));
+119 |         expect(result.errors).toContain("PTY did not close within 40ms");
+120 |         expect(result.facts).toEqual([]);
+121 |         expect(result.status).toBe(1);
+122 |         expect(await Promise.race([s.ptyClosed.then(() => true), Bun.sleep(150).then(() => false)])).toBe(true);
+                                                                                                           ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:122:102)
+(fail) T6 held streams fail closed and release after host termination [324.72ms]
+117 |         const close = makeSessionCloser(s, frames, () => {}, 40);
+118 |         const result = await capture(() => close({ announce: false, signal }));
+119 |         expect(result.errors).toContain("PTY did not close within 40ms");
+120 |         expect(result.facts).toEqual([]);
+121 |         expect(result.status).toBe(1);
+122 |         expect(await Promise.race([s.ptyClosed.then(() => true), Bun.sleep(150).then(() => false)])).toBe(true);
+                                                                                                           ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:122:102)
+(fail) T6 held streams fail closed and release after voluntary exit [321.69ms]
+(pass) T7 unread input leaves the host clean [212.35ms]
+(pass) T13 streams close before a voluntary exit and the host joins [366.03ms]
+(pass) T14 a live child with both streams closed is contained [1180.64ms]
+
+ 5 pass
+ 2 fail
+ 24 expect() calls
+Ran 7 tests across 1 file. [2.80s]
+Sat Jan  2 09:17:33 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/149-K4-restore.log 7eaaebb117c6af95845fff238648e7f9cde75654929184d9d48152fb4a9a5663
+
+~~~~~~~
+set -e
+git -C tui restore --worktree -- packages/pty-host/src/terminal.ts
+git -C tui status --porcelain -- packages/pty-host/src/terminal.ts
+shasum -a 256 tui/packages/pty-host/src/terminal.ts
+git -C tui show HEAD:packages/pty-host/src/terminal.ts | shasum -a 256
+git -C tui diff --quiet -- packages/pty-host/src/terminal.ts
+ 4:17  5 users, load averages: 0.86 1.25 1.52
+Sat Jan  2 09:17:33 UTC 2027
+0d8d5146c3e1ad4be30b4744554d5b0e1c9e44c30b3933c0fb6e0e7e8aa9bc40  tui/packages/pty-host/src/terminal.ts
+0d8d5146c3e1ad4be30b4744554d5b0e1c9e44c30b3933c0fb6e0e7e8aa9bc40  -
+Sat Jan  2 09:17:33 UTC 2027
+exit status 0
+~~~~~~~
+
+#### K5
+
+T7 received the facts but the host exited nonzero on the unhandled late failure.
+
+logs/150-K5-diff.log 22398d614335e1dce65ee06da8ec130342a650ab290cbba6492ccb8a33921359
+
+~~~~~~~
+diff --git a/packages/pty-host/src/terminal.ts b/packages/pty-host/src/terminal.ts
+index 25c0a77..106bf36 100644
+--- a/packages/pty-host/src/terminal.ts
++++ b/packages/pty-host/src/terminal.ts
+@@ -61,7 +61,7 @@ export function spawnGoverned(
+   // A later failure cannot retract an ack. Refuse all subsequent input.
+   let failed = false;
+   function observe(result: number | Promise<number> | void): void {
+-    if (result instanceof Promise) void result.catch(() => { failed = true; });
++    void result;
+   }
+   const terminal = {
+     write(bytes: Uint8Array) {
+Sat Jan  2 09:17:33 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/153-K5-test.log 26d7797e781f15666184e65398fb92a968ea877f521f2ef08b118f21c05d6fcc
+
+~~~~~~~
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [124.60ms]
+(pass) T5 signalled close waits for settlement [141.97ms]
+(pass) T6 held streams fail closed and release after host termination [248.59ms]
+(pass) T6 held streams fail closed and release after voluntary exit [184.67ms]
+163 |         }
+164 |       }
+165 |       const status = await host.exited;
+166 |       expect(kinds).toContain("ack");
+167 |       expect(kinds.slice(-2)).toEqual(["drained", "exited"]);
+168 |       expect(status).toBe(0);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:168:22)
+(fail) T7 unread input leaves the host clean [112.02ms]
+(pass) T13 streams close before a voluntary exit and the host joins [383.43ms]
+(pass) T14 a live child with both streams closed is contained [1139.85ms]
+
+ 6 pass
+ 1 fail
+ 25 expect() calls
+Ran 7 tests across 1 file. [2.35s]
+Sat Jan  2 09:17:39 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/154-K5-restore.log 3f04c68d06ccc0a378c028d57e89a0184449102d676d4de9ef4d45a308a7d36e
+
+~~~~~~~
+set -e
+git -C tui restore --worktree -- packages/pty-host/src/terminal.ts
+git -C tui status --porcelain -- packages/pty-host/src/terminal.ts
+shasum -a 256 tui/packages/pty-host/src/terminal.ts
+git -C tui show HEAD:packages/pty-host/src/terminal.ts | shasum -a 256
+git -C tui diff --quiet -- packages/pty-host/src/terminal.ts
+ 4:17  5 users, load averages: 0.87 1.24 1.52
+Sat Jan  2 09:17:39 UTC 2027
+0d8d5146c3e1ad4be30b4744554d5b0e1c9e44c30b3933c0fb6e0e7e8aa9bc40  tui/packages/pty-host/src/terminal.ts
+0d8d5146c3e1ad4be30b4744554d5b0e1c9e44c30b3933c0fb6e0e7e8aa9bc40  -
+Sat Jan  2 09:17:39 UTC 2027
+exit status 0
+~~~~~~~
+
+#### K6
+
+T8 received an input acknowledgement after the immediate error was swallowed.
+
+logs/155-K6-diff.log f6f1da115f98b35de6ffca69dcded40ee4e0b7b0d5ac7056efb740963b9a1dd0
+
+~~~~~~~
+diff --git a/packages/pty-host/src/terminal.ts b/packages/pty-host/src/terminal.ts
+index 25c0a77..583a721 100644
+--- a/packages/pty-host/src/terminal.ts
++++ b/packages/pty-host/src/terminal.ts
+@@ -66,8 +66,8 @@ export function spawnGoverned(
+   const terminal = {
+     write(bytes: Uint8Array) {
+       if (closed || failed) throw new Error("child input closed");
+-      observe(child.stdin.write(bytes));
+-      observe(child.stdin.flush());
++      try { observe(child.stdin.write(bytes));
++      observe(child.stdin.flush()); } catch { return; }
+     },
+     resize() { /* A pipe has no window. */ },
+     close() {
+Sat Jan  2 09:17:39 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/158-K6-test.log 203180b90e510c58f0f20b7ea1c3d76aa74a0274c80eade6870b4f5d6b85f31d
+
+~~~~~~~
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [460.30ms]
+(pass) T3 a 100000 byte line arrives whole [144.27ms]
+(pass) T4 both streams precede drained and exited [314.64ms]
+75 |     await Bun.sleep(1500);
+76 |   `, (host, event, text) => {
+77 |     if (event === "output" && text === "closed") host.send({ kind: "input", bytes: Uint8Array.of(65) });
+78 |   });
+79 |   expect(result.text).toBe("closed");
+80 |   expect(result.events).not.toContain("ack input");
+                                 ^
+error: expect(received).not.toContain(expected)
+
+Expected to not contain: "ack input"
+Received: [ "launched", "ready", "output", "ack input", "drained", "exited" ]
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:80:29)
+(fail) T8 closed input contains the child without acknowledgement [1649.05ms]
+(pass) T9 Claude stderr fails reattestation [287.72ms]
+(pass) T10 resize is silent and subsequent input arrives [139.88ms]
+
+ 5 pass
+ 1 fail
+ 17 expect() calls
+Ran 6 tests across 1 file. [3.02s]
+Sat Jan  2 10:15:00 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/159-K6-restore.log cae592d77a75e07e2471477e53bb2122588ec3cbf34e21c11bcbefbbea36b8dd
+
+~~~~~~~
+set -e
+git -C tui restore --worktree -- packages/pty-host/src/terminal.ts
+git -C tui status --porcelain -- packages/pty-host/src/terminal.ts
+shasum -a 256 tui/packages/pty-host/src/terminal.ts
+git -C tui show HEAD:packages/pty-host/src/terminal.ts | shasum -a 256
+git -C tui diff --quiet -- packages/pty-host/src/terminal.ts
+ 5:15  5 users, load averages: 1.60 1.31 1.26
+Sat Jan  2 10:15:00 UTC 2027
+0d8d5146c3e1ad4be30b4744554d5b0e1c9e44c30b3933c0fb6e0e7e8aa9bc40  tui/packages/pty-host/src/terminal.ts
+0d8d5146c3e1ad4be30b4744554d5b0e1c9e44c30b3933c0fb6e0e7e8aa9bc40  -
+Sat Jan  2 10:15:00 UTC 2027
+exit status 0
+~~~~~~~
+
+#### K7
+
+T9 lost the malformed attestation cause and T4 lost stderr.
+
+logs/160-K7-diff.log f39b42bba36c16e01762b0eff459f9c2a595eba429793f3aa6dbd90830841afe
+
+~~~~~~~
+diff --git a/packages/pty-host/src/terminal.ts b/packages/pty-host/src/terminal.ts
+index 25c0a77..bb9474e 100644
+--- a/packages/pty-host/src/terminal.ts
++++ b/packages/pty-host/src/terminal.ts
+@@ -41,7 +41,7 @@ export function spawnGoverned(
+     for (;;) {
+       const { done, value } = await reader.read();
+       if (done || closed) return;
+-      onOutput(value);
++      if (reader === stdout) onOutput(value);
+     }
+   }
+   // EOF can precede reaping. Give the exit observer a bounded opportunity
+Sat Jan  2 10:15:00 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/163-K7-test.log 437f190ac664971de8948be72c5d2bd3b6658a2c611a68a5518f9f797d912fae
+
+~~~~~~~
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [347.29ms]
+(pass) T3 a 100000 byte line arrives whole [109.89ms]
+62 |     writeSync(1, "out");
+63 |     closeSync(1);
+64 |     await Bun.sleep(100);
+65 |     writeSync(2, "err");
+66 |   `, () => {});
+67 |   expect(result.text).toBe("outerr");
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: "outerr"
+Received: "out"
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:67:23)
+(fail) T4 both streams precede drained and exited [210.16ms]
+(pass) T8 closed input contains the child without acknowledgement [125.96ms]
+84 |
+85 | test("T9 Claude stderr fails reattestation", async () => {
+86 |   const result = await runOfflineScenario("stderr");
+87 |   expect(result.code).toBe(1);
+88 |   expect(result.component).toBe("reattest");
+89 |   expect(result.detail).toEndWith(" surface=claude-code cause=attestation_malformed");
+                             ^
+error: expect(received).toEndWith(expected)
+
+Expected to end with: " surface=claude-code cause=attestation_malformed"
+Received: "step=reattest execution=builder failure=reattestation_failed surface=claude-code cause=attestation_missing"
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:89:25)
+(fail) T9 Claude stderr fails reattestation [468.13ms]
+(pass) T10 resize is silent and subsequent input arrives [131.93ms]
+
+ 4 pass
+ 2 fail
+ 17 expect() calls
+Ran 6 tests across 1 file. [1408.00ms]
+Sat Jan  2 10:15:06 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/164-K7-restore.log 79887269fe78f151a0a6eaa94e208b58223fc615795d9416ef2f543e84353680
+
+~~~~~~~
+set -e
+git -C tui restore --worktree -- packages/pty-host/src/terminal.ts
+git -C tui status --porcelain -- packages/pty-host/src/terminal.ts
+shasum -a 256 tui/packages/pty-host/src/terminal.ts
+git -C tui show HEAD:packages/pty-host/src/terminal.ts | shasum -a 256
+git -C tui diff --quiet -- packages/pty-host/src/terminal.ts
+ 5:15  5 users, load averages: 1.63 1.33 1.27
+Sat Jan  2 10:15:06 UTC 2027
+0d8d5146c3e1ad4be30b4744554d5b0e1c9e44c30b3933c0fb6e0e7e8aa9bc40  tui/packages/pty-host/src/terminal.ts
+0d8d5146c3e1ad4be30b4744554d5b0e1c9e44c30b3933c0fb6e0e7e8aa9bc40  -
+Sat Jan  2 10:15:06 UTC 2027
+exit status 0
+~~~~~~~
+
+#### K8
+
+T10 lost the resize acknowledgement.
+
+logs/165-K8-diff.log 4a0a3fac2b2b288e03ca09c979ae235a59b98a27453ca91147fc293620191ef9
+
+~~~~~~~
+diff --git a/packages/pty-host/src/terminal.ts b/packages/pty-host/src/terminal.ts
+index 25c0a77..9805ff5 100644
+--- a/packages/pty-host/src/terminal.ts
++++ b/packages/pty-host/src/terminal.ts
+@@ -69,7 +69,7 @@ export function spawnGoverned(
+       observe(child.stdin.write(bytes));
+       observe(child.stdin.flush());
+     },
+-    resize() { /* A pipe has no window. */ },
++    resize() { throw new Error("resize"); },
+     close() {
+       if (closed) return;
+       closed = true;
+Sat Jan  2 10:15:06 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/168-K8-test.log b61959395f0d3095731369f3c1043aca54c20a40bab2dc4237c09ae8dbd872dc
+
+~~~~~~~
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [264.92ms]
+(pass) T3 a 100000 byte line arrives whole [200.36ms]
+(pass) T4 both streams precede drained and exited [208.32ms]
+(pass) T8 closed input contains the child without acknowledgement [127.43ms]
+(pass) T9 Claude stderr fails reattestation [522.86ms]
+ 95 |     process.stdin.once("data", bytes => { writeSync(1, bytes); process.exit(0); });
+ 96 |   `, (host, event) => {
+ 97 |     if (event === "ready") host.send({ kind: "resize", cols: 91, rows: 21 });
+ 98 |     if (event === "ack resize") host.send({ kind: "input", bytes: Uint8Array.of(65, 10) });
+ 99 |   });
+100 |   expect(result.events).toContain("ack resize");
+                              ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "ack resize"
+Received: [ "launched", "ready", "drained", "exited" ]
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:100:25)
+(fail) T10 resize is silent and subsequent input arrives [89.42ms]
+
+ 5 pass
+ 1 fail
+ 17 expect() calls
+Ran 6 tests across 1 file. [1428.00ms]
+Sat Jan  2 10:15:41 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/169-K8-restore.log d4a8fa29ca19e44c4d4d1e9eb305c25585841cbd20ccf56cae8f1199cae6c994
+
+~~~~~~~
+set -e
+git -C tui restore --worktree -- packages/pty-host/src/terminal.ts
+git -C tui status --porcelain -- packages/pty-host/src/terminal.ts
+shasum -a 256 tui/packages/pty-host/src/terminal.ts
+git -C tui show HEAD:packages/pty-host/src/terminal.ts | shasum -a 256
+git -C tui diff --quiet -- packages/pty-host/src/terminal.ts
+ 5:15  5 users, load averages: 1.96 1.47 1.32
+Sat Jan  2 10:15:41 UTC 2027
+0d8d5146c3e1ad4be30b4744554d5b0e1c9e44c30b3933c0fb6e0e7e8aa9bc40  tui/packages/pty-host/src/terminal.ts
+0d8d5146c3e1ad4be30b4744554d5b0e1c9e44c30b3933c0fb6e0e7e8aa9bc40  -
+Sat Jan  2 10:15:41 UTC 2027
+exit status 0
+~~~~~~~
+
+#### K12
+
+T13 lost the join when the host checked liveness before voluntary exit.
+
+logs/170-K12-diff.log 604f0ecf649f75e998bd57116c0537bc25a4d6da1cbe42541c53302ac272a082
+
+~~~~~~~
+diff --git a/packages/pty-host/src/terminal.ts b/packages/pty-host/src/terminal.ts
+index 25c0a77..7fbe8e9 100644
+--- a/packages/pty-host/src/terminal.ts
++++ b/packages/pty-host/src/terminal.ts
+@@ -47,7 +47,7 @@ export function spawnGoverned(
+   // EOF can precede reaping. Give the exit observer a bounded opportunity
+   // to join, then let the host check liveness. Cancellation skips the wait.
+   const ptyClosed = Promise.all([forward(stdout), forward(stderr)]).then(async () => {
+-    if (closed) return;
++    return;
+     let timer: ReturnType<typeof setTimeout> | undefined;
+     try {
+       await Promise.race([
+Sat Jan  2 10:15:41 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/173-K12-test.log bafbdb37a665be71e45ceb581586162a8e403563f8f2403378c2cbf27230cfde
+
+~~~~~~~
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [220.90ms]
+(pass) T5 signalled close waits for settlement [151.37ms]
+(pass) T6 held streams fail closed and release after host termination [205.31ms]
+(pass) T6 held streams fail closed and release after voluntary exit [187.93ms]
+(pass) T7 unread input leaves the host clean [146.64ms]
+222 |   } finally { f.dispose(); }
+223 | }
+224 |
+225 | test("T13 streams close before a voluntary exit and the host joins", async () => {
+226 |   const result = await earlyEof(false);
+227 |   expect(result.kinds.slice(-2)).toEqual(["drained", "exited"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "drained",
+-   "exited",
++   "launched",
++   "ready",
+  ]
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:227:34)
+(fail) T13 streams close before a voluntary exit and the host joins [141.78ms]
+(pass) T14 a live child with both streams closed is contained [154.86ms]
+
+ 6 pass
+ 1 fail
+ 24 expect() calls
+Ran 7 tests across 1 file. [1223.00ms]
+Sat Jan  2 10:19:26 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/174-K12-restore.log 026691fafc29051b20fcde429baab16d918ce38f61e96b93d48f67d81b296940
+
+~~~~~~~
+set -e
+git -C tui restore --worktree -- packages/pty-host/src/terminal.ts
+git -C tui status --porcelain -- packages/pty-host/src/terminal.ts
+shasum -a 256 tui/packages/pty-host/src/terminal.ts
+git -C tui show HEAD:packages/pty-host/src/terminal.ts | shasum -a 256
+git -C tui diff --quiet -- packages/pty-host/src/terminal.ts
+ 5:19  5 users, load averages: 1.97 2.37 1.83
+Sat Jan  2 10:19:26 UTC 2027
+0d8d5146c3e1ad4be30b4744554d5b0e1c9e44c30b3933c0fb6e0e7e8aa9bc40  tui/packages/pty-host/src/terminal.ts
+0d8d5146c3e1ad4be30b4744554d5b0e1c9e44c30b3933c0fb6e0e7e8aa9bc40  -
+Sat Jan  2 10:19:26 UTC 2027
+exit status 0
+~~~~~~~
+
+#### K13
+
+T14 observed a live child with signal zero after the host failed on the bare lookup. Its release marker permits the child to exit.
+
+logs/175-K13-diff.log f12b5997291664b0d13dc07bb5287f5e9ab5fa34664d33e57899f5af08624008
+
+~~~~~~~
+diff --git a/packages/pty-host/src/main.ts b/packages/pty-host/src/main.ts
+index 877df9f..7a22280 100644
+--- a/packages/pty-host/src/main.ts
++++ b/packages/pty-host/src/main.ts
+@@ -246,18 +246,13 @@ function isZombiePid(pid: number): boolean {
+     }
+   }
+   if (process.platform === "darwin") {
+-    try {
+-      const result = Bun.spawnSync(["/bin/ps", "-o", "state=", "-p", String(pid)], {
+-        stdout: "pipe",
+-        stderr: "ignore",
+-      });
+-      if (result.exitCode !== 0) return false;
+-      const state = new TextDecoder().decode(result.stdout as Uint8Array).trim();
+-      return isMacOsZombiePsState(state);
+-    } catch {
+-      // Without positive evidence of a zombie, contain the child.
+-      return false;
+-    }
++    const result = Bun.spawnSync(["ps", "-o", "state=", "-p", String(pid)], {
++      stdout: "pipe",
++      stderr: "ignore",
++    });
++    if (result.exitCode !== 0) return false;
++    const state = new TextDecoder().decode(result.stdout as Uint8Array).trim();
++    return isMacOsZombiePsState(state);
+   }
+   // Unknown platform: cannot discriminate zombies. Treat as not-zombie so
+   // kill(0) success is interpreted as running (fail closed toward
+Sat Jan  2 10:19:26 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/178-K13-test.log e27c173745f500de65834aa9227196802ccb0a7ac7eaf53bf9cc81cc2585c71c
+
+~~~~~~~
+bun test v1.4.2 (744846f84)
+
+packages/pty-host/test/child-streams.test.ts:
+(pass) T1 child leads its group without a terminal on any descriptor [2340.05ms]
+(pass) T5 signalled close waits for settlement [216.49ms]
+(pass) T6 held streams fail closed and release after host termination [202.39ms]
+(pass) T6 held streams fail closed and release after voluntary exit [193.49ms]
+(pass) T7 unread input leaves the host clean [166.48ms]
+(pass) T13 streams close before a voluntary exit and the host joins [346.97ms]
+232 | test("T14 a live child with both streams closed is contained", async () => {
+233 |   const result = await earlyEof(true);
+234 |   expect(result.kinds).not.toContain("drained");
+235 |   expect(result.kinds).not.toContain("exited");
+236 |   expect(result.status).not.toBe(0);
+237 |   expect(result.running).toBe(false);
+                               ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/packages/pty-host/test/child-streams.test.ts:237:26)
+(fail) T14 a live child with both streams closed is contained [1178.52ms]
+
+ 6 pass
+ 1 fail
+ 25 expect() calls
+Ran 7 tests across 1 file. [4.67s]
+Sat Jan  2 12:33:44 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/179-K13-restore.log 885a2fcb785375954d7a6028d17e430fe3872ba757317adbc9c4a544ac04e3b7
+
+~~~~~~~
+set -e
+git -C tui restore --worktree -- packages/pty-host/src/main.ts
+git -C tui status --porcelain -- packages/pty-host/src/main.ts
+shasum -a 256 tui/packages/pty-host/src/main.ts
+git -C tui show HEAD:packages/pty-host/src/main.ts | shasum -a 256
+git -C tui diff --quiet -- packages/pty-host/src/main.ts
+ 7:33  5 users, load averages: 1.06 1.06 1.22
+Sat Jan  2 12:33:44 UTC 2027
+034ccb4a0a3c18ffa219aa01d29bd1ee2326c396d2768d8d793d023568d38365  tui/packages/pty-host/src/main.ts
+034ccb4a0a3c18ffa219aa01d29bd1ee2326c396d2768d8d793d023568d38365  -
+Sat Jan  2 12:33:45 UTC 2027
+exit status 0
+~~~~~~~
+
+#### K9
+
+T11 and T12 caught the missing cause.
+
+logs/196-K9-diff.log 7a8d96012bd7ca1dfe929b54b4b8285e05e68a11fdac2f3c26ecd7849f0be5fb
+
+~~~~~~~
+diff --git a/apps/madbridge/src/commands/start.ts b/apps/madbridge/src/commands/start.ts
+index db0a407..4a71f99 100644
+--- a/apps/madbridge/src/commands/start.ts
++++ b/apps/madbridge/src/commands/start.ts
+@@ -146,7 +146,7 @@ export async function startCommand(flags: CommandFlags, ctx: CommandContext): Pr
+     }).catch(() => undefined);
+     if (composed === undefined) return fail("start_component_failed", "composition", 1);
+     if (composed.exitCode !== 0) {
+-      const { component, failure, surface, cause } = composed;
++      const { component, failure, surface } = composed; const cause = undefined;
+       const error = "start_component_failed";
+       if (failure === undefined) return fail(error, component, 1);
+       if (ctx.json) {
+Sat Jan  2 12:55:37 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/199-K9-test.log 099716dd22ba9e6b6fb51026468f735a3b3fb5fb95a2af1c8f485e912d864852
+
+~~~~~~~
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [386.45ms]
+(pass) T3 a 100000 byte line arrives whole [149.82ms]
+(pass) T4 both streams precede drained and exited [240.93ms]
+(pass) T8 closed input contains the child without acknowledgement [209.01ms]
+(pass) T9 Claude stderr fails reattestation [281.31ms]
+(pass) T10 resize is silent and subsequent input arrives [147.17ms]
+177 |   try {
+178 |     const input = offlinePreflight(f);
+179 |     for (const [surface, cause] of [["claude-code", "attestation_malformed"], ["madv-surface", "provider_error"],
+180 |       ["madv-surface", "identity_mismatch"]] as const) {
+181 |       const result = await composeFailure(f, input, "step=reattest execution=private failure=reattestation_failed surface=" + surface + " cause=" + cause);
+182 |       expect(await render(f, result)).toEqual(expected("reattest", "reattestation_failed", surface, cause));
+                                            ^
+error: expect(received).toEqual(expected)
+
+  {
+    "human": {
+      "exitCode": 1,
+      "stderr":
+- "Start failed (start_component_failed): reattest, reattestation_failed, claude-code, attestation_malformed.
++ "Start failed (start_component_failed): reattest, reattestation_failed, claude-code.
+  "
+  ,
+      "stdout": "",
+    },
+    "json": {
+      "exitCode": 1,
+      "stderr": "",
+-     "stdout": "{"ok":false,"error":"start_component_failed","component":"reattest","failure":"reattestation_failed","surface":"claude-code","cause":"attestation_malformed"}",
++     "stdout": "{"ok":false,"error":"start_component_failed","component":"reattest","failure":"reattestation_failed","surface":"claude-code"}",
+    },
+  }
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:182:39)
+(fail) T11 start reports known failures in both forms [66.92ms]
+193 |   try {
+194 |     const input = offlinePreflight(f);
+195 |     const result = await render(f, await composeFailure(f, input, offline.detail));
+196 |     expect(result.human.stderr).not.toContain("builder");
+197 |     expect(result.json.stdout).not.toContain("builder");
+198 |     expect(result).toEqual(expected("reattest", "reattestation_failed", "claude-code", "attestation_malformed"));
+                         ^
+error: expect(received).toEqual(expected)
+
+  {
+    "human": {
+      "exitCode": 1,
+      "stderr":
+- "Start failed (start_component_failed): reattest, reattestation_failed, claude-code, attestation_malformed.
++ "Start failed (start_component_failed): reattest, reattestation_failed, claude-code.
+  "
+  ,
+      "stdout": "",
+    },
+    "json": {
+      "exitCode": 1,
+      "stderr": "",
+-     "stdout": "{"ok":false,"error":"start_component_failed","component":"reattest","failure":"reattestation_failed","surface":"claude-code","cause":"attestation_malformed"}",
++     "stdout": "{"ok":false,"error":"start_component_failed","component":"reattest","failure":"reattestation_failed","surface":"claude-code"}",
+    },
+  }
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:198:20)
+(fail) T12 start excludes execution ids and invalid pairs [318.72ms]
+
+ 6 pass
+ 2 fail
+ 30 expect() calls
+Ran 8 tests across 1 file. [1.82s]
+Sat Jan  2 13:12:56 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/200-K9-restore.log 5884109d8c49be3d67491b9d86fb41a0f6c08145acac6166838bbe7c978455f2
+
+~~~~~~~
+set -e
+git -C tui restore --worktree -- apps/madbridge/src/commands/start.ts
+git -C tui status --porcelain -- apps/madbridge/src/commands/start.ts
+shasum -a 256 tui/apps/madbridge/src/commands/start.ts
+git -C tui show HEAD:apps/madbridge/src/commands/start.ts | shasum -a 256
+git -C tui diff --quiet -- apps/madbridge/src/commands/start.ts
+ 8:12  5 users, load averages: 1.85 1.86 1.68
+Sat Jan  2 13:12:56 UTC 2027
+fc7823abbb59a2cb9a0b889caa62d25a1ec6b9663391e896db72216411b47cc4  tui/apps/madbridge/src/commands/start.ts
+fc7823abbb59a2cb9a0b889caa62d25a1ec6b9663391e896db72216411b47cc4  -
+Sat Jan  2 13:12:56 UTC 2027
+exit status 0
+~~~~~~~
+
+#### K10
+
+T12 caught the execution id builder on the human line. T11 caught the raw diagnostic as well.
+
+logs/201-K10-diff.log 4bb1e706fcfd13cca7ba213aac3bedd5e871bc692adbe76d8fb451494a0a2890
+
+~~~~~~~
+diff --git a/apps/madbridge/src/commands/start.ts b/apps/madbridge/src/commands/start.ts
+index db0a407..9e926b4 100644
+--- a/apps/madbridge/src/commands/start.ts
++++ b/apps/madbridge/src/commands/start.ts
+@@ -146,7 +146,7 @@ export async function startCommand(flags: CommandFlags, ctx: CommandContext): Pr
+     }).catch(() => undefined);
+     if (composed === undefined) return fail("start_component_failed", "composition", 1);
+     if (composed.exitCode !== 0) {
+-      const { component, failure, surface, cause } = composed;
++      const { detail: component, failure, surface, cause } = composed;
+       const error = "start_component_failed";
+       if (failure === undefined) return fail(error, component, 1);
+       if (ctx.json) {
+Sat Jan  2 13:12:56 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/204-K10-test.log bb6b021fd9241add0ff7496260eb9bdeaf7af060c3eaefbf58de24bea2211c97
+
+~~~~~~~
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [247.94ms]
+(pass) T3 a 100000 byte line arrives whole [119.63ms]
+(pass) T4 both streams precede drained and exited [204.82ms]
+(pass) T8 closed input contains the child without acknowledgement [121.70ms]
+(pass) T9 Claude stderr fails reattestation [293.74ms]
+(pass) T10 resize is silent and subsequent input arrives [183.44ms]
+177 |   try {
+178 |     const input = offlinePreflight(f);
+179 |     for (const [surface, cause] of [["claude-code", "attestation_malformed"], ["madv-surface", "provider_error"],
+180 |       ["madv-surface", "identity_mismatch"]] as const) {
+181 |       const result = await composeFailure(f, input, "step=reattest execution=private failure=reattestation_failed surface=" + surface + " cause=" + cause);
+182 |       expect(await render(f, result)).toEqual(expected("reattest", "reattestation_failed", surface, cause));
+                                            ^
+error: expect(received).toEqual(expected)
+
+  {
+    "human": {
+      "exitCode": 1,
+      "stderr":
+- "Start failed (start_component_failed): reattest, reattestation_failed, claude-code, attestation_malformed.
++ "Start failed (start_component_failed): step=reattest execution=private failure=reattestation_failed surface=claude-code cause=attestation_malformed, reattestation_failed, claude-code, attestation_malformed.
+  "
+  ,
+      "stdout": "",
+    },
+    "json": {
+      "exitCode": 1,
+      "stderr": "",
+-     "stdout": "{"ok":false,"error":"start_component_failed","component":"reattest","failure":"reattestation_failed","surface":"claude-code","cause":"attestation_malformed"}",
++     "stdout": "{"ok":false,"error":"start_component_failed","component":"step=reattest execution=private failure=reattestation_failed surface=claude-code cause=attestation_malformed","failure":"reattestation_failed","surface":"claude-code","cause":"attestation_malformed"}",
+    },
+  }
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:182:39)
+(fail) T11 start reports known failures in both forms [62.27ms]
+191 |   expect(offline.detail).toContain(" execution=builder ");
+192 |   const f = offlineStart();
+193 |   try {
+194 |     const input = offlinePreflight(f);
+195 |     const result = await render(f, await composeFailure(f, input, offline.detail));
+196 |     expect(result.human.stderr).not.toContain("builder");
+                                          ^
+error: expect(received).not.toContain(expected)
+
+Expected to not contain: "builder"
+Received: "Start failed (start_component_failed): step=reattest execution=builder failure=reattestation_failed surface=claude-code cause=attestation_malformed, reattestation_failed, claude-code, attestation_malformed.\n"
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:196:37)
+(fail) T12 start excludes execution ids and invalid pairs [316.63ms]
+
+ 6 pass
+ 2 fail
+ 28 expect() calls
+Ran 8 tests across 1 file. [1.56s]
+Sat Jan  2 13:13:02 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/205-K10-restore.log 5ee96af99461c4b227bd3234681a944887083d6c9af23744ae8ff1f39f70fc73
+
+~~~~~~~
+set -e
+git -C tui restore --worktree -- apps/madbridge/src/commands/start.ts
+git -C tui status --porcelain -- apps/madbridge/src/commands/start.ts
+shasum -a 256 tui/apps/madbridge/src/commands/start.ts
+git -C tui show HEAD:apps/madbridge/src/commands/start.ts | shasum -a 256
+git -C tui diff --quiet -- apps/madbridge/src/commands/start.ts
+ 8:13  5 users, load averages: 1.70 1.83 1.67
+Sat Jan  2 13:13:02 UTC 2027
+fc7823abbb59a2cb9a0b889caa62d25a1ec6b9663391e896db72216411b47cc4  tui/apps/madbridge/src/commands/start.ts
+fc7823abbb59a2cb9a0b889caa62d25a1ec6b9663391e896db72216411b47cc4  -
+Sat Jan  2 13:13:02 UTC 2027
+exit status 0
+~~~~~~~
+
+#### K11
+
+T12 caught the unlisted cause passed through without validation.
+
+logs/206-K11-diff.log f35aa46ca156fab0527034540a8c66379e06676b7ab05673ed3402ea9885b1dd
+
+~~~~~~~
+diff --git a/apps/madbridge/src/tui/live/composition.ts b/apps/madbridge/src/tui/live/composition.ts
+index fe127e3..1d38b2d 100644
+--- a/apps/madbridge/src/tui/live/composition.ts
++++ b/apps/madbridge/src/tui/live/composition.ts
+@@ -43,9 +43,7 @@ function livePair(detail: string) {
+   const match = / surface=([^ ]+) cause=([^ ]+)$/.exec(detail);
+   if (!match) return {};
+   const [, surface, cause] = match;
+-  if (surface !== "claude-code" && surface !== "madv-surface") return {};
+-  const known = causes[surface].find(value => value === cause);
+-  return known === undefined ? {} : { surface, cause: known } as const;
++  return { surface, cause };
+ }
+
+ // The registered identity and auth probes have both passed when the build
+Sat Jan  2 13:13:02 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/209-K11-test.log 9ad383f32a5deea569a76049dfd6b234b1a7672b514c6e68c86821a0409ca5ae
+
+~~~~~~~
+bun test v1.4.2 (744846f84)
+
+test/phase3b/m6-correction-3.test.ts:
+(pass) T2 both surfaces attest and reach presentation [272.36ms]
+(pass) T3 a 100000 byte line arrives whole [149.08ms]
+(pass) T4 both streams precede drained and exited [209.47ms]
+(pass) T8 closed input contains the child without acknowledgement [130.26ms]
+(pass) T9 Claude stderr fails reattestation [334.94ms]
+(pass) T10 resize is silent and subsequent input arrives [112.91ms]
+(pass) T11 start reports known failures in both forms [63.74ms]
+198 |     expect(result).toEqual(expected("reattest", "reattestation_failed", "claude-code", "attestation_malformed"));
+199 |     for (const suffix of [" surface=claude-code cause=private", " surface=claude-code cause=provider_error",
+200 |       " surface=madv-surface cause=attestation_malformed", " surface=unknown cause=child_exited", "",
+201 |       " surface=claude-code cause=child_exited extra"]) {
+202 |       const answer = await composeFailure(f, input, "step=reattest execution=private failure=reattestation_failed" + suffix);
+203 |       expect(await render(f, answer)).toEqual(expected("reattest", "reattestation_failed"));
+                                            ^
+error: expect(received).toEqual(expected)
+
+  {
+    "human": {
+      "exitCode": 1,
+      "stderr":
+- "Start failed (start_component_failed): reattest, reattestation_failed.
++ "Start failed (start_component_failed): reattest, reattestation_failed, claude-code, private.
+  "
+  ,
+      "stdout": "",
+    },
+    "json": {
+      "exitCode": 1,
+      "stderr": "",
+-     "stdout": "{"ok":false,"error":"start_component_failed","component":"reattest","failure":"reattestation_failed"}",
++     "stdout": "{"ok":false,"error":"start_component_failed","component":"reattest","failure":"reattestation_failed","surface":"claude-code","cause":"private"}",
+    },
+  }
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/michaeldaley/builds/m6-c3/tui/test/phase3b/m6-correction-3.test.ts:203:39)
+(fail) T12 start excludes execution ids and invalid pairs [410.12ms]
+
+ 7 pass
+ 1 fail
+ 48 expect() calls
+Ran 8 tests across 1 file. [1.70s]
+Sat Jan  2 13:13:06 UTC 2027
+exit status 1
+~~~~~~~
+
+
+logs/210-K11-restore.log 3e7ff93f6b53f621cbb2217d0a28c19ce7535eb18bcd8ebe4edd8c3ab7de1eff
+
+~~~~~~~
+set -e
+git -C tui restore --worktree -- apps/madbridge/src/tui/live/composition.ts
+git -C tui status --porcelain -- apps/madbridge/src/tui/live/composition.ts
+shasum -a 256 tui/apps/madbridge/src/tui/live/composition.ts
+git -C tui show HEAD:apps/madbridge/src/tui/live/composition.ts | shasum -a 256
+git -C tui diff --quiet -- apps/madbridge/src/tui/live/composition.ts
+ 8:13  5 users, load averages: 1.72 1.84 1.67
+Sat Jan  2 13:13:06 UTC 2027
+7f18c13f9b4478691f8ba8296fa9ee5be869a967ba9b0e127fa8cde369422d4c  tui/apps/madbridge/src/tui/live/composition.ts
+7f18c13f9b4478691f8ba8296fa9ee5be869a967ba9b0e127fa8cde369422d4c  -
+Sat Jan  2 13:13:06 UTC 2027
+exit status 0
+~~~~~~~
+
+
+### Full run and authorized changes
+
+B15 item 1 covers terminal.ts and main.ts including Addendum 1 B1. Both streams deliver bytes independently. Writes and flushes propagate immediate failure and latch rejection. Close cancels both reads and handles end errors. The existing timeout and signal paths remain. Item 2 covers composition.ts and start.ts. The typed supervisor failure passes separately from diagnostic text. The two exact lists and their shared causes constrain the final pair. Item 3 adds the two test files and this log. Item 4 covers fixture-adapters.ts, stand-in.ts, end-stand-in.ts, m4-stand-in.ts, transport-stand-in.ts, unbridged-stand-in.ts, scenarios.ts, m2-offline.ts and transport.ts. Item 5 covers main-guard.test.ts 309 and 335, pty-input-echo.test.ts 41 and 47, environment-equality.test.ts 18, dispatch.test.ts 14 and harness-lifecycle.test.ts 25–26, 83–96 and 183–190. The zero-context hunks and full diffs below identify the precise changes by line.
+
+The lock hash stayed fixed. Checkout restored only the executable bit. TypeScript was silent. The only renamed test was the allowed resize case. The baseline list is log 062, the full list is 222. Log 223 compares them with multiplicities. No other baseline test changed name or disappeared. No skips or todos. All nine unchanged pins matched.
+
+
+logs/211-runtime.log d7fe0e903df81f724868e9a0d1424cf352334d752943cf5ce7db627c466a80f4
+
+~~~~~~~
+cd tui || exit 1
+export PATH="/Users/michaeldaley/.bun/bin:$PATH"
+b=$(command -v bun) && print -r -- "$b" && [[ "$b" = /Users/michaeldaley/.bun/bin/bun ]] || exit 1
+x=$(command -v bunx) && print -r -- "$x" && [[ "$x" = /Users/michaeldaley/.bun/bin/bunx ]] || exit 1
+l=$(readlink /Users/michaeldaley/.bun/bin/bunx) && print -r -- "$l" && [[ "$l" = bun ]] || exit 1
+h=$(shasum -a 256 "$b") && print -r -- "$h" && [[ "$h" = "35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  $b" ]] || exit 1
+v=$(bun --version) && print -r -- "$v" && [[ "$v" = 1.4.2 ]] || exit 1
+r=$(bun -e 'process.stdout.write(Bun.revision)') && print -r -- "$r" && [[ "$r" = 744846f844374847c902b5e7fd59b4342a51ef99 ]]
+ 8:19  up 12:24, 5 users, load averages: 1.00 1.31 1.46
+Sat Jan  2 13:19:17 UTC 2027
+/Users/michaeldaley/.bun/bin/bun
+/Users/michaeldaley/.bun/bin/bunx
+bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+1.4.2
+744846f844374847c902b5e7fd59b4342a51ef99
+Sat Jan  2 13:19:17 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/212-lock.log 5e45d0381fd4fe3ab25397452f055f6654a8a5a911367e38a3f40a650f2adccb
+
+~~~~~~~
+set -e
+shasum -a 256 tui/bun.lock
+[[ $(shasum -a 256 tui/bun.lock) = "a4456b4e2133404912b477ccf0196e4cfa41aed132f117d5ef85d4a25ce99830  tui/bun.lock" ]]
+ 8:19  5 users, load averages: 1.00 1.31 1.46
+Sat Jan  2 13:19:17 UTC 2027
+a4456b4e2133404912b477ccf0196e4cfa41aed132f117d5ef85d4a25ce99830  tui/bun.lock
+Sat Jan  2 13:19:17 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/213-install.log 4788a258567dfc4e590b9fa334ba12eb4821fb113f35a6df2f21e063724567e7
+
+~~~~~~~
+cd tui || exit 1
+export PATH="/Users/michaeldaley/.bun/bin:$PATH"
+b=$(command -v bun) && print -r -- "$b" && [[ "$b" = /Users/michaeldaley/.bun/bin/bun ]] || exit 1
+x=$(command -v bunx) && print -r -- "$x" && [[ "$x" = /Users/michaeldaley/.bun/bin/bunx ]] || exit 1
+l=$(readlink /Users/michaeldaley/.bun/bin/bunx) && print -r -- "$l" && [[ "$l" = bun ]] || exit 1
+h=$(shasum -a 256 "$b") && print -r -- "$h" && [[ "$h" = "35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  $b" ]] || exit 1
+bun install --frozen-lockfile
+ 8:19  up 12:24, 5 users, load averages: 1.00 1.31 1.46
+Sat Jan  2 13:19:20 UTC 2027
+/Users/michaeldaley/.bun/bin/bun
+/Users/michaeldaley/.bun/bin/bunx
+bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+bun install v1.4.2 (744846f84)
+
+Checked 87 installs across 131 packages (no changes) [13.00ms]
+Sat Jan  2 13:19:20 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/214-check.log 581c6a1816068876ef29c27636759a3a84779b9806244fc419e968973b606bb9
+
+~~~~~~~
+set -e
+shasum -a 256 tui/bun.lock
+[[ $(shasum -a 256 tui/bun.lock) = "a4456b4e2133404912b477ccf0196e4cfa41aed132f117d5ef85d4a25ce99830  tui/bun.lock" ]]
+git -C tui diff -- packages/founder-act/src/main.ts
+if [[ -x tui/packages/founder-act/src/main.ts ]]; then
+git -C tui show HEAD:packages/founder-act/src/main.ts | cmp - tui/packages/founder-act/src/main.ts
+git -C tui checkout -- packages/founder-act/src/main.ts
+print 'Restored mode by checkout'
+fi
+git -C tui status --porcelain --untracked-files=all
+[[ -z $(git -C tui status --porcelain --untracked-files=all) ]]
+ 8:19  5 users, load averages: 1.00 1.31 1.46
+Sat Jan  2 13:19:20 UTC 2027
+a4456b4e2133404912b477ccf0196e4cfa41aed132f117d5ef85d4a25ce99830  tui/bun.lock
+diff --git a/packages/founder-act/src/main.ts b/packages/founder-act/src/main.ts
+old mode 100644
+new mode 100755
+Restored mode by checkout
+Sat Jan  2 13:19:20 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/215-tsc.log cc024e37ba725b7c10694559233617b9d06c56e73fc7c8763b3565f4111d1a53
+
+~~~~~~~
+cd tui || exit 1
+export PATH="/Users/michaeldaley/.bun/bin:$PATH"
+b=$(command -v bun) && print -r -- "$b" && [[ "$b" = /Users/michaeldaley/.bun/bin/bun ]] || exit 1
+x=$(command -v bunx) && print -r -- "$x" && [[ "$x" = /Users/michaeldaley/.bun/bin/bunx ]] || exit 1
+l=$(readlink /Users/michaeldaley/.bun/bin/bunx) && print -r -- "$l" && [[ "$l" = bun ]] || exit 1
+h=$(shasum -a 256 "$b") && print -r -- "$h" && [[ "$h" = "35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  $b" ]] || exit 1
+bunx tsc --noEmit
+ 8:19  up 12:24, 5 users, load averages: 1.08 1.32 1.46
+Sat Jan  2 13:19:22 UTC 2027
+/Users/michaeldaley/.bun/bin/bun
+/Users/michaeldaley/.bun/bin/bunx
+bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+Sat Jan  2 13:19:25 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/216-runtime.log c1929b2c194919357d411947da4012e14fb9cefd41c4a3ac62375f793400c7e9
+
+~~~~~~~
+cd tui || exit 1
+export PATH="/Users/michaeldaley/.bun/bin:$PATH"
+b=$(command -v bun) && print -r -- "$b" && [[ "$b" = /Users/michaeldaley/.bun/bin/bun ]] || exit 1
+x=$(command -v bunx) && print -r -- "$x" && [[ "$x" = /Users/michaeldaley/.bun/bin/bunx ]] || exit 1
+l=$(readlink /Users/michaeldaley/.bun/bin/bunx) && print -r -- "$l" && [[ "$l" = bun ]] || exit 1
+h=$(shasum -a 256 "$b") && print -r -- "$h" && [[ "$h" = "35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  $b" ]] || exit 1
+v=$(bun --version) && print -r -- "$v" && [[ "$v" = 1.4.2 ]] || exit 1
+r=$(bun -e 'process.stdout.write(Bun.revision)') && print -r -- "$r" && [[ "$r" = 744846f844374847c902b5e7fd59b4342a51ef99 ]]
+ 8:19  up 12:24, 5 users, load averages: 1.15 1.33 1.46
+Sat Jan  2 13:19:27 UTC 2027
+/Users/michaeldaley/.bun/bin/bun
+/Users/michaeldaley/.bun/bin/bunx
+bun
+35d20dd0263e5c950194434b925454fdfa9ba6e4467da960410fa05b08a7a5b5  /Users/michaeldaley/.bun/bin/bun
+1.4.2
+744846f844374847c902b5e7fd59b4342a51ef99
+Sat Jan  2 13:19:27 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/217-wait.log d73559bc8d9efa7d80d14e83a5252571fe9b4c999bef72339c5ec149fdab574b
+
+~~~~~~~
+for i in {0..40}; do
+reading=$(uptime) || exit 2
+print -r -- "$reading"
+print -r -- "$reading" | awk '/load averages:/ && $(NF-2) ~ /^[0-9]+[.][0-9]+$/ && $(NF-2)+0<2 {ok=1} END {exit !ok}' && exit 0
+(( i == 40 )) && exit 1
+sleep 30
+done
+ 8:19  up 12:24, 5 users, load averages: 1.15 1.33 1.46
+Sat Jan  2 13:19:28 UTC 2027
+ 8:19  up 12:24, 5 users, load averages: 1.15 1.33 1.46
+Sat Jan  2 13:19:28 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/218-full.log 6e8d71fcb3d54eb4c5a8e6739eed3d60a713ffac73dd93d96eca00be50b6ab4a
+
+~~~~~~~
+ 2294 pass
+ 0 fail
+ 29618 expect() calls
+Ran 2294 tests across 208 files. [387.44s]
+Sat Jan  2 13:25:55 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/223-comparison.log f767e954b65d83936d3a945c60a2108da6f180988e9c13f7e59089c3b5e5151b
+
+~~~~~~~
+cat > /private/tmp/m6-c3.WRUooL6p/compare.py <<'PY'
+from evidence import *
+from collections import Counter
+def tests(n):return Counter(l for l in log(n).read_text().splitlines() if re.search(r'\.test\.tsx?: \(pass\) ',l))
+a,b=tests(62),tests(int(sys.argv[1]))
+prefix='test/phase3a/harness-lifecycle.test.ts: (pass) '
+old=prefix+'pty_resize propagates the exact cols and rows to the child'
+new=prefix+'pty_resize is acknowledged silently and subsequent input arrives'
+print('Rename',old,'=>',new)
+assert a.pop(old)==1 and b[new]==1
+a[new]=1
+print('Missing',list((a-b).elements()))
+print('Added',*sorted((b-a).elements()),sep='\n')
+assert not a-b and sum(a.values())==2279 and sum(b.values())==2294
+assert all(l.startswith(('packages/pty-host/test/child-streams.test.ts:', 'test/phase3b/m6-correction-3.test.ts:')) for l in b-a)
+print('2279 + 15 = 2294 passes, 206 + 2 = 208 files. No skip or todo.')
+if int(sys.argv[1])!=222:assert b==tests(222)
+PY
+python3 -B /private/tmp/m6-c3.WRUooL6p/compare.py 222
+ 8:26  5 users, load averages: 2.06 1.94 1.74
+Sat Jan  2 13:26:19 UTC 2027
+Rename test/phase3a/harness-lifecycle.test.ts: (pass) pty_resize propagates the exact cols and rows to the child => test/phase3a/harness-lifecycle.test.ts: (pass) pty_resize is acknowledged silently and subsequent input arrives
+Missing []
+Added
+packages/pty-host/test/child-streams.test.ts: (pass) T1 child leads its group without a terminal on any descriptor
+packages/pty-host/test/child-streams.test.ts: (pass) T13 streams close before a voluntary exit and the host joins
+packages/pty-host/test/child-streams.test.ts: (pass) T14 a live child with both streams closed is contained
+packages/pty-host/test/child-streams.test.ts: (pass) T5 signalled close waits for settlement
+packages/pty-host/test/child-streams.test.ts: (pass) T6 held streams fail closed and release after host termination
+packages/pty-host/test/child-streams.test.ts: (pass) T6 held streams fail closed and release after voluntary exit
+packages/pty-host/test/child-streams.test.ts: (pass) T7 unread input leaves the host clean
+test/phase3b/m6-correction-3.test.ts: (pass) T10 resize is silent and subsequent input arrives
+test/phase3b/m6-correction-3.test.ts: (pass) T11 start reports known failures in both forms
+test/phase3b/m6-correction-3.test.ts: (pass) T12 start excludes execution ids and invalid pairs
+test/phase3b/m6-correction-3.test.ts: (pass) T2 both surfaces attest and reach presentation
+test/phase3b/m6-correction-3.test.ts: (pass) T3 a 100000 byte line arrives whole
+test/phase3b/m6-correction-3.test.ts: (pass) T4 both streams precede drained and exited
+test/phase3b/m6-correction-3.test.ts: (pass) T8 closed input contains the child without acknowledgement
+test/phase3b/m6-correction-3.test.ts: (pass) T9 Claude stderr fails reattestation
+2279 + 15 = 2294 passes, 206 + 2 = 208 files. No skip or todo.
+Sat Jan  2 13:26:19 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/224-whitespace.log 7c0f72128973d380bcdd257ef8a3988462ad1b62f5d800963168e3687b861158
+
+~~~~~~~
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -C tui diff --check b22909b96b5a6066769430e40e2486da18884498 HEAD
+ 8:26  5 users, load averages: 2.06 1.94 1.74
+Sat Jan  2 13:26:19 UTC 2027
+Sat Jan  2 13:26:19 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/225-paths.log 3e1cc76e4569f4a8af9d5ecc02eb23f0274db5f15d13569f1bd5fe865cfac372
+
+~~~~~~~
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -C tui diff --name-status b22909b96b5a6066769430e40e2486da18884498 HEAD
+ 8:26  5 users, load averages: 2.06 1.94 1.74
+Sat Jan  2 13:26:19 UTC 2027
+M	apps/madbridge/src/commands/start.ts
+M	apps/madbridge/src/tui/live/composition.ts
+A	docs/verification/phase-3b-m6-correction-3-build-log.md
+M	packages/pty-host/src/main.ts
+M	packages/pty-host/src/terminal.ts
+A	packages/pty-host/test/child-streams.test.ts
+M	packages/pty-host/test/main-guard.test.ts
+M	test/phase3a/environment-equality.test.ts
+M	test/phase3a/fixture-adapters.ts
+M	test/phase3a/harness-lifecycle.test.ts
+M	test/phase3b/dispatch.test.ts
+M	test/phase3b/end-stand-in.ts
+M	test/phase3b/m2-offline.ts
+M	test/phase3b/m4-stand-in.ts
+A	test/phase3b/m6-correction-3.test.ts
+M	test/phase3b/pty-input-echo.test.ts
+M	test/phase3b/scenarios.ts
+M	test/phase3b/stand-in.ts
+M	test/phase3b/transport-stand-in.ts
+M	test/phase3b/transport.ts
+M	test/phase3b/unbridged-stand-in.ts
+Sat Jan  2 13:26:19 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/226-hunks.log 35ec47895edc579a13eed64421b3ecf790f7375ee3c71410997492f008be39d6
+
+~~~~~~~
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -C tui diff -U0 b22909b96b5a6066769430e40e2486da18884498 HEAD -- packages/pty-host/src/main.ts packages/pty-host/test/main-guard.test.ts test/phase3b/pty-input-echo.test.ts test/phase3a/environment-equality.test.ts test/phase3b/dispatch.test.ts test/phase3a/harness-lifecycle.test.ts
+ 8:26  5 users, load averages: 2.06 1.94 1.74
+Sat Jan  2 13:26:19 UTC 2027
+diff --git a/packages/pty-host/src/main.ts b/packages/pty-host/src/main.ts
+index c656c1e..877df9f 100644
+--- a/packages/pty-host/src/main.ts
++++ b/packages/pty-host/src/main.ts
+@@ -134,6 +134,3 @@ export function makeOutputPipeline(): {
+- * The bound on awaiting PTY closure after `terminal.close()` — a safety net
+- * for `ptyClosed` never resolving, not a completion signal in itself.
+- * Reused, not invented: the same outer child-exit deadline the repo's M17
+- * Bun.Terminal spike already establishes and uses for exactly this class of
+- * bounded post-exit wait — `CHILD_EXIT_WAIT_MS`,
+- * test/phase3a/spike/bun-terminal-spike.ts:108.
++ * Bound the wait for both output pipes after child exit. A surviving
++ * writer must not keep the host alive or produce a false drained fact.
++ * Same child-exit bound as test/phase3a/spike/bun-terminal-spike.ts:108.
+@@ -252,7 +249,12 @@ function isZombiePid(pid: number): boolean {
+-    const result = Bun.spawnSync(["ps", "-o", "state=", "-p", String(pid)], {
+-      stdout: "pipe",
+-      stderr: "ignore",
+-    });
+-    if (result.exitCode !== 0) return false;
+-    const state = new TextDecoder().decode(result.stdout as Uint8Array).trim();
+-    return isMacOsZombiePsState(state);
++    try {
++      const result = Bun.spawnSync(["/bin/ps", "-o", "state=", "-p", String(pid)], {
++        stdout: "pipe",
++        stderr: "ignore",
++      });
++      if (result.exitCode !== 0) return false;
++      const state = new TextDecoder().decode(result.stdout as Uint8Array).trim();
++      return isMacOsZombiePsState(state);
++    } catch {
++      // Without positive evidence of a zombie, contain the child.
++      return false;
++    }
+@@ -436,23 +438,2 @@ export function makeSessionCloser(
+-    // ptyPath === "await_pty": the child exited before the PTY was observed
+-    // to settle. Two distinct callers reach this branch:
+-    //  - the host itself just signaled the child (opts.signal === true —
+-    //    a malformed frame, stdin EOF, a rejected second launch, or a
+-    //    terminate command): this design sends a single SIGTERM with no
+-    //    grace period, and empirically a signal-killed child's PTY slave
+-    //    does not settle on its own without an explicit close() — so close
+-    //    it immediately, exactly as this path always has.
+-    //  - the child exited entirely on its own (opts.signal === false — the
+-    //    only way this branch is reached without the host having sent
+-    //    anything): a voluntary exit may have just written its final output
+-    //    through the PTY, and on Linux child reaping can be observed before
+-    //    that output is delivered through the `data` callback — the
+-    //    confirmed defect. Force-closing here can discard it, so await
+-    //    natural settlement first (empirically fast — verified via a
+-    //    synthetic Bun.Terminal probe) and only close the master afterward.
+-    if (opts.signal) {
+-      try {
+-        session.terminal.close();
+-      } catch {
+-        // Already closed.
+-      }
+-    }
++    // Reaping can precede the final bytes on either pipe, including after
++    // SIGTERM. Wait for both before releasing readers on either exit path.
+@@ -479,8 +460,4 @@ export function makeSessionCloser(
+-    if (!opts.signal) {
+-      // Natural settlement (clean or EIO) is now confirmed alongside child
+-      // exit — only now is closing the master safe.
+-      try {
+-        session.terminal.close();
+-      } catch {
+-        // Already closed by natural settlement.
+-      }
++    try {
++      session.terminal.close();
++    } catch {
++      // Already closed.
+@@ -709,16 +686,2 @@ export async function runSteadyState(
+-      // Tier-2 FAIL remediation (round-7): the EOF-path close previously
+-      // passed signal: false, relying on natural PTY settlement via
+-      // session.ptyClosed. After onLifelineEof sends SIGTERM to the
+-      // negative PGID, the dying child's PTY slave is not guaranteed to
+-      // close promptly on macOS (the kernel can hold the slave until the
+-      // last open fd in the group closes, and the master-side Bun.Terminal
+-      // exit callback can be observed strictly after the host reaches the
+-      // `ptySettledNow` flag check — a microtask-ordering race). When the
+-      // race went the other way the host took the `await_pty` branch and
+-      // hit PtyClosureTimeoutError after 3 s, exiting non-zero without
+-      // emitting `drained`/`exited`. Fix: pass signal: true so the
+-      // explicit terminal.close() in the await_pty branch (lines 436-442)
+-      // is reached, forcing master-side settlement deterministically.
+-      // terminateChildGroup with emitStarted: false is a no-op against an
+-      // already-dead group (kill ESRCH swallowed by the seam), so no
+-      // termination_started / ack is emitted and no double-signal occurs.
++      // Preserve group containment after lifeline EOF. If the streams
++      // have not settled yet, the closer still waits for both of them.
+diff --git a/packages/pty-host/test/main-guard.test.ts b/packages/pty-host/test/main-guard.test.ts
+index 87f1dd5..cb1a698 100644
+--- a/packages/pty-host/test/main-guard.test.ts
++++ b/packages/pty-host/test/main-guard.test.ts
+@@ -309 +309 @@ test("a valid session lifecycle emits every fact in order exactly once, with no
+-  await host.waitForOutputContaining("ping\r\n"); // Output of /bin/cat.
++  await host.waitForOutputContaining("ping\n"); // Output of /bin/cat.
+@@ -335 +335 @@ test("a valid session lifecycle emits every fact in order exactly once, with no
+-  expect(outputText(facts)).toBe("ping\r\n");
++  expect(outputText(facts)).toBe("ping\n");
+diff --git a/test/phase3a/environment-equality.test.ts b/test/phase3a/environment-equality.test.ts
+index 51a289e..472389f 100644
+--- a/test/phase3a/environment-equality.test.ts
++++ b/test/phase3a/environment-equality.test.ts
+@@ -18 +18 @@ async function ready(output: AsyncIterator<OutputFrame>, frames: OutputFrame[] =
+-        while (!text.includes("FIXTURE_READY\r\n")) {
++        while (!text.includes("FIXTURE_READY\n")) {
+diff --git a/test/phase3a/harness-lifecycle.test.ts b/test/phase3a/harness-lifecycle.test.ts
+index 7faa357..6926037 100644
+--- a/test/phase3a/harness-lifecycle.test.ts
++++ b/test/phase3a/harness-lifecycle.test.ts
+@@ -25,2 +25,2 @@ async function ready(output: AsyncIterator<OutputFrame>): Promise<void> {
+-  while (!text.includes("FIXTURE_READY\r\n")) text += new TextDecoder().decode((await nextFrame(output)).bytes);
+-  expect(text).toBe("FIXTURE_READY\r\n");
++  while (!text.includes("FIXTURE_READY\n")) text += new TextDecoder().decode((await nextFrame(output)).bytes);
++  expect(text).toBe("FIXTURE_READY\n");
+@@ -83 +83 @@ test("exact bytes written through pty_input are echoed on the output stream", as
+-test("pty_resize propagates the exact cols and rows to the child", async () => {
++test("pty_resize is acknowledged silently and subsequent input arrives", async () => {
+@@ -91,0 +92,3 @@ test("pty_resize propagates the exact cols and rows to the child", async () => {
++    expect((await session.client.request({ kind: "pty_input", commandId: crypto.randomUUID(),
++      sessionId: snapshot.sessionId, executionId: "builder", fencingToken: snapshot.fencingToken!,
++      bytes: new TextEncoder().encode("after resize") })).ok).toBe(true);
+@@ -93,2 +96,2 @@ test("pty_resize propagates the exact cols and rows to the child", async () => {
+-    while (!report.endsWith("\n")) report += new TextDecoder().decode((await nextFrame(output)).bytes);
+-    expect(report).toBe(`FIXTURE_RESIZE ${cols} ${rows}\r\n`);
++    while (report.length < 12) report += new TextDecoder().decode((await nextFrame(output)).bytes);
++    expect(report).toBe("after resize");
+@@ -185,2 +188 @@ test("a refused pty_input or pty_resize never reaches the child", async () => {
+-    // The echo and the resize report reach the output in either order, so read until both have arrived.
+-    while (!text.includes("ACCEPTED_INPUT") || !text.includes("FIXTURE_RESIZE 91 29\r\n"))
++    while (!text.includes("ACCEPTED_INPUT"))
+diff --git a/test/phase3b/dispatch.test.ts b/test/phase3b/dispatch.test.ts
+index 734b214..19c150c 100644
+--- a/test/phase3b/dispatch.test.ts
++++ b/test/phase3b/dispatch.test.ts
+@@ -14 +14 @@ test("both host commands reach the child and wait for the matching ack", async (
+-    expect(result.child).toEqual({ bytes: result.expected, cols: 73, rows: 19 });
++    expect(result.child).toEqual({ bytes: result.expected });
+diff --git a/test/phase3b/pty-input-echo.test.ts b/test/phase3b/pty-input-echo.test.ts
+index 5bc1ca1..9412542 100644
+--- a/test/phase3b/pty-input-echo.test.ts
++++ b/test/phase3b/pty-input-echo.test.ts
+@@ -41 +41 @@ test("the PTY host does not echo a line written before the child reads it", asyn
+-          if (output.endsWith("received\r\n")) host.send({ kind: "terminate" });
++          if (output.endsWith("received\n")) host.send({ kind: "terminate" });
+@@ -47 +47 @@ test("the PTY host does not echo a line written before the child reads it", asyn
+-      expect(output).toBe("received\r\n");
++      expect(output).toBe("received\n");
+Sat Jan  2 13:26:19 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/227-diffs.log c6923a22f9b07d139c025100966f1e29217efc4eea2245fc4083dbeed2cb8656
+
+~~~~~~~
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -C tui diff --diff-filter=M b22909b96b5a6066769430e40e2486da18884498 HEAD
+ 8:26  5 users, load averages: 2.06 1.94 1.74
+Sat Jan  2 13:26:19 UTC 2027
+diff --git a/apps/madbridge/src/commands/start.ts b/apps/madbridge/src/commands/start.ts
+index cb767f7..db0a407 100644
+--- a/apps/madbridge/src/commands/start.ts
++++ b/apps/madbridge/src/commands/start.ts
+@@ -145,7 +145,17 @@ export async function startCommand(flags: CommandFlags, ctx: CommandContext): Pr
+       },
+     }).catch(() => undefined);
+     if (composed === undefined) return fail("start_component_failed", "composition", 1);
+-    if (composed.exitCode !== 0) return fail("start_component_failed", composed.component, 1);
++    if (composed.exitCode !== 0) {
++      const { component, failure, surface, cause } = composed;
++      const error = "start_component_failed";
++      if (failure === undefined) return fail(error, component, 1);
++      if (ctx.json) {
++        const stdout = JSON.stringify({ ok: false, error, component, failure, surface, cause });
++        return { exitCode: 1, stdout, stderr: "" };
++      }
++      const reason = [component, failure, surface, cause].filter(value => value !== undefined).join(", ");
++      return fail(error, reason, 1);
++    }
+     try { await uiDone; }
+     finally { await composed.close(); }
+     return { exitCode: 0, stdout: "", stderr: "" };
+diff --git a/apps/madbridge/src/tui/live/composition.ts b/apps/madbridge/src/tui/live/composition.ts
+index d1ebb7f..fe127e3 100644
+--- a/apps/madbridge/src/tui/live/composition.ts
++++ b/apps/madbridge/src/tui/live/composition.ts
+@@ -4,7 +4,7 @@ import { parseTaskEnvelope, type TaskEnvelopeV1 } from "@madventures/protocol";
+ import { attestClaudeSession } from "@madventures/adapter-claude-code";
+ import { attestMadvSession } from "../../../../../packages/adapter-madv-surface/src/index";
+ import { rollbackBuild, runLiveTransactionalBuild, runPurePreflight, type LiveBuildInput,
+-  type PartialBuildState, type PreflightInput } from "../../../../../packages/supervisor/src/index";
++  type BuildFailureCode, type PartialBuildState, type PreflightFailure, type PreflightInput } from "../../../../../packages/supervisor/src/index";
+ import { settingsSources } from "./settings-sources";
+
+ interface Start {
+@@ -15,10 +15,37 @@ interface Start {
+   managedFolder?: string;
+   present(client: BrokerClient): void | Promise<void>;
+ }
+-type Result = { exitCode: 0; close(): Promise<void> } | { exitCode: 1; component: string; detail: string };
++const sharedCauses = ["child_exited", "host_exited", "auth_failed", "identity_mismatch", "attestation_deadline",
++  "attestation_cancelled", "attestation_tool_call", "attestation_round_trips", "attestation_budget_exhausted"] as const;
++const causes = {
++  "claude-code": [...sharedCauses, "attestation_missing", "attestation_malformed", "attestation_duplicate"],
++  "madv-surface": [...sharedCauses, "endpoint_refused", "provider_error", "identity_unavailable", "model_refused", "domain_unresolved"],
++} as const;
+
+-function failed(component: string, detail: string = component): Result {
+-  return { exitCode: 1, component, detail };
++type Surface = keyof typeof causes;
++type Failure = {
++  exitCode: 1;
++  component: string;
++  detail: string;
++  failure?: PreflightFailure | BuildFailureCode;
++  surface?: Surface;
++  cause?: (typeof causes)[Surface][number];
++};
++type Result = { exitCode: 0; close(): Promise<void> } | Failure;
++
++function failed(component: string, detail: string = component, failure?: Failure["failure"]): Failure {
++  return { exitCode: 1, component, detail, ...(failure === undefined ? {} : { failure }) };
++}
++
++// Keep the supervisor's diagnostic private. Only a complete, recognized
++// suffix from a live reattestation failure can supply the public pair.
++function livePair(detail: string) {
++  const match = / surface=([^ ]+) cause=([^ ]+)$/.exec(detail);
++  if (!match) return {};
++  const [, surface, cause] = match;
++  if (surface !== "claude-code" && surface !== "madv-surface") return {};
++  const known = causes[surface].find(value => value === cause);
++  return known === undefined ? {} : { surface, cause: known } as const;
+ }
+
+ // The registered identity and auth probes have both passed when the build
+@@ -89,7 +116,7 @@ export async function composeLiveSession(start: Start): Promise<Result> {
+   if (!sources.ok) return failed(sources.cause);
+   let envelope: TaskEnvelopeV1;
+   try { envelope = parseTaskEnvelope(structuredClone({ ...start.envelope })); }
+-  catch { return failed("preflight", "envelope_invalid"); }
++  catch { return failed("preflight", "envelope_invalid", "envelope_invalid"); }
+   const controller = new AbortController();
+   const abort = () => controller.abort();
+   const caller = start.preflight.signal;
+@@ -101,12 +128,14 @@ export async function composeLiveSession(start: Start): Promise<Result> {
+   try {
+     const preflight = await runPurePreflight({ ...start.preflight, envelope: { ...envelope },
+       settingsSources: sources.paths, signal: controller.signal });
+-    if (!preflight.ok) return failed("preflight", preflight.failure);
++    if (!preflight.ok) return failed("preflight", preflight.failure, preflight.failure);
+     const built = await runLiveTransactionalBuild({ sessionId: crypto.randomUUID(), envelope, plan: preflight.plan,
+       signal: controller.signal, attesterFor: createStartAttesters() });
+     if (!built.ok) {
+       await rollbackBuild(built.partialState);
+-      return failed(built.failedStep, built.detail);
++      const result = failed(built.failedStep, built.detail, built.failure);
++      if (built.failedStep !== "reattest" || built.failure !== "reattestation_failed") return result;
++      return { ...result, ...livePair(built.detail) };
+     }
+     let closing: Promise<void> | undefined;
+     const close = () => closing ??= closeActive(built.state);
+diff --git a/packages/pty-host/src/main.ts b/packages/pty-host/src/main.ts
+index c656c1e..877df9f 100644
+--- a/packages/pty-host/src/main.ts
++++ b/packages/pty-host/src/main.ts
+@@ -131,12 +131,9 @@ export function makeOutputPipeline(): {
+ }
+
+ /**
+- * The bound on awaiting PTY closure after `terminal.close()` — a safety net
+- * for `ptyClosed` never resolving, not a completion signal in itself.
+- * Reused, not invented: the same outer child-exit deadline the repo's M17
+- * Bun.Terminal spike already establishes and uses for exactly this class of
+- * bounded post-exit wait — `CHILD_EXIT_WAIT_MS`,
+- * test/phase3a/spike/bun-terminal-spike.ts:108.
++ * Bound the wait for both output pipes after child exit. A surviving
++ * writer must not keep the host alive or produce a false drained fact.
++ * Same child-exit bound as test/phase3a/spike/bun-terminal-spike.ts:108.
+  */
+ const PTY_CLOSE_WAIT_MS = 3000; // test/phase3a/spike/bun-terminal-spike.ts:108 (CHILD_EXIT_WAIT_MS)
+
+@@ -249,13 +246,18 @@ function isZombiePid(pid: number): boolean {
+     }
+   }
+   if (process.platform === "darwin") {
+-    const result = Bun.spawnSync(["ps", "-o", "state=", "-p", String(pid)], {
+-      stdout: "pipe",
+-      stderr: "ignore",
+-    });
+-    if (result.exitCode !== 0) return false;
+-    const state = new TextDecoder().decode(result.stdout as Uint8Array).trim();
+-    return isMacOsZombiePsState(state);
++    try {
++      const result = Bun.spawnSync(["/bin/ps", "-o", "state=", "-p", String(pid)], {
++        stdout: "pipe",
++        stderr: "ignore",
++      });
++      if (result.exitCode !== 0) return false;
++      const state = new TextDecoder().decode(result.stdout as Uint8Array).trim();
++      return isMacOsZombiePsState(state);
++    } catch {
++      // Without positive evidence of a zombie, contain the child.
++      return false;
++    }
+   }
+   // Unknown platform: cannot discriminate zombies. Treat as not-zombie so
+   // kill(0) success is interpreted as running (fail closed toward
+@@ -433,29 +435,8 @@ export function makeSessionCloser(
+       return;
+     }
+
+-    // ptyPath === "await_pty": the child exited before the PTY was observed
+-    // to settle. Two distinct callers reach this branch:
+-    //  - the host itself just signaled the child (opts.signal === true —
+-    //    a malformed frame, stdin EOF, a rejected second launch, or a
+-    //    terminate command): this design sends a single SIGTERM with no
+-    //    grace period, and empirically a signal-killed child's PTY slave
+-    //    does not settle on its own without an explicit close() — so close
+-    //    it immediately, exactly as this path always has.
+-    //  - the child exited entirely on its own (opts.signal === false — the
+-    //    only way this branch is reached without the host having sent
+-    //    anything): a voluntary exit may have just written its final output
+-    //    through the PTY, and on Linux child reaping can be observed before
+-    //    that output is delivered through the `data` callback — the
+-    //    confirmed defect. Force-closing here can discard it, so await
+-    //    natural settlement first (empirically fast — verified via a
+-    //    synthetic Bun.Terminal probe) and only close the master afterward.
+-    if (opts.signal) {
+-      try {
+-        session.terminal.close();
+-      } catch {
+-        // Already closed.
+-      }
+-    }
++    // Reaping can precede the final bytes on either pipe, including after
++    // SIGTERM. Wait for both before releasing readers on either exit path.
+     try {
+       await awaitPtyClosure(session.ptyClosed, ptyCloseWaitMs);
+     } catch (err) {
+@@ -476,14 +457,10 @@ export function makeSessionCloser(
+         return;
+       }
+     }
+-    if (!opts.signal) {
+-      // Natural settlement (clean or EIO) is now confirmed alongside child
+-      // exit — only now is closing the master safe.
+-      try {
+-        session.terminal.close();
+-      } catch {
+-        // Already closed by natural settlement.
+-      }
++    try {
++      session.terminal.close();
++    } catch {
++      // Already closed.
+     }
+     markOutputClosed();
+     emit({ kind: "drained" });
+@@ -706,22 +683,8 @@ export async function runSteadyState(
+       // the flag reflects the PTY's current state, not just registration
+       // order.
+       await new Promise((res) => setTimeout(res, 0));
+-      // Tier-2 FAIL remediation (round-7): the EOF-path close previously
+-      // passed signal: false, relying on natural PTY settlement via
+-      // session.ptyClosed. After onLifelineEof sends SIGTERM to the
+-      // negative PGID, the dying child's PTY slave is not guaranteed to
+-      // close promptly on macOS (the kernel can hold the slave until the
+-      // last open fd in the group closes, and the master-side Bun.Terminal
+-      // exit callback can be observed strictly after the host reaches the
+-      // `ptySettledNow` flag check — a microtask-ordering race). When the
+-      // race went the other way the host took the `await_pty` branch and
+-      // hit PtyClosureTimeoutError after 3 s, exiting non-zero without
+-      // emitting `drained`/`exited`. Fix: pass signal: true so the
+-      // explicit terminal.close() in the await_pty branch (lines 436-442)
+-      // is reached, forcing master-side settlement deterministically.
+-      // terminateChildGroup with emitStarted: false is a no-op against an
+-      // already-dead group (kill ESRCH swallowed by the seam), so no
+-      // termination_started / ack is emitted and no double-signal occurs.
++      // Preserve group containment after lifeline EOF. If the streams
++      // have not settled yet, the closer still waits for both of them.
+       await close({ announce: false, signal: true, ptyPath: ptySettledNow ? "pty_already_settled_success" : "await_pty" });
+       return;
+     }
+diff --git a/packages/pty-host/src/terminal.ts b/packages/pty-host/src/terminal.ts
+index 9009665..25c0a77 100644
+--- a/packages/pty-host/src/terminal.ts
++++ b/packages/pty-host/src/terminal.ts
+@@ -1,26 +1,5 @@
+-// packages/pty-host/src/terminal.ts
+-// Minimal Bun.Terminal wrapper: one PTY, one governed child. No workspace
+-// imports — private infrastructure, closed operation set only.
+-
+-/**
+- * `Bun.Terminal`'s `exit` callback reports PTY lifecycle status, not the
+- * subprocess exit code: `exitCode === 0` is a clean EOF, `exitCode === 1` is
+- * a PTY read error. A read error is not a successful closure and must not
+- * be treated as one.
+- *
+- * Authoritative contract (bun-types 1.3.14, bun.d.ts:7789): "Callback invoked
+- * when the PTY stream closes (EOF or read error). Note: exitCode is a PTY
+- * lifecycle status (0=clean EOF, 1=error), NOT the subprocess exit code. Use
+- * Subprocess.exited or onExit callback for actual process exit information."
+- *
+- * Corroborating spike evidence (test/phase3a/spike/bun-terminal-spike.ts,
+- * descriptor-hygiene criterion): the same child (`/bin/cat`, which exits 0)
+- * reports `code:0` (EOF) on macOS and `code:1` (EIO on the slave read) on
+- * Linux — the reported value tracks the PTY's read representation, not the
+- * child's exit code. The child's authoritative exit code is read from
+- * `Bun.Subprocess.exitCode`/`signalCode` after reaping, never from this
+- * callback.
+- */
++// The frame protocol retains the terminal names for a child on three pipes.
++// Only legacy terminal lifecycle errors represent normal Linux PTY closure.
+ export class PtyReadError extends Error {
+   constructor(exitCode: number, signal: string | null) {
+     super(`PTY lifecycle reported a read error (exitCode=${exitCode}, signal=${signal ?? "null"})`);
+@@ -29,58 +8,75 @@ export class PtyReadError extends Error {
+ }
+
+ export interface GovernedSession {
+-  readonly terminal: Bun.Terminal;
++  readonly terminal: {
++    write(bytes: Uint8Array): void;
++    resize(cols: number, rows: number): void;
++    close(): void;
++  };
+   readonly child: Bun.Subprocess;
+   // A `detached: true` spawn makes the child the leader of its own new
+   // process group, so its pgid equals its pid at spawn time.
+   readonly pgid: number;
+-  /**
+-   * Settles once `Bun.Terminal`'s own `exit` lifecycle callback fires — PTY
+-   * EOF/read closure, which is distinct from `Bun.Subprocess.exited` (child
+-   * process reaping) and, empirically, fires strictly after every `data`
+-   * callback the PTY will ever deliver. This is the only reliable "no
+-   * further output callback can occur" signal; a fixed quiet interval since
+-   * the last callback is not — it can only prove nothing has arrived *yet*,
+-   * never that nothing more will.
+-   *
+-   * Resolves only on a clean EOF (`exitCode === 0`); rejects with
+-   * `PtyReadError` on a PTY read error (`exitCode === 1`) — a non-clean
+-   * lifecycle result is not a successful closure.
+-   */
++  // Independent of child reaping. Both streams must reach EOF for success.
+   readonly ptyClosed: Promise<void>;
+ }
+
++const EXIT_AFTER_EOF_MS = 1000;
++
+ export function spawnGoverned(
+   path: string,
+   argv: readonly string[],
+   env: Readonly<Record<string, string>>,
+   onOutput: (bytes: Uint8Array) => void,
+ ): GovernedSession {
+-  let resolvePtyClosed: () => void = () => {};
+-  let rejectPtyClosed: (err: Error) => void = () => {};
+-  const ptyClosed = new Promise<void>((resolve, reject) => {
+-    resolvePtyClosed = resolve;
+-    rejectPtyClosed = reject;
+-  });
+-
+-  const terminal = new Bun.Terminal({
+-    cols: 80,
+-    rows: 24,
+-    name: "xterm-256color",
+-    data: (_terminal, chunk) => onOutput(chunk),
+-    exit: (_terminal, exitCode, signal) => {
+-      if (exitCode === 0) {
+-        resolvePtyClosed();
+-      } else {
+-        rejectPtyClosed(new PtyReadError(exitCode, signal));
+-      }
+-    },
+-  });
+-  terminal.localFlags &= ~8; // ECHO on macOS and Linux.
+   const child = Bun.spawn([path, ...argv], {
+-    terminal,
++    stdin: "pipe", stdout: "pipe", stderr: "pipe",
+     detached: true,
+     env: { ...env },
+   });
++  const stdout = child.stdout.getReader();
++  const stderr = child.stderr.getReader();
++  let closed = false;
++  async function forward(reader: typeof stdout): Promise<void> {
++    for (;;) {
++      const { done, value } = await reader.read();
++      if (done || closed) return;
++      onOutput(value);
++    }
++  }
++  // EOF can precede reaping. Give the exit observer a bounded opportunity
++  // to join, then let the host check liveness. Cancellation skips the wait.
++  const ptyClosed = Promise.all([forward(stdout), forward(stderr)]).then(async () => {
++    if (closed) return;
++    let timer: ReturnType<typeof setTimeout> | undefined;
++    try {
++      await Promise.race([
++        child.exited,
++        new Promise<void>(resolve => { timer = setTimeout(resolve, EXIT_AFTER_EOF_MS); }),
++      ]);
++    } finally { clearTimeout(timer); }
++  });
++
++  // FileSink can throw before returning or reject later with bytes pending.
++  // A later failure cannot retract an ack. Refuse all subsequent input.
++  let failed = false;
++  function observe(result: number | Promise<number> | void): void {
++    if (result instanceof Promise) void result.catch(() => { failed = true; });
++  }
++  const terminal = {
++    write(bytes: Uint8Array) {
++      if (closed || failed) throw new Error("child input closed");
++      observe(child.stdin.write(bytes));
++      observe(child.stdin.flush());
++    },
++    resize() { /* A pipe has no window. */ },
++    close() {
++      if (closed) return;
++      closed = true;
++      void stdout.cancel().catch(() => {});
++      void stderr.cancel().catch(() => {});
++      try { observe(child.stdin.end()); } catch { failed = true; }
++    },
++  };
+   return { terminal, child, pgid: child.pid, ptyClosed };
+ }
+diff --git a/packages/pty-host/test/main-guard.test.ts b/packages/pty-host/test/main-guard.test.ts
+index 87f1dd5..cb1a698 100644
+--- a/packages/pty-host/test/main-guard.test.ts
++++ b/packages/pty-host/test/main-guard.test.ts
+@@ -306,7 +306,7 @@ test("a valid session lifecycle emits every fact in order exactly once, with no
+
+   host.write(encodeCommand({ kind: "input", bytes: new TextEncoder().encode("ping\n") }));
+   await host.waitForFact((f) => f.kind === "ack" && f.ofKind === "input");
+-  await host.waitForOutputContaining("ping\r\n"); // Output of /bin/cat.
++  await host.waitForOutputContaining("ping\n"); // Output of /bin/cat.
+
+   host.write(encodeCommand({ kind: "resize", cols: 90, rows: 30 }));
+   await host.waitForFact((f) => f.kind === "ack" && f.ofKind === "resize");
+@@ -332,7 +332,7 @@ test("a valid session lifecycle emits every fact in order exactly once, with no
+
+   const acks = facts.filter((f) => f.kind === "ack");
+   expect(acks.map((f) => f.ofKind).sort()).toEqual(["input", "resize", "terminate"]);
+-  expect(outputText(facts)).toBe("ping\r\n");
++  expect(outputText(facts)).toBe("ping\n");
+
+   const termStartedIdx = kinds.indexOf("termination_started");
+   const terminateAckIdx = facts.findIndex((f) => f.kind === "ack" && f.ofKind === "terminate");
+diff --git a/test/phase3a/environment-equality.test.ts b/test/phase3a/environment-equality.test.ts
+index 51a289e..472389f 100644
+--- a/test/phase3a/environment-equality.test.ts
++++ b/test/phase3a/environment-equality.test.ts
+@@ -15,7 +15,7 @@ async function ready(output: AsyncIterator<OutputFrame>, frames: OutputFrame[] =
+   try {
+     await Promise.race([
+       (async () => {
+-        while (!text.includes("FIXTURE_READY\r\n")) {
++        while (!text.includes("FIXTURE_READY\n")) {
+           const frame = await output.next();
+           expect(frame.done).toBe(false);
+           frames.push(frame.value!);
+diff --git a/test/phase3a/fixture-adapters.ts b/test/phase3a/fixture-adapters.ts
+index bd4bafd..4ca57b9 100644
+--- a/test/phase3a/fixture-adapters.ts
++++ b/test/phase3a/fixture-adapters.ts
+@@ -32,18 +32,20 @@ const finish = () => process.stdout.write("", () => process.exit(0));
+ process.on("SIGTERM", finish);
+ process.on("SIGINT", finish);
+ if (process.argv.includes("--fixture-run")) {
+-  process.stdin.setRawMode(true);
++  if (process.stdin.isTTY) process.stdin.setRawMode(true);
+   process.stdin.on("data", bytes => process.stdout.write(bytes));
+   process.stdin.on("end", finish);
+-  // Detached Bun children need an explicit refresh of cached terminal dimensions.
+-  let size = process.stdout.getWindowSize().join(" ");
+-  setInterval(() => {
+-    process.stdout._refreshSize();
+-    const observed = process.stdout.getWindowSize().join(" ");
+-    if (observed === size) return;
+-    size = observed;
+-    process.stdout.write("FIXTURE_RESIZE " + observed + "\\n");
+-  }, 10);
++  if (process.stdout.isTTY) {
++    // Detached Bun children need an explicit refresh of cached terminal dimensions.
++    let size = process.stdout.getWindowSize().join(" ");
++    setInterval(() => {
++      process.stdout._refreshSize();
++      const observed = process.stdout.getWindowSize().join(" ");
++      if (observed === size) return;
++      size = observed;
++      process.stdout.write("FIXTURE_RESIZE " + observed + "\\n");
++    }, 10);
++  }
+   process.stdout.write("FIXTURE_READY\\n");
+ } else if (process.argv.includes("--fixture-auth")) {
+   console.log(JSON.stringify({ loggedIn: true, authMethod: "claude.ai", apiProvider: "firstParty", subscriptionType: "max" }));
+diff --git a/test/phase3a/harness-lifecycle.test.ts b/test/phase3a/harness-lifecycle.test.ts
+index 7faa357..6926037 100644
+--- a/test/phase3a/harness-lifecycle.test.ts
++++ b/test/phase3a/harness-lifecycle.test.ts
+@@ -22,8 +22,8 @@ async function nextFrame(output: AsyncIterator<OutputFrame>): Promise<OutputFram
+
+ async function ready(output: AsyncIterator<OutputFrame>): Promise<void> {
+   let text = "";
+-  while (!text.includes("FIXTURE_READY\r\n")) text += new TextDecoder().decode((await nextFrame(output)).bytes);
+-  expect(text).toBe("FIXTURE_READY\r\n");
++  while (!text.includes("FIXTURE_READY\n")) text += new TextDecoder().decode((await nextFrame(output)).bytes);
++  expect(text).toBe("FIXTURE_READY\n");
+ }
+
+ function alive(pid: number): boolean {
+@@ -80,7 +80,7 @@ test("exact bytes written through pty_input are echoed on the output stream", as
+   } finally { await output.return?.(); await session.close(); }
+ }, 15_000);
+
+-test("pty_resize propagates the exact cols and rows to the child", async () => {
++test("pty_resize is acknowledged silently and subsequent input arrives", async () => {
+   const session = await startFixtureSession();
+   const output = session.client.output("builder")[Symbol.asyncIterator]();
+   try {
+@@ -89,9 +89,12 @@ test("pty_resize propagates the exact cols and rows to the child", async () => {
+     const cols = 113, rows = 37;
+     expect((await session.client.request({ kind: "pty_resize", commandId: crypto.randomUUID(),
+       sessionId: snapshot.sessionId, executionId: "builder", fencingToken: snapshot.fencingToken!, cols, rows })).ok).toBe(true);
++    expect((await session.client.request({ kind: "pty_input", commandId: crypto.randomUUID(),
++      sessionId: snapshot.sessionId, executionId: "builder", fencingToken: snapshot.fencingToken!,
++      bytes: new TextEncoder().encode("after resize") })).ok).toBe(true);
+     let report = "";
+-    while (!report.endsWith("\n")) report += new TextDecoder().decode((await nextFrame(output)).bytes);
+-    expect(report).toBe(`FIXTURE_RESIZE ${cols} ${rows}\r\n`);
++    while (report.length < 12) report += new TextDecoder().decode((await nextFrame(output)).bytes);
++    expect(report).toBe("after resize");
+   } finally { await output.return?.(); await session.close(); }
+ }, 15_000);
+
+@@ -182,8 +185,7 @@ test("a refused pty_input or pty_resize never reaches the child", async () => {
+       bytes: new TextEncoder().encode("ACCEPTED_INPUT") })).ok).toBe(true);
+     expect((await session.client.request({ kind: "pty_resize", ...target(snapshot.fencingToken!), cols: 91, rows: 29 })).ok).toBe(true);
+     let text = "";
+-    // The echo and the resize report reach the output in either order, so read until both have arrived.
+-    while (!text.includes("ACCEPTED_INPUT") || !text.includes("FIXTURE_RESIZE 91 29\r\n"))
++    while (!text.includes("ACCEPTED_INPUT"))
+       text += new TextDecoder().decode((await nextFrame(output)).bytes);
+     expect(text).toContain("ACCEPTED_INPUT");
+     expect(text).not.toContain("REFUSED_INPUT");
+diff --git a/test/phase3b/dispatch.test.ts b/test/phase3b/dispatch.test.ts
+index 734b214..19c150c 100644
+--- a/test/phase3b/dispatch.test.ts
++++ b/test/phase3b/dispatch.test.ts
+@@ -11,7 +11,7 @@ test("both host commands reach the child and wait for the matching ack", async (
+       { kind: "resize", pending: true, cols: 73, rows: 19 },
+       { kind: "input", pending: true, bytes: result.expected },
+     ]);
+-    expect(result.child).toEqual({ bytes: result.expected, cols: 73, rows: 19 });
++    expect(result.child).toEqual({ bytes: result.expected });
+     expect(result.outcomes).toEqual((["pty_resize", "pty_input"] as const).map(kind => ({
+       kind, registered: true, answeredWhileStopped: false, acceptedAfterResume: true,
+     })));
+diff --git a/test/phase3b/end-stand-in.ts b/test/phase3b/end-stand-in.ts
+index 9d40e5f..87221cd 100644
+--- a/test/phase3b/end-stand-in.ts
++++ b/test/phase3b/end-stand-in.ts
+@@ -27,7 +27,7 @@ async function run() {
+   const executable = process.argv[1]!.replace(/\.launch\.ts$/, "");
+   const root = dirname(dirname(executable));
+   // Only the private TTY launch takes a fault. All probes use the M1 stand-in.
+-  if (!process.stdin.isTTY || process.cwd() !== join(root, "work") || !existsSync(join(root, "m2-case.json"))) {
++  if (!leadsGroup() || process.cwd() !== join(root, "work") || !existsSync(join(root, "m2-case.json"))) {
+     throw new Error("expected private offline launch");
+   }
+   const surface: Surface = basename(executable) === "madbridge-claude-v5" ? "claude-code" : "madv-surface";
+@@ -113,3 +113,11 @@ if (import.meta.main) {
+     writeFileSync(1, "Z\n");
+   } else await run();
+ }
++
++function leadsGroup(): boolean {
++  try { process.kill(-process.pid, 0); return true; }
++  catch (error) {
++    if ((error as NodeJS.ErrnoException).code === "ESRCH") return false;
++    throw error;
++  }
++}
+diff --git a/test/phase3b/m2-offline.ts b/test/phase3b/m2-offline.ts
+index cf35148..5f0438e 100644
+--- a/test/phase3b/m2-offline.ts
++++ b/test/phase3b/m2-offline.ts
+@@ -11,7 +11,7 @@ export function prepareM2(surface: Surface, before: boolean, end: End) {
+     const launch = readFileSync(new URL("./end-stand-in.ts", import.meta.url));
+     const bun = "'" + process.execPath.replaceAll("'", "'\\''") + "'";
+     const bootstrap = ["#!/bin/sh", 'cd "${0%/*}/../work" || exit 2',
+-      'if [ -t 0 ]; then exec ' + bun + ' --no-env-file "$0.launch.ts" "$@"; fi',
++      'if kill -0 "-$$" 2>/dev/null; then exec ' + bun + ' --no-env-file "$0.launch.ts" "$@"; fi',
+       'exec ' + bun + ' --no-env-file "$0.ts" "$@"', ""].join("\n");
+     for (const child of f.plan.executions) {
+       writeFileSync(child.executablePath, bootstrap);
+diff --git a/test/phase3b/m4-stand-in.ts b/test/phase3b/m4-stand-in.ts
+index 22a6acc..1f70519 100644
+--- a/test/phase3b/m4-stand-in.ts
++++ b/test/phase3b/m4-stand-in.ts
+@@ -10,7 +10,7 @@ async function run() {
+   process.on("SIGTERM", () => process.exit(0));
+   const binary = process.argv[1]!;
+   const root = dirname(dirname(binary));
+-  if (!process.stdin.isTTY || process.cwd() !== join(root, "work") || !existsSync(join(root, "m4-monitor.json"))) {
++  if (!leadsGroup() || process.cwd() !== join(root, "work") || !existsSync(join(root, "m4-monitor.json"))) {
+     throw new Error("Expected private monitor fixture");
+   }
+   const setup: { surface: Surface; fault: MonitorFault } = JSON.parse(readFileSync(join(root, "m4-monitor.json"), "utf8"));
+@@ -54,3 +54,11 @@ async function run() {
+   }
+ }
+ if (import.meta.main) await run();
++
++function leadsGroup(): boolean {
++  try { process.kill(-process.pid, 0); return true; }
++  catch (error) {
++    if ((error as NodeJS.ErrnoException).code === "ESRCH") return false;
++    throw error;
++  }
++}
+diff --git a/test/phase3b/pty-input-echo.test.ts b/test/phase3b/pty-input-echo.test.ts
+index 5bc1ca1..9412542 100644
+--- a/test/phase3b/pty-input-echo.test.ts
++++ b/test/phase3b/pty-input-echo.test.ts
+@@ -38,13 +38,13 @@ test("the PTY host does not echo a line written before the child reads it", asyn
+           writeFileSync(join(fixture.work, "permit-read"), "");
+         } else if (fact.kind === "output") {
+           output += Buffer.from(fact.bytes).toString("ascii");
+-          if (output.endsWith("received\r\n")) host.send({ kind: "terminate" });
++          if (output.endsWith("received\n")) host.send({ kind: "terminate" });
+         } else if (fact.kind === "exited") {
+           exitCode = fact.code;
+           host.closeStdin();
+         }
+       }
+-      expect(output).toBe("received\r\n");
++      expect(output).toBe("received\n");
+       expect(exitCode).toBe(0);
+     } finally {
+       clearTimeout(deadline);
+diff --git a/test/phase3b/scenarios.ts b/test/phase3b/scenarios.ts
+index 82eda36..8f25b61 100644
+--- a/test/phase3b/scenarios.ts
++++ b/test/phase3b/scenarios.ts
+@@ -6,14 +6,14 @@ import { runPurePreflight, runLiveTransactionalBuild } from "../../packages/supe
+ import { closeOfflineBuild, offlineStart } from "./offline";
+ import { offlinePreflight } from "./preflight-input";
+
+-type Scenario = "healthy" | "barrier" | "attestation" | "fallback" | "madv-auth" | "cancel" | "user" | "managed" | "project" | "local";
++type Scenario = "stderr" | "healthy" | "barrier" | "attestation" | "fallback" | "madv-auth" | "cancel" | "user" | "managed" | "project" | "local";
+ function prepare(mode: Scenario) {
+   const f = offlineStart();
+   try {
+     const source = readFileSync(new URL("./stand-in.ts", import.meta.url), "utf8");
+     const interpreter = "'" + process.execPath.replaceAll("'", "'\\''") + "'";
+     const bootstrap = ["#!/bin/sh", 'cd "${0%/*}/../work" || exit 2',
+-      'if [ -t 0 ]; then printf "%s\\n" "$$" > "$0.pid" || exit 2; fi',
++      'if kill -0 "-$$" 2>/dev/null; then printf "%s\\n" "$$" > "$0.pid" || exit 2; fi',
+       'exec ' + interpreter + ' --no-env-file "$0.ts" "$@"', ""].join("\n");
+     for (const child of f.plan.executions) {
+       writeFileSync(child.executablePath + ".ts", source);
+diff --git a/test/phase3b/stand-in.ts b/test/phase3b/stand-in.ts
+index 2d9198f..971ccca 100644
+--- a/test/phase3b/stand-in.ts
++++ b/test/phase3b/stand-in.ts
+@@ -29,12 +29,16 @@ if (import.meta.main) {
+     emit(claude ? { loggedIn: true, authMethod: "claude.ai", apiProvider: "firstParty", subscriptionType: "max" }
+       : { loggedIn: true, authMethod: "plan_key", profile: "minimax", provider: "minimax", endpointHost: "api.minimax.io",
+           verified: true, verifyMethod: "read_only_endpoint" });
+-  } else if (!process.stdin.isTTY) {
++  } else if (!leadsGroup()) {
+     const input = JSON.parse(readFileSync(0, "utf8"));
+     if (input.message.content !== (claude ? "Report session initialization." : prompt) || input.no_tools !== undefined) process.exit(2);
+     record("identity probe");
+     if (claude) emit(init); else emit(init, response, assistant, result);
+   } else {
++    if (claude && process.stdin.isTTY) {
++      writeFileSync(2, "Error: Input must be provided either through stdin or as a prompt argument when using --print\n");
++      process.exit(1);
++    }
+     record("launch");
+     let tail = "", count = 0;
+     process.stdin.setEncoding("utf8");
+@@ -48,6 +52,11 @@ if (import.meta.main) {
+         if (count > 1) { record("extra write"); continue; }
+         if (frame.message.content !== prompt || (claude ? frame.no_tools !== undefined : frame.no_tools !== true)) process.exit(3);
+         record(claude ? "attestation write" : "attestation write no_tools=true");
++        if (mode === "stderr" && claude) {
++          writeFileSync(2, "synthetic error\n");
++          setTimeout(() => process.exit(1), 200);
++          continue;
++        }
+         if (mode === "cancel" && claude) continue;
+         if (mode === "attestation" && claude) { emit({ ...init, model: "wrong-synthetic-model" }); continue; }
+         if (claude) emit(init, assistant, result); else emit(init, response, assistant, result);
+@@ -67,3 +76,11 @@ if (import.meta.main) {
+     process.stdin.resume();
+   }
+ }
++
++function leadsGroup(): boolean {
++  try { process.kill(-process.pid, 0); return true; }
++  catch (error) {
++    if ((error as NodeJS.ErrnoException).code === "ESRCH") return false;
++    throw error;
++  }
++}
+diff --git a/test/phase3b/transport-stand-in.ts b/test/phase3b/transport-stand-in.ts
+index ece675d..18fa5cb 100644
+--- a/test/phase3b/transport-stand-in.ts
++++ b/test/phase3b/transport-stand-in.ts
+@@ -5,7 +5,7 @@ import { attestationEvents, type Surface } from "./end-stand-in";
+ async function run(): Promise<void> {
+   const executable = process.argv[1]!;
+   const root = dirname(dirname(executable));
+-  if (!process.stdin.isTTY || process.cwd() !== join(root, "work") || !existsSync(join(root, "m3-transport"))) {
++  if (!leadsGroup() || process.cwd() !== join(root, "work") || !existsSync(join(root, "m3-transport"))) {
+     throw new Error("expected a private transport stand-in");
+   }
+   const surface: Surface = basename(executable).startsWith("madbridge-claude-v5") ? "claude-code" : "madv-surface";
+@@ -42,9 +42,7 @@ async function run(): Promise<void> {
+           attested = true;
+         } else {
+           // Bun caches terminal dimensions until a resize notification is serviced.
+-          const terminal = process.stdout as typeof process.stdout & { _refreshSize(): void };
+-          terminal._refreshSize();
+-          const observation = { bytes: [...wire], cols: process.stdout.columns, rows: process.stdout.rows };
++          const observation = { bytes: [...wire] };
+           appendFileSync(join(root, surface + "-inputs"), JSON.stringify(observation) + "\n");
+           const reply = message.message.content;
+           emit(events.slice(1).map(event => ({ ...event, offlineReply: reply,
+@@ -57,3 +55,11 @@ async function run(): Promise<void> {
+ }
+
+ if (import.meta.main) await run();
++
++function leadsGroup(): boolean {
++  try { process.kill(-process.pid, 0); return true; }
++  catch (error) {
++    if ((error as NodeJS.ErrnoException).code === "ESRCH") return false;
++    throw error;
++  }
++}
+diff --git a/test/phase3b/transport.ts b/test/phase3b/transport.ts
+index 797602d..e5b1894 100644
+--- a/test/phase3b/transport.ts
++++ b/test/phase3b/transport.ts
+@@ -59,7 +59,7 @@ export async function openTransport(surface: Surface, onFailure?: (surface: stri
+     function release(target: Surface, sequence: number, bytes: string) {
+       writeFileSync(join(f.root, target + "-output-" + sequence), bytes);
+     }
+-    function inputs(target: Surface): { bytes: number[]; cols: number; rows: number }[] {
++    function inputs(target: Surface): { bytes: number[] }[] {
+       const file = join(f.root, target + "-inputs");
+       return existsSync(file) ? readFileSync(file, "utf8").trim().split("\n").map(line => JSON.parse(line)) : [];
+     }
+diff --git a/test/phase3b/unbridged-stand-in.ts b/test/phase3b/unbridged-stand-in.ts
+index f3f3acb..c16c5af 100644
+--- a/test/phase3b/unbridged-stand-in.ts
++++ b/test/phase3b/unbridged-stand-in.ts
+@@ -3,7 +3,6 @@ import { basename } from "node:path";
+ if (import.meta.main) {
+   process.on("SIGTERM", () => process.exit(0));
+   if (process.argv.includes("--fixture-run")) {
+-    process.stdin.setRawMode(true);
+     process.stdin.on("data", data => process.stdout.write(data));
+     process.stdin.on("end", () => process.exit(0));
+     process.stdout.write("FIXTURE_READY\n");
+Sat Jan  2 13:26:19 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/228-commits.log f0fb4e80570ef3ab8673e563d7e563a8e748b92988ba3a15a762bf3e8f96f5e3
+
+~~~~~~~
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -C tui rev-list --reverse b22909b96b5a6066769430e40e2486da18884498..HEAD | while read -r sha; do GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -C tui show --stat --format='%H %P %s' "$sha" || exit 1; done
+ 8:26  5 users, load averages: 2.06 1.94 1.74
+Sat Jan  2 13:26:19 UTC 2027
+4e25ddffb38f4e9c3361a0f5d98e0bcfd3d6b2af b22909b96b5a6066769430e40e2486da18884498 docs(verification): open the third M6 correction build log
+
+ .../phase-3b-m6-correction-3-build-log.md          | 1580 ++++++++++++++++++++
+ 1 file changed, 1580 insertions(+)
+9e3503671acee58936e83da3c54c5bbbc684546f 4e25ddffb38f4e9c3361a0f5d98e0bcfd3d6b2af fix(pty-host): use three pipes and join both streams on child exit
+
+ packages/pty-host/src/main.ts                |  83 +++-------
+ packages/pty-host/src/terminal.ts            | 114 ++++++-------
+ packages/pty-host/test/child-streams.test.ts | 239 +++++++++++++++++++++++++++
+ packages/pty-host/test/main-guard.test.ts    |   4 +-
+ test/phase3a/environment-equality.test.ts    |   2 +-
+ test/phase3a/fixture-adapters.ts             |  22 +--
+ test/phase3a/harness-lifecycle.test.ts       |  16 +-
+ test/phase3b/dispatch.test.ts                |   2 +-
+ test/phase3b/end-stand-in.ts                 |  10 +-
+ test/phase3b/m2-offline.ts                   |   2 +-
+ test/phase3b/m4-stand-in.ts                  |  10 +-
+ test/phase3b/m6-correction-3.test.ts         | 103 ++++++++++++
+ test/phase3b/pty-input-echo.test.ts          |   4 +-
+ test/phase3b/scenarios.ts                    |   4 +-
+ test/phase3b/stand-in.ts                     |  19 ++-
+ test/phase3b/transport-stand-in.ts           |  14 +-
+ test/phase3b/transport.ts                    |   2 +-
+ test/phase3b/unbridged-stand-in.ts           |   1 -
+ 18 files changed, 497 insertions(+), 154 deletions(-)
+7d60f68f962be4056ee676618141f4aa9dfc025d 9e3503671acee58936e83da3c54c5bbbc684546f fix(start): report failure codes and validated surface causes
+
+ apps/madbridge/src/commands/start.ts       |  12 +++-
+ apps/madbridge/src/tui/live/composition.ts |  43 ++++++++++--
+ test/phase3b/m6-correction-3.test.ts       | 105 ++++++++++++++++++++++++++++-
+ 3 files changed, 151 insertions(+), 9 deletions(-)
+Sat Jan  2 13:26:19 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/229-status.log 587166fce33fb6e9c8ea543b09867dfee7adf373a7cc7e173040ca67a65ae2b9
+
+~~~~~~~
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -C tui status -sb
+ 8:26  5 users, load averages: 2.06 1.94 1.74
+Sat Jan  2 13:26:19 UTC 2027
+## build/3b-m6-r1...origin/build/3b-m6-r1 [ahead 3]
+Sat Jan  2 13:26:19 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/230-others.log b1eb5e02111f360651e9681a647bf567d48ee0ac5c7b3e699877e666ccc7553e
+
+~~~~~~~
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -C tui ls-files --others --exclude-standard
+ 8:26  5 users, load averages: 2.06 1.94 1.74
+Sat Jan  2 13:26:19 UTC 2027
+Sat Jan  2 13:26:19 UTC 2027
+exit status 0
+~~~~~~~
+
+
+logs/231-pins.log c771d0bde7a9d27061b889709f06f50c2a018f15ec95dcd66163334f401ee8a7
+
+~~~~~~~
+awk '/^(packages\/pty-host\/src\/(launch|frames|signals|index).ts |test\/phase3a\/runtime-harness.ts |packages\/supervisor\/src\/build.ts |apps\/madbridge\/test\/pty-focus.test.tsx |packages\/protocol\/src\/)/{print $1,$2}' logs/040-pins.log | while read -r f expected; do
+hash=$(GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -C tui show "HEAD:$f" | shasum -a 256) || exit 1
+print -r -- "$f $hash"
+[[ "$hash" = "$expected  -" ]] || exit 1
+done
+ 8:26  5 users, load averages: 2.06 1.94 1.74
+Sat Jan  2 13:26:19 UTC 2027
+packages/pty-host/src/launch.ts 125d689bc9ccfe43fd6cc3a4d5cd087f850cfa68a0280a352aac680608fcc46f  -
+packages/pty-host/src/frames.ts 6e537b76016e48ebef50f13f5b62a0a432977b50c994b78e55cd248728641839  -
+packages/pty-host/src/signals.ts c5d2814420dc7d431a28cb7ef03229304daf5896bd50e9630268ba3d637fa90e  -
+packages/pty-host/src/index.ts 9ed7de294cad4e7091227d10d41c4ecd2a0fe55867033445a1499783ebe197f7  -
+test/phase3a/runtime-harness.ts 785486c553e9fd4679f6858feddf0caa4bdc1775676989ea8d3eef19990a6db5  -
+packages/supervisor/src/build.ts 210ba11211e152c6de15ba6210e3a39a464e1e2166072fa6f697de18b989854f  -
+apps/madbridge/test/pty-focus.test.tsx 2faefe54d7c9be2051bce621629203072515263d58bc69b31bd2fe927faedb01  -
+packages/protocol/src/adapter-registry.ts 6d96ef306ae724f0f6a8e2979c1c89388b0a3c9e10ea99f1842be6387bd8c5b4  -
+packages/protocol/src/lifecycle-events.ts 9210012a505848a7379ab7b9cf9d840f33197de58f85b23c359653760479c603  -
+Sat Jan  2 13:26:20 UTC 2027
+exit status 0
+~~~~~~~
+
+
+### Limitations and declarations
+
+No real surface ran through this changed host. A6 and Addendum 1 A2–A3 describe drafting trials and supply no evidence. A child has no window size, so no test shows a resize reaching it. A stream read error seen before the exit of a child that no longer runs is taken as its end under starting main.ts lines 555–563. A child that closes both streams and lives on can run up to 1000 ms longer before containment.
+
+No live call, production start, real surface execution or probe, real key, additional approval source or Founder configuration read. Only tests called startCommand as allowed by B6 and none reached runPurePreflight through start. Offline composition independently exercised stand-ins. No process listing. The code under test uses a single-PID state query and signal zero, sends group SIGTERM and can escalate to SIGKILL. My tests use signal zero for their own child or group and do not signal unrelated processes. No real capture was used. Only A4's allowed refusal line was reproduced. No request left this host from my commands apart from any frozen-install downloads.
+
+No delivery, record check, push, remote title or body update, Founder break, certification-host gate, Tier-2 review, B17 real offline trial, M7 live run or merge by this builder. Delivery version 8 belongs to the Founder. PR 264 stays a draft. There is no new candidate commit or evidence packet. No other deviation.
+
+### Command index continued
+
+Each number through 232 is used once. The first index covers 001–068. Each named log begins with its command. UTC readings give Bun start and end times. For untimed shell work the uptime line supplies local time to the minute. Wait logs precede their tests. Logs 219–221 cover read-only PR preparation during the suite. Closing and gate records follow in the final report.
+
+Each entry gives the log, SHA-256, first uptime, UTC times when recorded and exit status. The log begins with the command.
+
+- 069-opening.log a5e97df19837da0363c3f1e4f1ad33cb6fa4e79908d317348a61d1b8c55789bd  1:57  5 users, load averages: 2.04 2.12 2.01 exit status 0
+- 070-open-check.log f0fe0e8dbeafc5666ba87cf103919f3ab8b5e336a28f3391a2fc629e779779af  1:57  5 users, load averages: 1.95 2.09 2.01 exit status 1
+- 071-open-check.log 3e022b613fff9524001ea509fe97158773aa5260868ea3893ac9390cabab9637  1:57  5 users, load averages: 1.89 2.07 2.00 exit status 0
+- 072-open-commit.log ef6745e6c20c6ff6125dbc638ca8a0a65433536fa98bc145146aba57cb43cd5f  1:57  5 users, load averages: 1.98 2.09 2.01 exit status 0
+- 073-api.log ee1b865f30422e047b5a6d48a1d918828bd7eebbdf985fb40943e6dc933d8df6  1:57  5 users, load averages: 1.90 2.07 2.00 exit status 0
+- 074-pipes.log 989d0541e7355220bf5c7c11a2a6e193e97a219730afc630d2e5e483282a536a  1:58  5 users, load averages: 1.69 2.00 1.98 exit status 0
+- 075-session.log 281357b4089822d5d924917edfa7b01adc942b1eba80d1fb282c668ed16c6b9d  1:58  5 users, load averages: 1.64 1.98 1.97 exit status 0
+- 076-dispatch-restore.log a53b990348463d7645969e3e2bd00baca9fee887235873d6101743e287527218  1:58  5 users, load averages: 1.85 2.01 1.98 exit status 0
+- 077-stops.log fb513fc08e9df1ceaaa45236aaeeac0e1eb6abbbcf080b2f8fc73572e7ad2c91  1:58  5 users, load averages: 1.94 2.03 1.99 exit status 0
+- 078-signals.log 352e69fc90a82bccc14f819dc7e8336591468ef78a86a592c6f6493a5b8a5505  1:58  5 users, load averages: 2.11 2.06 2.00 exit status 0
+- 079-stream-tests.log e494e10818b771f78f9d489d13efdc315b0bf68ef17a1725e49576dab5578338  1:59  5 users, load averages: 1.45 1.90 1.94 exit status 0
+- 080-offline-tests.log 41bbc346ce8ba1c40c9e45b9aa025e6f08fe6ddf19c327adf579668eee9208ca  1:59  5 users, load averages: 1.20 1.79 1.90 exit status 0
+- 081-no-deadline.log 078c886a8f8ee82ff45f1cab9c56044b6e006985e5623485a190f30b9a41baa7  1:59  5 users, load averages: 1.10 1.76 1.89 exit status 0
+- 082-tsc.log e38b4c925c0444383f8354a150ecbef436c8f2c0eb0f4fb4166090cfdac4d363  2:02  up  6:07, 5 users, load averages: 2.00 1.77 1.86 Sat Jan  2 07:02:06 UTC 2027 Sat Jan  2 07:02:09 UTC 2027 exit status 0
+- 083-runtime.log 12811a4f8defd11af6c7828c4db1a292af3b46a0f45d807e954ba0c949da009e  2:02  up  6:07, 5 users, load averages: 1.92 1.76 1.86 Sat Jan  2 07:02:10 UTC 2027 Sat Jan  2 07:02:10 UTC 2027 exit status 0
+- 084-wait.log 4edf7a8c6da7ae4316cebb8167636907254cf36094e0af565fd34b41201948ce  2:02  up  6:07, 5 users, load averages: 2.00 1.79 1.87 exit status 0
+- 085-c1.log a68b968300261f984f34c1829518a589924ce4e009ce91775d61fefb923fa775  2:03  up  6:08, 5 users, load averages: 1.73 1.77 1.85 Sat Jan  2 07:03:24 UTC 2027 Sat Jan  2 07:03:27 UTC 2027 exit status 1
+- 086-race.log 16ad3a1608bf29c039ffcbf7d63bb586f6b75d38521c3eb2cbdff7564b1b7a58  2:03  5 users, load averages: 1.92 1.81 1.87 exit status 0
+- 087-wait.log 311468490d092af37ec28716dc82c24b6ea0c3bcbf22f095698b533586b7dd32  2:05  up  6:10, 5 users, load averages: 1.32 1.68 1.81 exit status 0
+- 088-before.log 56357da495bd5741e6b340729202aa13e85d352ebb1b95528953c5098e28464d  2:05  up  6:10, 5 users, load averages: 1.32 1.68 1.81 Sat Jan  2 07:05:20 UTC 2027 Sat Jan  2 07:05:20 UTC 2027 Sat Jan  2 07:05:21 UTC 2027 Sat Jan  2 07:05:21 UTC 2027 Sat Jan  2 07:05:22 UTC 2027 Sat Jan  2 07:05:22 UTC 2027 Sat Jan  2 07:05:23 UTC 2027 Sat Jan  2 07:05:23 UTC 2027 Sat Jan  2 07:05:24 UTC 2027 Sat Jan  2 07:05:24 UTC 2027 Sat Jan  2 07:05:24 UTC 2027 Sat Jan  2 07:05:25 UTC 2027 Sat Jan  2 07:05:25 UTC 2027 Sat Jan  2 07:05:25 UTC 2027 Sat Jan  2 07:05:26 UTC 2027 Sat Jan  2 07:05:27 UTC 2027 Sat Jan  2 07:05:27 UTC 2027 Sat Jan  2 07:05:28 UTC 2027 Sat Jan  2 07:05:28 UTC 2027 Sat Jan  2 07:05:28 UTC 2027 Sat Jan  2 07:05:29 UTC 2027 Sat Jan  2 07:05:29 UTC 2027 Sat Jan  2 07:05:30 UTC 2027 Sat Jan  2 07:05:30 UTC 2027 Sat Jan  2 07:05:31 UTC 2027 Sat Jan  2 07:05:31 UTC 2027 Sat Jan  2 07:05:32 UTC 2027 Sat Jan  2 07:05:32 UTC 2027 Sat Jan  2 07:05:33 UTC 2027 Sat Jan  2 07:05:33 UTC 2027 Sat Jan  2 07:05:34 UTC 2027 Sat Jan  2 07:05:34 UTC 2027 Sat Jan  2 07:05:34 UTC 2027 Sat Jan  2 07:05:35 UTC 2027 Sat Jan  2 07:05:35 UTC 2027 Sat Jan  2 07:05:36 UTC 2027 Sat Jan  2 07:05:36 UTC 2027 Sat Jan  2 07:05:37 UTC 2027 Sat Jan  2 07:05:37 UTC 2027 Sat Jan  2 07:05:38 UTC 2027 Sat Jan  2 07:05:38 UTC 2027 Sat Jan  2 07:05:38 UTC 2027 exit status 0
+- 089-wait.log 193e9833cb0a302af83591abfa16a0f0ed285b9dddec2421f4ea58cc7de31e17  2:08  up  6:13, 5 users, load averages: 1.45 1.63 1.76 exit status 0
+- 090-before.log dd5a62b3b981311bed8e5004abcc754c2910f24f3698a9d6bd9be2d793032c2d  2:08  up  6:13, 5 users, load averages: 1.45 1.63 1.76 Sat Jan  2 07:08:38 UTC 2027 Sat Jan  2 07:08:38 UTC 2027 Sat Jan  2 07:08:39 UTC 2027 Sat Jan  2 07:08:39 UTC 2027 Sat Jan  2 07:08:41 UTC 2027 Sat Jan  2 07:08:41 UTC 2027 Sat Jan  2 07:08:42 UTC 2027 Sat Jan  2 07:08:42 UTC 2027 Sat Jan  2 07:08:44 UTC 2027 Sat Jan  2 07:08:44 UTC 2027 Sat Jan  2 07:08:45 UTC 2027 Sat Jan  2 07:08:45 UTC 2027 Sat Jan  2 07:08:47 UTC 2027 Sat Jan  2 07:08:47 UTC 2027 Sat Jan  2 07:08:48 UTC 2027 Sat Jan  2 07:08:48 UTC 2027 Sat Jan  2 07:08:49 UTC 2027 Sat Jan  2 07:08:50 UTC 2027 Sat Jan  2 07:08:51 UTC 2027 Sat Jan  2 07:08:51 UTC 2027 Sat Jan  2 07:08:52 UTC 2027 Sat Jan  2 07:08:52 UTC 2027 Sat Jan  2 07:08:54 UTC 2027 Sat Jan  2 07:08:54 UTC 2027 Sat Jan  2 07:08:55 UTC 2027 Sat Jan  2 07:08:55 UTC 2027 Sat Jan  2 07:08:57 UTC 2027 Sat Jan  2 07:08:57 UTC 2027 Sat Jan  2 07:08:58 UTC 2027 Sat Jan  2 07:08:58 UTC 2027 Sat Jan  2 07:08:59 UTC 2027 Sat Jan  2 07:09:00 UTC 2027 Sat Jan  2 07:09:01 UTC 2027 Sat Jan  2 07:09:01 UTC 2027 Sat Jan  2 07:09:02 UTC 2027 Sat Jan  2 07:09:02 UTC 2027 Sat Jan  2 07:09:04 UTC 2027 Sat Jan  2 07:09:04 UTC 2027 Sat Jan  2 07:09:05 UTC 2027 Sat Jan  2 07:09:05 UTC 2027 Sat Jan  2 07:09:06 UTC 2027 Sat Jan  2 07:09:06 UTC 2027 exit status 0
+- 091-diagnostic.log 731f5d3f6c10cf16bc89abe157d9d44fe8479284931b0fe97bd6f83e25e112e5  2:09  5 users, load averages: 2.04 1.78 1.81 exit status 1
+- 092-wait.log a0f728109df0ee2d20a6746431350167e5261623a7907f2f0b02620caaabbc30  2:26  up  6:31, 5 users, load averages: 1.64 1.55 1.63 Sat Jan  2 07:26:38 UTC 2027 Sat Jan  2 07:26:38 UTC 2027 exit status 0
+- 093-diagnostic.log a3810912f6d263f4e3f4ac24eed1e0eab8e94f2f5e9a307b1c996e86012d7743  2:26  up  6:31, 5 users, load averages: 1.64 1.55 1.63 Sat Jan  2 07:26:38 UTC 2027 Sat Jan  2 07:26:40 UTC 2027 exit status 1
+- 094-restore.log 9156875998656c9e3f6a88aa3a4c99b1b322b07718345198ec8e3812d39ed950  2:26  5 users, load averages: 1.99 1.63 1.66 exit status 0
+- 095-lifecycle.log 7054a7be0f29c9bd47fbcb1bbb5e76b0c0ddb97add4af8feccb42148020c69e0  2:26  5 users, load averages: 4.88 2.24 1.87 exit status 0
+- 096-live-child.log 85c1158ac9c1f91b46243fee02fed29765f8077cf6647ff42c9ee37e536e9260  2:27  5 users, load averages: 4.21 2.18 1.86 exit status 0
+- 097-scope.log eb5dd73230d7c0b3df30a100653ed3b4b1cf1fca6871698a78f0e290adfd6572  2:27  5 users, load averages: 3.59 2.14 1.85 exit status 0
+- 098-halt-1.log 4033e83fa5a8b474be75cbb30d45f8a0b3bb1ef2aa5ec1f9c246b53402da7f9b  2:27  5 users, load averages: 2.85 2.08 1.83 exit status 0
+- 099-prompt.log 1bcf09af700ba896fed9304c005b6a6b7789a0ed7305ea66f7c82b11ebe11c91  3:27  5 users, load averages: 2.70 1.75 1.69 exit status 0
+- 100-files.log 00a257b3c50befe6c296dc9ce7db4a4fbf5b800688871b542c339eb6ee3dde4f  3:27  5 users, load averages: 2.70 1.75 1.69 exit status 0
+- 101-version.log 9f6309031974d427c2d29ccd0cda1ba285008c9f58f0583bd1c2cb6063912f11  3:27  5 users, load averages: 2.70 1.75 1.69 exit status 0
+- 102-runtime.log bd828e9d996ebcf10f2c9cab73876239d801024cbec4d89a3a88cd341c3116bb  3:28  up  7:33, 5 users, load averages: 2.29 1.86 1.73 Sat Jan  2 08:28:51 UTC 2027 Sat Jan  2 08:28:51 UTC 2027 exit status 0
+- 103-head.log 71baf4e4892a5996d8e029b0ad40bd4d974299e1f11494b1a7c432aa1bba7a87  3:28  5 users, load averages: 2.10 1.83 1.73 exit status 0
+- 104-status.log 5b93473c44dc3ada94caed153237b6bfc73e6aef12a13e7f82f90dcb11a16a25  3:28  5 users, load averages: 2.10 1.83 1.73 exit status 0
+- 105-answer.log a139e7ccdfa67d9485f9319e2a8a588779e469f0c3f3c1416ff07a14752275b4  3:29  5 users, load averages: 2.04 1.85 1.74 exit status 0
+- 106-addendum.log b09d4fcc88cb63f575f3a4b1d4b0020f8bc8606b81bcf753c902d9c9f6035212  3:30  5 users, load averages: 2.79 2.05 1.81 exit status 0
+- 107-verify.log 95baea60b37db8e084543011b87025df1ea7df771c2fa10bf1fe0c946e8524b7  3:35  up  7:40, 5 users, load averages: 1.41 1.73 1.76 Sat Jan  2 08:35:45 UTC 2027 Sat Jan  2 08:35:48 UTC 2027 exit status 0
+- 108-wait.log 71e2926b6a56a7c64d1d28642f5ce05fbef48a7d6c77e868355876b036fbb783  3:52  up  7:57, 5 users, load averages: 1.71 1.53 1.56 Sat Jan  2 08:52:43 UTC 2027 Sat Jan  2 08:52:43 UTC 2027 exit status 0
+- 109-verify.log 6194a56b60a213b86f4139bdf0a4a4349344fd35a7ce35c3709540b0c73e0fc4  3:52  up  7:57, 5 users, load averages: 1.71 1.53 1.56 Sat Jan  2 08:52:43 UTC 2027 Sat Jan  2 08:52:43 UTC 2027 Sat Jan  2 08:52:46 UTC 2027 Sat Jan  2 08:52:46 UTC 2027 exit status 1
+- 110-exit-status.log 8e6ea25c3b5c8c1fa4d7d954d194a83fa8c0fdec4c4e10e14f78a5b2999797ac  3:52  5 users, load averages: 1.76 1.55 1.56 exit status 0
+- 111-cleanup.log 2cf7e783b4654a75bc65cf0d866a8d34ece12ded58ef25e9ac012c5cf4ee6389  3:52  5 users, load averages: 1.78 1.56 1.56 exit status 0
+- 112-wait.log b600ad0e0f27eb2f51a59e460392d0ac5d825a4fceeea280022906ef895eda3d  3:53  up  7:58, 5 users, load averages: 1.80 1.58 1.57 Sat Jan  2 08:53:15 UTC 2027 Sat Jan  2 08:53:15 UTC 2027 exit status 0
+- 113-verify.log 57eb66f54d5ecde6b3dd2130933e951b9d198130a65182989430b9c3471d88a4  3:53  up  7:58, 5 users, load averages: 1.80 1.58 1.57 Sat Jan  2 08:53:15 UTC 2027 Sat Jan  2 08:53:15 UTC 2027 Sat Jan  2 08:53:17 UTC 2027 Sat Jan  2 08:53:17 UTC 2027 Sat Jan  2 08:53:20 UTC 2027 Sat Jan  2 08:53:20 UTC 2027 Sat Jan  2 08:53:22 UTC 2027 Sat Jan  2 08:53:22 UTC 2027 Sat Jan  2 08:53:24 UTC 2027 Sat Jan  2 08:53:24 UTC 2027 Sat Jan  2 08:53:27 UTC 2027 Sat Jan  2 08:53:27 UTC 2027 Sat Jan  2 08:53:29 UTC 2027 Sat Jan  2 08:53:29 UTC 2027 Sat Jan  2 08:53:32 UTC 2027 Sat Jan  2 08:53:32 UTC 2027 Sat Jan  2 08:53:34 UTC 2027 Sat Jan  2 08:53:34 UTC 2027 Sat Jan  2 08:53:37 UTC 2027 Sat Jan  2 08:53:37 UTC 2027 Sat Jan  2 08:53:39 UTC 2027 Sat Jan  2 08:53:39 UTC 2027 Sat Jan  2 08:53:42 UTC 2027 Sat Jan  2 08:53:42 UTC 2027 Sat Jan  2 08:53:44 UTC 2027 Sat Jan  2 08:53:44 UTC 2027 Sat Jan  2 08:53:46 UTC 2027 Sat Jan  2 08:53:46 UTC 2027 Sat Jan  2 08:53:49 UTC 2027 Sat Jan  2 08:53:49 UTC 2027 Sat Jan  2 08:53:52 UTC 2027 Sat Jan  2 08:53:52 UTC 2027 Sat Jan  2 08:53:54 UTC 2027 Sat Jan  2 08:53:54 UTC 2027 Sat Jan  2 08:53:56 UTC 2027 Sat Jan  2 08:53:56 UTC 2027 Sat Jan  2 08:53:59 UTC 2027 Sat Jan  2 08:53:59 UTC 2027 Sat Jan  2 08:54:02 UTC 2027 Sat Jan  2 08:54:02 UTC 2027 Sat Jan  2 08:54:04 UTC 2027 Sat Jan  2 08:54:04 UTC 2027 Sat Jan  2 08:54:06 UTC 2027 Sat Jan  2 08:54:06 UTC 2027 Sat Jan  2 08:54:09 UTC 2027 Sat Jan  2 08:54:09 UTC 2027 Sat Jan  2 08:54:11 UTC 2027 Sat Jan  2 08:54:11 UTC 2027 Sat Jan  2 08:54:14 UTC 2027 Sat Jan  2 08:54:14 UTC 2027 Sat Jan  2 08:54:16 UTC 2027 Sat Jan  2 08:54:16 UTC 2027 Sat Jan  2 08:54:18 UTC 2027 Sat Jan  2 08:54:18 UTC 2027 Sat Jan  2 08:54:21 UTC 2027 Sat Jan  2 08:54:21 UTC 2027 Sat Jan  2 08:54:23 UTC 2027 Sat Jan  2 08:54:23 UTC 2027 Sat Jan  2 08:54:26 UTC 2027 Sat Jan  2 08:54:26 UTC 2027 Sat Jan  2 08:54:28 UTC 2027 Sat Jan  2 08:54:28 UTC 2027 Sat Jan  2 08:54:31 UTC 2027 Sat Jan  2 08:54:31 UTC 2027 Sat Jan  2 08:54:33 UTC 2027 Sat Jan  2 08:54:33 UTC 2027 Sat Jan  2 08:54:36 UTC 2027 Sat Jan  2 08:54:36 UTC 2027 Sat Jan  2 08:54:38 UTC 2027 Sat Jan  2 08:54:38 UTC 2027 Sat Jan  2 08:54:40 UTC 2027 Sat Jan  2 08:54:40 UTC 2027 Sat Jan  2 08:54:43 UTC 2027 Sat Jan  2 08:54:43 UTC 2027 Sat Jan  2 08:54:45 UTC 2027 Sat Jan  2 08:54:45 UTC 2027 Sat Jan  2 08:54:48 UTC 2027 Sat Jan  2 08:54:48 UTC 2027 Sat Jan  2 08:54:50 UTC 2027 Sat Jan  2 08:54:50 UTC 2027 Sat Jan  2 08:54:52 UTC 2027 Sat Jan  2 08:54:52 UTC 2027 Sat Jan  2 08:54:55 UTC 2027 Sat Jan  2 08:54:55 UTC 2027 Sat Jan  2 08:54:57 UTC 2027 Sat Jan  2 08:54:57 UTC 2027 Sat Jan  2 08:55:00 UTC 2027 Sat Jan  2 08:55:00 UTC 2027 Sat Jan  2 08:55:02 UTC 2027 Sat Jan  2 08:55:02 UTC 2027 Sat Jan  2 08:55:05 UTC 2027 Sat Jan  2 08:55:05 UTC 2027 Sat Jan  2 08:55:07 UTC 2027 Sat Jan  2 08:55:07 UTC 2027 Sat Jan  2 08:55:10 UTC 2027 Sat Jan  2 08:55:10 UTC 2027 Sat Jan  2 08:55:12 UTC 2027 Sat Jan  2 08:55:12 UTC 2027 Sat Jan  2 08:55:15 UTC 2027 Sat Jan  2 08:55:15 UTC 2027 Sat Jan  2 08:55:17 UTC 2027 Sat Jan  2 08:55:17 UTC 2027 exit status 0
+- 114-wait.log 9380047c7c935aa86ddc2d21d1260df8750e393fb1c4e73455d9b5ca88c595a7  3:55  up 8 hrs, 5 users, load averages: 3.12 2.24 1.84 Sat Jan  2 08:55:19 UTC 2027 Sat Jan  2 08:57:19 UTC 2027 exit status 0
+- 115-verify.log d3aa00b28d8bc0bddfd1fe0a5c3927e52598d0c37f11835846de94fb24b5b103  3:57  up  8:02, 5 users, load averages: 1.75 2.03 1.81 Sat Jan  2 08:57:19 UTC 2027 Sat Jan  2 08:57:19 UTC 2027 Sat Jan  2 08:57:21 UTC 2027 Sat Jan  2 08:57:21 UTC 2027 Sat Jan  2 08:57:22 UTC 2027 Sat Jan  2 08:57:22 UTC 2027 Sat Jan  2 08:57:24 UTC 2027 Sat Jan  2 08:57:24 UTC 2027 Sat Jan  2 08:57:25 UTC 2027 Sat Jan  2 08:57:25 UTC 2027 Sat Jan  2 08:57:27 UTC 2027 Sat Jan  2 08:57:27 UTC 2027 Sat Jan  2 08:57:28 UTC 2027 Sat Jan  2 08:57:28 UTC 2027 Sat Jan  2 08:57:29 UTC 2027 Sat Jan  2 08:57:29 UTC 2027 Sat Jan  2 08:57:31 UTC 2027 Sat Jan  2 08:57:31 UTC 2027 Sat Jan  2 08:57:32 UTC 2027 Sat Jan  2 08:57:32 UTC 2027 Sat Jan  2 08:57:34 UTC 2027 Sat Jan  2 08:57:34 UTC 2027 Sat Jan  2 08:57:35 UTC 2027 Sat Jan  2 08:57:35 UTC 2027 Sat Jan  2 08:57:37 UTC 2027 Sat Jan  2 08:57:37 UTC 2027 Sat Jan  2 08:57:38 UTC 2027 Sat Jan  2 08:57:38 UTC 2027 Sat Jan  2 08:57:39 UTC 2027 Sat Jan  2 08:57:39 UTC 2027 Sat Jan  2 08:57:41 UTC 2027 Sat Jan  2 08:57:41 UTC 2027 Sat Jan  2 08:57:42 UTC 2027 Sat Jan  2 08:57:42 UTC 2027 Sat Jan  2 08:57:44 UTC 2027 Sat Jan  2 08:57:44 UTC 2027 Sat Jan  2 08:57:45 UTC 2027 Sat Jan  2 08:57:45 UTC 2027 Sat Jan  2 08:57:47 UTC 2027 Sat Jan  2 08:57:47 UTC 2027 Sat Jan  2 08:57:48 UTC 2027 Sat Jan  2 08:57:48 UTC 2027 Sat Jan  2 08:57:50 UTC 2027 Sat Jan  2 08:57:50 UTC 2027 Sat Jan  2 08:57:51 UTC 2027 Sat Jan  2 08:57:51 UTC 2027 Sat Jan  2 08:57:52 UTC 2027 Sat Jan  2 08:57:52 UTC 2027 Sat Jan  2 08:57:54 UTC 2027 Sat Jan  2 08:57:54 UTC 2027 Sat Jan  2 08:57:55 UTC 2027 Sat Jan  2 08:57:55 UTC 2027 Sat Jan  2 08:57:57 UTC 2027 Sat Jan  2 08:57:57 UTC 2027 Sat Jan  2 08:57:58 UTC 2027 Sat Jan  2 08:57:58 UTC 2027 Sat Jan  2 08:58:00 UTC 2027 Sat Jan  2 08:58:00 UTC 2027 Sat Jan  2 08:58:01 UTC 2027 Sat Jan  2 08:58:01 UTC 2027 Sat Jan  2 08:58:03 UTC 2027 Sat Jan  2 08:58:03 UTC 2027 Sat Jan  2 08:58:04 UTC 2027 Sat Jan  2 08:58:04 UTC 2027 Sat Jan  2 08:58:05 UTC 2027 Sat Jan  2 08:58:05 UTC 2027 Sat Jan  2 08:58:07 UTC 2027 Sat Jan  2 08:58:07 UTC 2027 Sat Jan  2 08:58:08 UTC 2027 Sat Jan  2 08:58:08 UTC 2027 Sat Jan  2 08:58:10 UTC 2027 Sat Jan  2 08:58:10 UTC 2027 Sat Jan  2 08:58:11 UTC 2027 Sat Jan  2 08:58:11 UTC 2027 Sat Jan  2 08:58:13 UTC 2027 Sat Jan  2 08:58:13 UTC 2027 Sat Jan  2 08:58:14 UTC 2027 Sat Jan  2 08:58:14 UTC 2027 Sat Jan  2 08:58:15 UTC 2027 Sat Jan  2 08:58:15 UTC 2027 Sat Jan  2 08:58:17 UTC 2027 Sat Jan  2 08:58:17 UTC 2027 Sat Jan  2 08:58:18 UTC 2027 Sat Jan  2 08:58:18 UTC 2027 Sat Jan  2 08:58:20 UTC 2027 Sat Jan  2 08:58:20 UTC 2027 Sat Jan  2 08:58:21 UTC 2027 Sat Jan  2 08:58:21 UTC 2027 Sat Jan  2 08:58:22 UTC 2027 Sat Jan  2 08:58:22 UTC 2027 Sat Jan  2 08:58:24 UTC 2027 Sat Jan  2 08:58:24 UTC 2027 Sat Jan  2 08:58:25 UTC 2027 Sat Jan  2 08:58:25 UTC 2027 Sat Jan  2 08:58:27 UTC 2027 Sat Jan  2 08:58:27 UTC 2027 Sat Jan  2 08:58:28 UTC 2027 Sat Jan  2 08:58:28 UTC 2027 Sat Jan  2 08:58:30 UTC 2027 Sat Jan  2 08:58:30 UTC 2027 Sat Jan  2 08:58:31 UTC 2027 Sat Jan  2 08:58:31 UTC 2027 exit status 0
+- 116-review.log 41176514692466bdebf49bcbfc4c0c5d0f4da82b55c7442200ed50c9f3ea7673  3:58  5 users, load averages: 1.97 2.04 1.83 exit status 0
+- 117-c1-check.log a6547137ad43c667fc068cd89456fe6dfe1f2e5bceaa2291eb4ca665be2d4987  3:58  5 users, load averages: 2.32 2.11 1.86 exit status 1
+- 118-stage.log 77778006e91e45f79b17d37b7d9744e22de32d1776547d3b79c95c9f44c1fe2d  3:59  5 users, load averages: 2.43 2.14 1.87 exit status 0
+- 119-c1.log 442d29d23dc87e14abac32a4a74143f73a56547360e37f2809a5b56898e55563  3:59  5 users, load averages: 2.43 2.14 1.87 exit status 0
+- 120-K1-diff.log 3b43a2391db335cb56ddb9325e6527de9b54e3c222efdbe3f9c378c4f3e4e730  3:59  5 users, load averages: 2.11 2.09 1.86 Sat Jan  2 08:59:25 UTC 2027 Sat Jan  2 08:59:25 UTC 2027 exit status 0
+- 121-K1-runtime.log ab2468379a08ff67737e1cfd73d091e2ed62dd699a9b89985a60a5182cb4d419  4:00  up  8:05, 5 users, load averages: 1.73 1.97 1.83 Sat Jan  2 09:00:19 UTC 2027 Sat Jan  2 09:00:19 UTC 2027 exit status 0
+- 122-K1-wait.log 8c05ec04892385b3f06d373574ac361fdc5d827254cb7f0f64309d2d3cdf1edc  4:00  5 users, load averages: 1.73 1.97 1.83 Sat Jan  2 09:00:19 UTC 2027 Sat Jan  2 09:00:19 UTC 2027 exit status 0
+- 123-K1-streams.log 992dd31147e2464c18e57b0fa3d6e0f8ea991eadacca2e4dcea53e9709f82203  4:00  up  8:05, 5 users, load averages: 1.75 1.97 1.83 Sat Jan  2 09:00:21 UTC 2027 Sat Jan  2 09:00:43 UTC 2027 exit status 1
+- 124-K1-wait.log d6d6edb99fe5b0862b2438d68745f6ca0bbd0e9d2a3f63f0de1d52ae3c114179  4:00  5 users, load averages: 1.97 2.01 1.84 Sat Jan  2 09:00:43 UTC 2027 Sat Jan  2 09:00:43 UTC 2027 exit status 0
+- 125-K1-offline.log df3fa74b01e9b33bfef610b852e64e86bc2a104629c6e2733f4623f3f7d136fb  4:01  up  8:06, 5 users, load averages: 1.14 1.76 1.76 Sat Jan  2 09:01:35 UTC 2027 Sat Jan  2 09:01:52 UTC 2027 exit status 1
+- 126-K1-restore.log 889921075e2f65bd4fcdf608972b8b5903a48b7d11fc0623b839cd369899f74e  4:01  5 users, load averages: 1.11 1.72 1.75 Sat Jan  2 09:01:52 UTC 2027 Sat Jan  2 09:01:52 UTC 2027 exit status 0
+- 127-K1-review.log e2db6190828b479f9b22229830a868ffb4927e2e94758ea10128edb92c7f4b39  4:01  5 users, load averages: 1.02 1.69 1.74 exit status 0
+- 128-K1b-diff.log 042c72d49976c8e865422c2dd5ad9ecbe4239f3d86756f5bfba4e125a3cf018b  4:02  5 users, load averages: 1.07 1.65 1.72 Sat Jan  2 09:02:23 UTC 2027 Sat Jan  2 09:02:23 UTC 2027 exit status 0
+- 129-K1b-runtime.log 2444acfb1d607ab8f6d2e7728841dc69b436af79f2ac18b015016ba8962f6c97  4:03  up  8:08, 5 users, load averages: 1.05 1.54 1.67 Sat Jan  2 09:03:43 UTC 2027 Sat Jan  2 09:03:43 UTC 2027 exit status 0
+- 130-K1b-wait.log 61dc2395fa7abf25b78db741dcc13abf7a84daf39805fd946ffad61fd81f33ff  4:03  5 users, load averages: 1.05 1.54 1.67 Sat Jan  2 09:03:43 UTC 2027 Sat Jan  2 09:03:43 UTC 2027 exit status 0
+- 131-K1b-streams.log 625994dddbdfaa597f41134b5893ef4e080b8be58a043be7621268984da54153  4:03  up  8:08, 5 users, load averages: 1.05 1.54 1.67 Sat Jan  2 09:03:45 UTC 2027 Sat Jan  2 09:03:51 UTC 2027 exit status 1
+- 132-K1b-wait.log b799a32c2f0a525d44423fbc962b341fe5f2dea7494b624a74c006d9a90c542a  4:03  5 users, load averages: 2.48 1.82 1.77 Sat Jan  2 09:03:51 UTC 2027 Sat Jan  2 09:09:51 UTC 2027 exit status 0
+- 133-K1b-offline.log 48e2b2b76e2fc932a407386e9e8bd04b8b2b2e697cb5512da92ca548287c4fc4  4:11  up  8:16, 5 users, load averages: 1.04 1.66 1.75 Sat Jan  2 09:11:37 UTC 2027 Sat Jan  2 09:11:42 UTC 2027 exit status 1
+- 134-K1b-restore.log 8d5f0fb8585858aca6e6511e7e97ac2d613afaaed0203eb14e872be2e07e3a4d  4:11  5 users, load averages: 1.19 1.68 1.75 Sat Jan  2 09:11:42 UTC 2027 Sat Jan  2 09:11:42 UTC 2027 exit status 0
+- 135-K2-diff.log d47c6c06157bfd5dfa559fd27253fa65b5b38ba70732c8afece7368c6a962019  4:12  5 users, load averages: 1.31 1.65 1.74 Sat Jan  2 09:12:17 UTC 2027 Sat Jan  2 09:12:17 UTC 2027 exit status 0
+- 136-K2-runtime.log 087954426a2a92ab044184f6bbe6e1e64afc3cde3a60f18f2bc101132da2e491  4:12  up  8:17, 5 users, load averages: 1.28 1.64 1.73 Sat Jan  2 09:12:21 UTC 2027 Sat Jan  2 09:12:21 UTC 2027 exit status 0
+- 137-K2-wait.log ba36d77a59526f1d1e017e648554247e1a9c9633c2b020e99e7dda74b1d447fb  4:12  up  8:17, 5 users, load averages: 1.28 1.64 1.73 Sat Jan  2 09:12:24 UTC 2027 Sat Jan  2 09:12:24 UTC 2027 exit status 0
+- 138-K2-test.log 84bcf8b9dd539f0fed8267f307ca4c74dc606141df51b619beb780882d29b57f  4:12  up  8:17, 5 users, load averages: 1.28 1.64 1.73 Sat Jan  2 09:12:24 UTC 2027 Sat Jan  2 09:12:25 UTC 2027 exit status 1
+- 139-K2-restore.log e1c4cd1956c12316da4ab99dd9f721a1d702e8844b13cbd8232af4a4c0b9f251  4:12  5 users, load averages: 1.28 1.64 1.73 Sat Jan  2 09:12:25 UTC 2027 Sat Jan  2 09:12:25 UTC 2027 exit status 0
+- 140-K3-diff.log 264b0f3c13876532a396437f42fa89e143979792e88f68ac30356c3be608da09  4:12  5 users, load averages: 1.28 1.64 1.73 Sat Jan  2 09:12:25 UTC 2027 Sat Jan  2 09:12:25 UTC 2027 exit status 0
+- 141-K3-runtime.log 4d9c76235c6c893daa8dd32a62adb21e736c9cdf34d8fafae4549d631e0f90e8  4:12  up  8:17, 5 users, load averages: 1.26 1.63 1.73 Sat Jan  2 09:12:28 UTC 2027 Sat Jan  2 09:12:28 UTC 2027 exit status 0
+- 142-K3-wait.log 37e7954fc8e07d5df0981abe65fd097b89024c718d4fdc3e16358140832c40ed  4:12  up  8:17, 5 users, load averages: 1.26 1.63 1.73 Sat Jan  2 09:12:30 UTC 2027 Sat Jan  2 09:12:30 UTC 2027 exit status 0
+- 143-K3-test.log 9d179af483823c189b0ed0c0a6f93cfb6af0e9bc3a75ef8fd13e2af617c06fca  4:12  up  8:17, 5 users, load averages: 1.26 1.63 1.73 Sat Jan  2 09:12:30 UTC 2027 Sat Jan  2 09:12:33 UTC 2027 exit status 1
+- 144-K3-restore.log a1a6e6b0ee35ae39424e08826bd9e857173bb6ae227bf48633c4411c2517662a  4:12  5 users, load averages: 1.32 1.63 1.73 Sat Jan  2 09:12:33 UTC 2027 Sat Jan  2 09:12:33 UTC 2027 exit status 0
+- 145-K4-diff.log 60b9e58dd071169f34816b970a3e3626514f903e014f9d12acc7fa54b144246d  4:12  5 users, load averages: 1.32 1.63 1.73 Sat Jan  2 09:12:33 UTC 2027 Sat Jan  2 09:12:33 UTC 2027 exit status 0
+- 146-K4-runtime.log 73465e5cf34c14eaf21ce0c5677cff67860d3cdff04b7eaf9052e84f3af30c80  4:17  up  8:22, 5 users, load averages: 0.76 1.23 1.52 Sat Jan  2 09:17:29 UTC 2027 Sat Jan  2 09:17:29 UTC 2027 exit status 0
+- 147-K4-wait.log 8fdd761b4e7761c567fed1b44c1a3d9439628bb4e5f0d4ba4580e8927756f126  4:17  up  8:22, 5 users, load averages: 0.76 1.23 1.52 Sat Jan  2 09:17:30 UTC 2027 Sat Jan  2 09:17:30 UTC 2027 exit status 0
+- 148-K4-test.log dfe4c35d13b76e25d425e30f3667e7ee22553a873079cd59d67c3abc19bc92b0  4:17  up  8:22, 5 users, load averages: 0.76 1.23 1.52 Sat Jan  2 09:17:30 UTC 2027 Sat Jan  2 09:17:33 UTC 2027 exit status 1
+- 149-K4-restore.log 7eaaebb117c6af95845fff238648e7f9cde75654929184d9d48152fb4a9a5663  4:17  5 users, load averages: 0.86 1.25 1.52 Sat Jan  2 09:17:33 UTC 2027 Sat Jan  2 09:17:33 UTC 2027 exit status 0
+- 150-K5-diff.log 22398d614335e1dce65ee06da8ec130342a650ab290cbba6492ccb8a33921359  4:17  5 users, load averages: 0.86 1.25 1.52 Sat Jan  2 09:17:33 UTC 2027 Sat Jan  2 09:17:33 UTC 2027 exit status 0
+- 151-K5-runtime.log 8086301c762006d7d396030afafea2aa259713e097339c3fb508ed2ec63babe0  4:17  up  8:22, 5 users, load averages: 0.86 1.25 1.52 Sat Jan  2 09:17:36 UTC 2027 Sat Jan  2 09:17:36 UTC 2027 exit status 0
+- 152-K5-wait.log 0d5c9ccba49cc6691adf2c75c32dd751e340ba765befabcc1bd9adee6925df2f  4:17  up  8:22, 5 users, load averages: 0.87 1.24 1.52 Sat Jan  2 09:17:37 UTC 2027 Sat Jan  2 09:17:37 UTC 2027 exit status 0
+- 153-K5-test.log 26d7797e781f15666184e65398fb92a968ea877f521f2ef08b118f21c05d6fcc  4:17  up  8:22, 5 users, load averages: 0.87 1.24 1.52 Sat Jan  2 09:17:37 UTC 2027 Sat Jan  2 09:17:39 UTC 2027 exit status 1
+- 154-K5-restore.log 3f04c68d06ccc0a378c028d57e89a0184449102d676d4de9ef4d45a308a7d36e  4:17  5 users, load averages: 0.87 1.24 1.52 Sat Jan  2 09:17:39 UTC 2027 Sat Jan  2 09:17:39 UTC 2027 exit status 0
+- 155-K6-diff.log f6f1da115f98b35de6ffca69dcded40ee4e0b7b0d5ac7056efb740963b9a1dd0  4:17  5 users, load averages: 0.87 1.24 1.52 Sat Jan  2 09:17:39 UTC 2027 Sat Jan  2 09:17:39 UTC 2027 exit status 0
+- 156-K6-runtime.log 1060b1c410c904da1afcef586b49e9031154a818f285ad47816269d2b1824c27  5:14  up  9:19, 5 users, load averages: 1.20 1.23 1.23 Sat Jan  2 10:14:28 UTC 2027 Sat Jan  2 10:14:28 UTC 2027 exit status 0
+- 157-K6-wait.log 440e5fbad79a1a9f24d39a102542431195297d72864f527c51833d3fa434c26f  5:14  up  9:20, 5 users, load averages: 1.48 1.29 1.25 Sat Jan  2 10:14:57 UTC 2027 Sat Jan  2 10:14:57 UTC 2027 exit status 0
+- 158-K6-test.log 203180b90e510c58f0f20b7ea1c3d76aa74a0274c80eade6870b4f5d6b85f31d  5:14  up  9:20, 5 users, load averages: 1.48 1.29 1.25 Sat Jan  2 10:14:57 UTC 2027 Sat Jan  2 10:15:00 UTC 2027 exit status 1
+- 159-K6-restore.log cae592d77a75e07e2471477e53bb2122588ec3cbf34e21c11bcbefbbea36b8dd  5:15  5 users, load averages: 1.60 1.31 1.26 Sat Jan  2 10:15:00 UTC 2027 Sat Jan  2 10:15:00 UTC 2027 exit status 0
+- 160-K7-diff.log f39b42bba36c16e01762b0eff459f9c2a595eba429793f3aa6dbd90830841afe  5:15  5 users, load averages: 1.60 1.31 1.26 Sat Jan  2 10:15:00 UTC 2027 Sat Jan  2 10:15:00 UTC 2027 exit status 0
+- 161-K7-runtime.log 8a8bd22321aa51a235510768f7d8592a33520f5cc508b7c6b76078f1c9d21d87  5:15  up  9:20, 5 users, load averages: 1.60 1.31 1.26 Sat Jan  2 10:15:02 UTC 2027 Sat Jan  2 10:15:02 UTC 2027 exit status 0
+- 162-K7-wait.log 69dd3d2e43856bee64cf2f1d51fc58769288e41ac0009fd4f227bef1f0a7a978  5:15  up  9:20, 5 users, load averages: 1.63 1.33 1.27 Sat Jan  2 10:15:04 UTC 2027 Sat Jan  2 10:15:04 UTC 2027 exit status 0
+- 163-K7-test.log 437f190ac664971de8948be72c5d2bd3b6658a2c611a68a5518f9f797d912fae  5:15  up  9:20, 5 users, load averages: 1.63 1.33 1.27 Sat Jan  2 10:15:04 UTC 2027 Sat Jan  2 10:15:06 UTC 2027 exit status 1
+- 164-K7-restore.log 79887269fe78f151a0a6eaa94e208b58223fc615795d9416ef2f543e84353680  5:15  5 users, load averages: 1.63 1.33 1.27 Sat Jan  2 10:15:06 UTC 2027 Sat Jan  2 10:15:06 UTC 2027 exit status 0
+- 165-K8-diff.log 4a0a3fac2b2b288e03ca09c979ae235a59b98a27453ca91147fc293620191ef9  5:15  5 users, load averages: 1.63 1.33 1.27 Sat Jan  2 10:15:06 UTC 2027 Sat Jan  2 10:15:06 UTC 2027 exit status 0
+- 166-K8-runtime.log d42c843519958fb1c6c7a03bc70eafc1e2036477de39baadc1ce0c229b5fdade  5:15  up  9:20, 5 users, load averages: 1.63 1.33 1.27 Sat Jan  2 10:15:08 UTC 2027 Sat Jan  2 10:15:08 UTC 2027 exit status 0
+- 167-K8-wait.log ee674df3e40024fdb3b78961151ef8a14f550ce7663631b4ce80fdd9f276c13a  5:15  up  9:20, 5 users, load averages: 2.22 1.45 1.31 Sat Jan  2 10:15:09 UTC 2027 Sat Jan  2 10:15:39 UTC 2027 exit status 0
+- 168-K8-test.log b61959395f0d3095731369f3c1043aca54c20a40bab2dc4237c09ae8dbd872dc  5:15  up  9:20, 5 users, load averages: 1.96 1.47 1.32 Sat Jan  2 10:15:39 UTC 2027 Sat Jan  2 10:15:41 UTC 2027 exit status 1
+- 169-K8-restore.log d4a8fa29ca19e44c4d4d1e9eb305c25585841cbd20ccf56cae8f1199cae6c994  5:15  5 users, load averages: 1.96 1.47 1.32 Sat Jan  2 10:15:41 UTC 2027 Sat Jan  2 10:15:41 UTC 2027 exit status 0
+- 170-K12-diff.log 604f0ecf649f75e998bd57116c0537bc25a4d6da1cbe42541c53302ac272a082  5:15  5 users, load averages: 1.96 1.47 1.32 Sat Jan  2 10:15:41 UTC 2027 Sat Jan  2 10:15:41 UTC 2027 exit status 0
+- 171-K12-runtime.log 507995b758536c00f305e9b9cafc73c22c7f595d0e51261e577de0e20ff0f54a  5:15  up  9:21, 5 users, load averages: 7.87 2.79 1.80 Sat Jan  2 10:15:53 UTC 2027 Sat Jan  2 10:15:53 UTC 2027 exit status 0
+- 172-K12-wait.log 090d5b7f51042e3b9b169721040e9ca65402a31c7f832f8a5fc042657007b79e  5:15  up  9:21, 5 users, load averages: 7.32 2.76 1.79 Sat Jan  2 10:15:54 UTC 2027 Sat Jan  2 10:19:24 UTC 2027 exit status 0
+- 173-K12-test.log bafbdb37a665be71e45ceb581586162a8e403563f8f2403378c2cbf27230cfde  5:19  up  9:24, 5 users, load averages: 1.97 2.37 1.83 Sat Jan  2 10:19:24 UTC 2027 Sat Jan  2 10:19:26 UTC 2027 exit status 1
+- 174-K12-restore.log 026691fafc29051b20fcde429baab16d918ce38f61e96b93d48f67d81b296940  5:19  5 users, load averages: 1.97 2.37 1.83 Sat Jan  2 10:19:26 UTC 2027 Sat Jan  2 10:19:26 UTC 2027 exit status 0
+- 175-K13-diff.log f12b5997291664b0d13dc07bb5287f5e9ab5fa34664d33e57899f5af08624008  5:19  5 users, load averages: 1.97 2.37 1.83 Sat Jan  2 10:19:26 UTC 2027 Sat Jan  2 10:19:26 UTC 2027 exit status 0
+- 176-K13-runtime.log b9c2f5b064117d56c17e1e62257205b03833f8d4d88673345f867478a38472ee  7:33  up 11:38, 5 users, load averages: 0.69 1.01 1.21 Sat Jan  2 12:33:12 UTC 2027 Sat Jan  2 12:33:12 UTC 2027 exit status 0
+- 177-K13-wait.log 6eee6bb1a39735da5370335ff46d2dcfa5f05b660968f706813224b0638666d7  7:33  up 11:38, 5 users, load averages: 0.89 1.02 1.21 Sat Jan  2 12:33:39 UTC 2027 Sat Jan  2 12:33:39 UTC 2027 exit status 0
+- 178-K13-test.log e27c173745f500de65834aa9227196802ccb0a7ac7eaf53bf9cc81cc2585c71c  7:33  up 11:38, 5 users, load averages: 0.89 1.02 1.21 Sat Jan  2 12:33:39 UTC 2027 Sat Jan  2 12:33:44 UTC 2027 exit status 1
+- 179-K13-restore.log 885a2fcb785375954d7a6028d17e430fe3872ba757317adbc9c4a544ac04e3b7  7:33  5 users, load averages: 1.06 1.06 1.22 Sat Jan  2 12:33:44 UTC 2027 Sat Jan  2 12:33:45 UTC 2027 exit status 0
+- 180-c2-context.log 306fdb67297efdb08c1ad64979cbf6416a656a257f27a290033626f699eaa952  7:33  5 users, load averages: 1.36 1.12 1.24 exit status 1
+- 181-preflight.log 3db96ab5eb82978472a16ee86e64201a42aeb2d93ad109cd82a69f4fe495ae59  7:33  5 users, load averages: 1.33 1.12 1.23 exit status 0
+- 182-types.log 512c42e15092df547f78666bee2b66343d9a1482108ee29d16d11d72523ccafe  7:34  5 users, load averages: 1.42 1.15 1.24 exit status 0
+- 183-constraints.log f84c3f2e5c4f767e3c0c9778e40cc4817ac38041def4533f703527bc0aa411e7  7:34  5 users, load averages: 1.55 1.18 1.25 exit status 0
+- 184-mocks.log 071b09f728bffda60bfa5d0d6ac87d242bd553c07b167268f7a96eda12d80347  7:34  5 users, load averages: 1.43 1.16 1.25 exit status 0
+- 185-c2.log cbe538609b1acbb933949b4c4438ee10637a5e1949a5162c350ee29d421ec5d3  7:34  5 users, load averages: 2.01 1.29 1.29 exit status 0
+- 186-c2-tests.log e91c758e1df02dc4a4409f37b42a86a820a6890cbd965e761e207c21dc715c3f  7:35  5 users, load averages: 2.07 1.39 1.33 exit status 0
+- 187-c2.log b10f7d0112ac38f39ad73394c93d7192ee9addcc6701066596ca5b9087b00ec6  7:36  up 11:41, 5 users, load averages: 1.64 1.44 1.35 Sat Jan  2 12:36:29 UTC 2027 Sat Jan  2 12:36:32 UTC 2027 exit status 0
+- 188-wait.log a3038f8caa68c66fe3241b99492e49681ce974f8d2fb5b744ef2bc17fabaf86f  7:50  up 11:55, 5 users, load averages: 1.97 1.64 1.49 Sat Jan  2 12:50:20 UTC 2027 Sat Jan  2 12:50:20 UTC 2027 exit status 0
+- 189-c2.log 360dcd07fe473b52b1fc54618c3e18621da74fb0b72dbf3c00f9fd636671dee1  7:50  up 11:55, 5 users, load averages: 1.97 1.64 1.49 Sat Jan  2 12:50:20 UTC 2027 Sat Jan  2 12:50:22 UTC 2027 exit status 1
+- 190-fixture.log ae64475aa8f82c17bfe92c256a29941d47b841a51f6df48e6f4f69bb989956fc  7:50  5 users, load averages: 1.90 1.64 1.49 exit status 0
+- 191-c2.log 1f8826c86366bb20b5b3cf52df72f4f3c35417fd5b54471789abfdc97fa70b52  7:54  up 11:59, 5 users, load averages: 1.29 1.54 1.49 Sat Jan  2 12:54:51 UTC 2027 Sat Jan  2 12:54:54 UTC 2027 exit status 0
+- 192-wait.log 185d0bcc6841ec353b87ff3a84964eccdcd89e08ce2b0390ee0e4413dea1ff40  7:54  up 12 hrs, 5 users, load averages: 1.27 1.53 1.48 Sat Jan  2 12:54:57 UTC 2027 Sat Jan  2 12:54:57 UTC 2027 exit status 0
+- 193-c2.log e1cc74b63dff216eb0dea00d302da564156b5eda23f9764869adcfdefb90f311  7:54  up 12 hrs, 5 users, load averages: 1.27 1.53 1.48 Sat Jan  2 12:54:57 UTC 2027 Sat Jan  2 12:54:58 UTC 2027 exit status 0
+- 194-c2-check.log 660d083efbb287053f08a6dd5d358bcb3bca3d4d64be23723898fed9bf09cd67  7:55  5 users, load averages: 1.76 1.62 1.51 exit status 0
+- 195-c2.log a0ff70dee07f20bab12e0a279d651455330be3997e01173b4101512d8cd2b12d  7:55  5 users, load averages: 1.76 1.62 1.51 exit status 0
+- 196-K9-diff.log 7a8d96012bd7ca1dfe929b54b4b8285e05e68a11fdac2f3c26ecd7849f0be5fb  7:55  5 users, load averages: 1.72 1.62 1.52 Sat Jan  2 12:55:37 UTC 2027 Sat Jan  2 12:55:37 UTC 2027 exit status 0
+- 197-K9-runtime.log e6635b84f5d6786492e49c119319c58ab9be930f99d52af818a54b4fca33cd7d  8:12  up 12:18, 5 users, load averages: 1.92 1.88 1.68 Sat Jan  2 13:12:53 UTC 2027 Sat Jan  2 13:12:53 UTC 2027 exit status 0
+- 198-K9-wait.log 2c1a444ff5cdde8fb2c51dc763d439d0eb4c939ee9263766a65a1f498b5da753  8:12  up 12:18, 5 users, load averages: 1.92 1.88 1.68 Sat Jan  2 13:12:54 UTC 2027 Sat Jan  2 13:12:54 UTC 2027 exit status 0
+- 199-K9-test.log 099716dd22ba9e6b6fb51026468f735a3b3fb5fb95a2af1c8f485e912d864852  8:12  up 12:18, 5 users, load averages: 1.92 1.88 1.68 Sat Jan  2 13:12:54 UTC 2027 Sat Jan  2 13:12:56 UTC 2027 exit status 1
+- 200-K9-restore.log 5884109d8c49be3d67491b9d86fb41a0f6c08145acac6166838bbe7c978455f2  8:12  5 users, load averages: 1.85 1.86 1.68 Sat Jan  2 13:12:56 UTC 2027 Sat Jan  2 13:12:56 UTC 2027 exit status 0
+- 201-K10-diff.log 4bb1e706fcfd13cca7ba213aac3bedd5e871bc692adbe76d8fb451494a0a2890  8:12  5 users, load averages: 1.85 1.86 1.68 Sat Jan  2 13:12:56 UTC 2027 Sat Jan  2 13:12:56 UTC 2027 exit status 0
+- 202-K10-runtime.log cfe6287a5c09a22679137cdc561b3e7427ed9776ce1fe2fe784eb307c92943a4  8:12  up 12:18, 5 users, load averages: 1.85 1.86 1.68 Sat Jan  2 13:12:59 UTC 2027 Sat Jan  2 13:12:59 UTC 2027 exit status 0
+- 203-K10-wait.log 75b2d5eaebd67341d56104dc3c6ab37776dfae0786d4b5e8e073cd24e53a6cd7  8:13  up 12:18, 5 users, load averages: 1.70 1.83 1.67 Sat Jan  2 13:13:00 UTC 2027 Sat Jan  2 13:13:00 UTC 2027 exit status 0
+- 204-K10-test.log bb6b021fd9241add0ff7496260eb9bdeaf7af060c3eaefbf58de24bea2211c97  8:13  up 12:18, 5 users, load averages: 1.70 1.83 1.67 Sat Jan  2 13:13:00 UTC 2027 Sat Jan  2 13:13:02 UTC 2027 exit status 1
+- 205-K10-restore.log 5ee96af99461c4b227bd3234681a944887083d6c9af23744ae8ff1f39f70fc73  8:13  5 users, load averages: 1.70 1.83 1.67 Sat Jan  2 13:13:02 UTC 2027 Sat Jan  2 13:13:02 UTC 2027 exit status 0
+- 206-K11-diff.log f35aa46ca156fab0527034540a8c66379e06676b7ab05673ed3402ea9885b1dd  8:13  5 users, load averages: 1.70 1.83 1.67 Sat Jan  2 13:13:02 UTC 2027 Sat Jan  2 13:13:02 UTC 2027 exit status 0
+- 207-K11-runtime.log 7ff43597589d846dc5249e084aafbc365ea49e716e0cb15b831ba84d81205304  8:13  up 12:18, 5 users, load averages: 1.70 1.83 1.67 Sat Jan  2 13:13:03 UTC 2027 Sat Jan  2 13:13:03 UTC 2027 exit status 0
+- 208-K11-wait.log b8d3ca4d534e6585de1a1850c8f503e4585a67315f1fec191ca89969b50ee72e  8:13  up 12:18, 5 users, load averages: 1.70 1.83 1.67 Sat Jan  2 13:13:04 UTC 2027 Sat Jan  2 13:13:04 UTC 2027 exit status 0
+- 209-K11-test.log 9ad383f32a5deea569a76049dfd6b234b1a7672b514c6e68c86821a0409ca5ae  8:13  up 12:18, 5 users, load averages: 1.70 1.83 1.67 Sat Jan  2 13:13:04 UTC 2027 Sat Jan  2 13:13:06 UTC 2027 exit status 1
+- 210-K11-restore.log 3e7ff93f6b53f621cbb2217d0a28c19ce7535eb18bcd8ebe4edd8c3ab7de1eff  8:13  5 users, load averages: 1.72 1.84 1.67 Sat Jan  2 13:13:06 UTC 2027 Sat Jan  2 13:13:06 UTC 2027 exit status 0
+- 211-runtime.log d7fe0e903df81f724868e9a0d1424cf352334d752943cf5ce7db627c466a80f4  8:19  up 12:24, 5 users, load averages: 1.00 1.31 1.46 Sat Jan  2 13:19:17 UTC 2027 Sat Jan  2 13:19:17 UTC 2027 exit status 0
+- 212-lock.log 5e45d0381fd4fe3ab25397452f055f6654a8a5a911367e38a3f40a650f2adccb  8:19  5 users, load averages: 1.00 1.31 1.46 Sat Jan  2 13:19:17 UTC 2027 Sat Jan  2 13:19:17 UTC 2027 exit status 0
+- 213-install.log 4788a258567dfc4e590b9fa334ba12eb4821fb113f35a6df2f21e063724567e7  8:19  up 12:24, 5 users, load averages: 1.00 1.31 1.46 Sat Jan  2 13:19:20 UTC 2027 Sat Jan  2 13:19:20 UTC 2027 exit status 0
+- 214-check.log 581c6a1816068876ef29c27636759a3a84779b9806244fc419e968973b606bb9  8:19  5 users, load averages: 1.00 1.31 1.46 Sat Jan  2 13:19:20 UTC 2027 Sat Jan  2 13:19:20 UTC 2027 exit status 0
+- 215-tsc.log cc024e37ba725b7c10694559233617b9d06c56e73fc7c8763b3565f4111d1a53  8:19  up 12:24, 5 users, load averages: 1.08 1.32 1.46 Sat Jan  2 13:19:22 UTC 2027 Sat Jan  2 13:19:25 UTC 2027 exit status 0
+- 216-runtime.log c1929b2c194919357d411947da4012e14fb9cefd41c4a3ac62375f793400c7e9  8:19  up 12:24, 5 users, load averages: 1.15 1.33 1.46 Sat Jan  2 13:19:27 UTC 2027 Sat Jan  2 13:19:27 UTC 2027 exit status 0
+- 217-wait.log d73559bc8d9efa7d80d14e83a5252571fe9b4c999bef72339c5ec149fdab574b  8:19  up 12:24, 5 users, load averages: 1.15 1.33 1.46 Sat Jan  2 13:19:28 UTC 2027 Sat Jan  2 13:19:28 UTC 2027 exit status 0
+- 218-full.log 6e8d71fcb3d54eb4c5a8e6739eed3d60a713ffac73dd93d96eca00be50b6ab4a  8:19  up 12:24, 5 users, load averages: 1.15 1.33 1.46 Sat Jan  2 13:19:28 UTC 2027 Sat Jan  2 13:25:55 UTC 2027 exit status 0
+- 219-pr-layout.log 7a6a69caff0fdb4c4718a00d6fff5a015562628e7a27bbc46904a25c66c5d5ba  8:21  5 users, load averages: 2.74 1.82 1.63 exit status 0
+- 220-pr-structure.log d7c6fab4e26ecf169ce86494c5234ee6468292eecfd8eb8632b5196496466b40  8:21  5 users, load averages: 2.92 1.87 1.65 exit status 0
+- 221-pr-record.log 882daeafdd96b92e33a7a131c01dcab479fa303ec6c9f5fc2ee5e6e301aba59e  8:21  5 users, load averages: 2.69 1.84 1.64 exit status 0
+- 222-full-list.log b410962c36b899f038f23c96d1f77368a2bba6ba91260fd02780dd63c141ee85  8:26  5 users, load averages: 2.06 1.94 1.74 Sat Jan  2 13:26:19 UTC 2027 Sat Jan  2 13:26:19 UTC 2027 exit status 0
+- 223-comparison.log f767e954b65d83936d3a945c60a2108da6f180988e9c13f7e59089c3b5e5151b  8:26  5 users, load averages: 2.06 1.94 1.74 Sat Jan  2 13:26:19 UTC 2027 Sat Jan  2 13:26:19 UTC 2027 exit status 0
+- 224-whitespace.log 7c0f72128973d380bcdd257ef8a3988462ad1b62f5d800963168e3687b861158  8:26  5 users, load averages: 2.06 1.94 1.74 Sat Jan  2 13:26:19 UTC 2027 Sat Jan  2 13:26:19 UTC 2027 exit status 0
+- 225-paths.log 3e1cc76e4569f4a8af9d5ecc02eb23f0274db5f15d13569f1bd5fe865cfac372  8:26  5 users, load averages: 2.06 1.94 1.74 Sat Jan  2 13:26:19 UTC 2027 Sat Jan  2 13:26:19 UTC 2027 exit status 0
+- 226-hunks.log 35ec47895edc579a13eed64421b3ecf790f7375ee3c71410997492f008be39d6  8:26  5 users, load averages: 2.06 1.94 1.74 Sat Jan  2 13:26:19 UTC 2027 Sat Jan  2 13:26:19 UTC 2027 exit status 0
+- 227-diffs.log c6923a22f9b07d139c025100966f1e29217efc4eea2245fc4083dbeed2cb8656  8:26  5 users, load averages: 2.06 1.94 1.74 Sat Jan  2 13:26:19 UTC 2027 Sat Jan  2 13:26:19 UTC 2027 exit status 0
+- 228-commits.log f0fb4e80570ef3ab8673e563d7e563a8e748b92988ba3a15a762bf3e8f96f5e3  8:26  5 users, load averages: 2.06 1.94 1.74 Sat Jan  2 13:26:19 UTC 2027 Sat Jan  2 13:26:19 UTC 2027 exit status 0
+- 229-status.log 587166fce33fb6e9c8ea543b09867dfee7adf373a7cc7e173040ca67a65ae2b9  8:26  5 users, load averages: 2.06 1.94 1.74 Sat Jan  2 13:26:19 UTC 2027 Sat Jan  2 13:26:19 UTC 2027 exit status 0
+- 230-others.log b1eb5e02111f360651e9681a647bf567d48ee0ac5c7b3e699877e666ccc7553e  8:26  5 users, load averages: 2.06 1.94 1.74 Sat Jan  2 13:26:19 UTC 2027 Sat Jan  2 13:26:19 UTC 2027 exit status 0
+- 231-pins.log c771d0bde7a9d27061b889709f06f50c2a018f15ec95dcd66163334f401ee8a7  8:26  5 users, load averages: 2.06 1.94 1.74 Sat Jan  2 13:26:19 UTC 2027 Sat Jan  2 13:26:20 UTC 2027 exit status 0
+- 232-review.log 3207ea66886b9ca3d636c4b1291e3d2a61fc503304d08d42d8f18615742e826d  8:26  5 users, load averages: 2.05 1.94 1.74 exit status 0
