@@ -56,7 +56,7 @@ Usage: madv-tui <command> [options]
 Commands:
   init              Preview and create the host storage root (no repository writes)
   doctor            Read-only environment health checks
-  start             Present but not certified — live startup requires Phase 3B
+  start             Launch a governed session and open its TUI (--envelope <file> --repository-root <dir> --worktree <dir> --working-directory <dir> --config-folder <dir> --managed-folder <dir> --approved-path <path>)
   status            Reserved external-control name — no external control plane
   pause             Reserved external-control name — no external control plane
   resume            Reserved external-control name — no external control plane

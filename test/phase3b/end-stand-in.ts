@@ -27,7 +27,7 @@ async function run() {
   const executable = process.argv[1]!.replace(/\.launch\.ts$/, "");
   const root = dirname(dirname(executable));
   // Only the private TTY launch takes a fault. All probes use the M1 stand-in.
-  if (!process.stdin.isTTY || process.cwd() !== join(root, "work") || !existsSync(join(root, "m2-case.json"))) {
+  if (!leadsGroup() || process.cwd() !== join(root, "work") || !existsSync(join(root, "m2-case.json"))) {
     throw new Error("expected private offline launch");
   }
   const surface: Surface = basename(executable) === "madbridge-claude-v5" ? "claude-code" : "madv-surface";
@@ -112,4 +112,12 @@ if (import.meta.main) {
     }
     writeFileSync(1, "Z\n");
   } else await run();
+}
+
+function leadsGroup(): boolean {
+  try { process.kill(-process.pid, 0); return true; }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ESRCH") return false;
+    throw error;
+  }
 }

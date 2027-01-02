@@ -11,7 +11,7 @@ export function prepareM2(surface: Surface, before: boolean, end: End) {
     const launch = readFileSync(new URL("./end-stand-in.ts", import.meta.url));
     const bun = "'" + process.execPath.replaceAll("'", "'\\''") + "'";
     const bootstrap = ["#!/bin/sh", 'cd "${0%/*}/../work" || exit 2',
-      'if [ -t 0 ]; then exec ' + bun + ' --no-env-file "$0.launch.ts" "$@"; fi',
+      'if kill -0 "-$$" 2>/dev/null; then exec ' + bun + ' --no-env-file "$0.launch.ts" "$@"; fi',
       'exec ' + bun + ' --no-env-file "$0.ts" "$@"', ""].join("\n");
     for (const child of f.plan.executions) {
       writeFileSync(child.executablePath, bootstrap);

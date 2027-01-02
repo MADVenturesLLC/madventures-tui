@@ -10,7 +10,7 @@ async function run() {
   process.on("SIGTERM", () => process.exit(0));
   const binary = process.argv[1]!;
   const root = dirname(dirname(binary));
-  if (!process.stdin.isTTY || process.cwd() !== join(root, "work") || !existsSync(join(root, "m4-monitor.json"))) {
+  if (!leadsGroup() || process.cwd() !== join(root, "work") || !existsSync(join(root, "m4-monitor.json"))) {
     throw new Error("Expected private monitor fixture");
   }
   const setup: { surface: Surface; fault: MonitorFault } = JSON.parse(readFileSync(join(root, "m4-monitor.json"), "utf8"));
@@ -54,3 +54,11 @@ async function run() {
   }
 }
 if (import.meta.main) await run();
+
+function leadsGroup(): boolean {
+  try { process.kill(-process.pid, 0); return true; }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ESRCH") return false;
+    throw error;
+  }
+}

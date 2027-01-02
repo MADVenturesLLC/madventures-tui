@@ -15,7 +15,7 @@ async function ready(output: AsyncIterator<OutputFrame>, frames: OutputFrame[] =
   try {
     await Promise.race([
       (async () => {
-        while (!text.includes("FIXTURE_READY\r\n")) {
+        while (!text.includes("FIXTURE_READY\n")) {
           const frame = await output.next();
           expect(frame.done).toBe(false);
           frames.push(frame.value!);

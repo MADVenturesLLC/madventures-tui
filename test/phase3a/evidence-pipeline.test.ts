@@ -932,7 +932,7 @@ test("no capability record is treated as a live authorization", async () => {
       if (names.has(name) || name === "freshRecord") callers.add(path);
     });
   }
-  expect([...callers].sort()).toEqual(["packages/storage/src/capability-store.ts", "packages/supervisor/src/preflight.ts"]);
+  expect([...callers].sort()).toEqual(["apps/madbridge/src/commands/start.ts", "packages/storage/src/capability-store.ts", "packages/supervisor/src/preflight.ts"]);
   const passing = task57Preflight();
   expect((await passing.run()).ok).toBe(true);
   expect(passing.calls).toEqual(["identity", "auth", "identity", "auth", "record", "record"]);

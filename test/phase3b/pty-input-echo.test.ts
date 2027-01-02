@@ -38,13 +38,13 @@ test("the PTY host does not echo a line written before the child reads it", asyn
           writeFileSync(join(fixture.work, "permit-read"), "");
         } else if (fact.kind === "output") {
           output += Buffer.from(fact.bytes).toString("ascii");
-          if (output.endsWith("received\r\n")) host.send({ kind: "terminate" });
+          if (output.endsWith("received\n")) host.send({ kind: "terminate" });
         } else if (fact.kind === "exited") {
           exitCode = fact.code;
           host.closeStdin();
         }
       }
-      expect(output).toBe("received\r\n");
+      expect(output).toBe("received\n");
       expect(exitCode).toBe(0);
     } finally {
       clearTimeout(deadline);

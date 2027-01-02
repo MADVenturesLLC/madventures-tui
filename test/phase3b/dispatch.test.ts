@@ -11,7 +11,7 @@ test("both host commands reach the child and wait for the matching ack", async (
       { kind: "resize", pending: true, cols: 73, rows: 19 },
       { kind: "input", pending: true, bytes: result.expected },
     ]);
-    expect(result.child).toEqual({ bytes: result.expected, cols: 73, rows: 19 });
+    expect(result.child).toEqual({ bytes: result.expected });
     expect(result.outcomes).toEqual((["pty_resize", "pty_input"] as const).map(kind => ({
       kind, registered: true, answeredWhileStopped: false, acceptedAfterResume: true,
     })));

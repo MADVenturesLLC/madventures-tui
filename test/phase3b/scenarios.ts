@@ -6,14 +6,14 @@ import { runPurePreflight, runLiveTransactionalBuild } from "../../packages/supe
 import { closeOfflineBuild, offlineStart } from "./offline";
 import { offlinePreflight } from "./preflight-input";
 
-type Scenario = "healthy" | "barrier" | "attestation" | "fallback" | "madv-auth" | "cancel" | "user" | "managed" | "project" | "local";
+type Scenario = "stderr" | "healthy" | "barrier" | "attestation" | "fallback" | "madv-auth" | "cancel" | "user" | "managed" | "project" | "local";
 function prepare(mode: Scenario) {
   const f = offlineStart();
   try {
     const source = readFileSync(new URL("./stand-in.ts", import.meta.url), "utf8");
     const interpreter = "'" + process.execPath.replaceAll("'", "'\\''") + "'";
     const bootstrap = ["#!/bin/sh", 'cd "${0%/*}/../work" || exit 2',
-      'if [ -t 0 ]; then printf "%s\\n" "$$" > "$0.pid" || exit 2; fi',
+      'if kill -0 "-$$" 2>/dev/null; then printf "%s\\n" "$$" > "$0.pid" || exit 2; fi',
       'exec ' + interpreter + ' --no-env-file "$0.ts" "$@"', ""].join("\n");
     for (const child of f.plan.executions) {
       writeFileSync(child.executablePath + ".ts", source);

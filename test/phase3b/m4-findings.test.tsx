@@ -21,12 +21,15 @@ test("A connected client isolates every focus from the legacy byte callback", as
   } finally { await view.close(); fixture.close(); }
 });
 
-test("No live TUI module is reachable from the command entry point", () => {
+test("Only the candidate live TUI modules are reachable from the command entry point", () => {
   const visited = new Set(reachableFromCli());
   expect(visited.has("apps/madbridge/src/commands/start.ts")).toBe(true);
   const directory = "apps/madbridge/src/tui/live/";
   const modules = readdirSync(new URL("../../" + directory, import.meta.url)).map(name => directory + name);
-  expect(modules.filter(module => visited.has(module))).toEqual([]);
+  expect(modules.filter(module => visited.has(module)).sort()).toEqual([
+    "composition.ts", "line-buffer.ts", "managed-settings.ts", "present.tsx", "projection.ts",
+    "retention.ts", "session-control.ts", "settings-sources.ts", "subscribe.ts",
+  ].map(name => directory + name));
 });
 
 test("Both monitors parse the output fact before forwarding its bytes", async () => {

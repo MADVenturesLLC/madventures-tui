@@ -48,6 +48,7 @@ const EXECUTION_MS = 5_000;
 const CLEANUP_MS = 1_000;
 const GRACE_MS = 500;
 const STREAM_LIMIT = 65_536;
+const CLAUDE_IDENTITY_STDOUT_LIMIT = 1_048_576;
 
 export function parseAuthReadiness(output: string): boolean {
   try {
@@ -88,7 +89,7 @@ const runtime: ProbeRuntime = {
 export async function runBoundedProbe(request: ProbeRequest, overrides: Partial<ProbeRuntime> = {}): Promise<ProbeResult> {
   const rt = { ...runtime, ...overrides };
   const madv = request.registration?.surface === "madv-surface";
-  const executionMs = madv ? 30_000 : EXECUTION_MS;
+  const executionMs = madv || request.kind === "identity" ? 30_000 : EXECUTION_MS;
   const started = rt.now();
   let stdoutBytes = 0, stderrBytes = 0;
   let exitCode: number | null = null;
@@ -100,8 +101,8 @@ export async function runBoundedProbe(request: ProbeRequest, overrides: Partial<
   let oversized = false;
   const timers = new Set<ReturnType<typeof setTimeout>>();
   const readers: { cancel(): Promise<void> }[] = [];
-  let wake!: (reason: "cancel" | "overflow" | "identity") => void;
-  const interrupted = new Promise<"cancel" | "overflow" | "identity">(resolve => { wake = resolve; });
+  let wake!: (reason: "cancel" | "overflow") => void;
+  const interrupted = new Promise<"cancel" | "overflow">(resolve => { wake = resolve; });
   const abort = () => wake("cancel");
   function result(ok: boolean): ProbeResult {
     return Object.freeze({ ok, diagnostic: Object.freeze({
@@ -120,6 +121,8 @@ export async function runBoundedProbe(request: ProbeRequest, overrides: Partial<
     });
   }
   async function consume(stream: ReadableStream<Uint8Array>, name: "stdout" | "stderr") {
+    const limit = name === "stdout" && request.kind === "identity" && !madv
+      ? CLAUDE_IDENTITY_STDOUT_LIMIT : STREAM_LIMIT;
     const reader = stream.getReader(); readers.push(reader);
     const decoder = new TextDecoder();
     try {
@@ -128,12 +131,9 @@ export async function runBoundedProbe(request: ProbeRequest, overrides: Partial<
         if (done) break;
         if (name === "stdout") stdoutBytes += value.byteLength; else stderrBytes += value.byteLength;
         const count = name === "stdout" ? stdoutBytes : stderrBytes;
-        if (count > STREAM_LIMIT) { oversized = true; wake("overflow"); continue; }
+        if (count > limit) { oversized = true; wake("overflow"); continue; }
         if (name === "stdout") {
           output += decoder.decode(value, { stream: true });
-          // Detect only the event boundary while streaming. Identity field
-          // validation, like auth parsing, happens after exit and reaping.
-          if (request.kind === "identity" && !madv && firstInit(output) !== undefined) wake("identity");
         }
       }
       if (name === "stdout") output += decoder.decode();
@@ -150,17 +150,16 @@ export async function runBoundedProbe(request: ProbeRequest, overrides: Partial<
     });
     const reaped = Promise.all([observedExit, consume(process.stdout, "stdout"), consume(process.stderr, "stderr")]).then(() => "reaped" as const);
     const reason = await deadline(Promise.race([reaped, interrupted]), started + executionMs);
-    let clean = reason === "reaped" && rt.now() - started <= executionMs;
+    const clean = reason === "reaped" && rt.now() - started <= executionMs;
     if (reason !== "reaped") {
       const cleanupStart = rt.now();
       const end = Math.min(cleanupStart + CLEANUP_MS, started + executionMs + CLEANUP_MS);
       if (!exitObserved) { try { process.kill("SIGTERM"); } catch { streamFailure = true; } }
-      let completion = await deadline(reaped, Math.min(cleanupStart + GRACE_MS, end));
+      const completion = await deadline(reaped, Math.min(cleanupStart + GRACE_MS, end));
       if (completion !== "reaped") {
         if (!exitObserved) { try { process.kill("SIGKILL"); } catch { streamFailure = true; } }
-        completion = await deadline(reaped, end);
+        await deadline(reaped, end);
       }
-      clean = reason === "identity" && completion === "reaped" && rt.now() <= end;
     }
     if (!clean || request.signal.aborted || streamFailure || oversized || !exitObserved || exitCode !== 0 || signal !== null) return result(false);
     // No output parser is reached before the subprocess's exit promise and

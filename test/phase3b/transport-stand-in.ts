@@ -5,7 +5,7 @@ import { attestationEvents, type Surface } from "./end-stand-in";
 async function run(): Promise<void> {
   const executable = process.argv[1]!;
   const root = dirname(dirname(executable));
-  if (!process.stdin.isTTY || process.cwd() !== join(root, "work") || !existsSync(join(root, "m3-transport"))) {
+  if (!leadsGroup() || process.cwd() !== join(root, "work") || !existsSync(join(root, "m3-transport"))) {
     throw new Error("expected a private transport stand-in");
   }
   const surface: Surface = basename(executable).startsWith("madbridge-claude-v5") ? "claude-code" : "madv-surface";
@@ -42,9 +42,7 @@ async function run(): Promise<void> {
           attested = true;
         } else {
           // Bun caches terminal dimensions until a resize notification is serviced.
-          const terminal = process.stdout as typeof process.stdout & { _refreshSize(): void };
-          terminal._refreshSize();
-          const observation = { bytes: [...wire], cols: process.stdout.columns, rows: process.stdout.rows };
+          const observation = { bytes: [...wire] };
           appendFileSync(join(root, surface + "-inputs"), JSON.stringify(observation) + "\n");
           const reply = message.message.content;
           emit(events.slice(1).map(event => ({ ...event, offlineReply: reply,
@@ -57,3 +55,11 @@ async function run(): Promise<void> {
 }
 
 if (import.meta.main) await run();
+
+function leadsGroup(): boolean {
+  try { process.kill(-process.pid, 0); return true; }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ESRCH") return false;
+    throw error;
+  }
+}
