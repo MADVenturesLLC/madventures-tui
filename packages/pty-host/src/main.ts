@@ -131,12 +131,9 @@ export function makeOutputPipeline(): {
 }
 
 /**
- * The bound on awaiting PTY closure after `terminal.close()` — a safety net
- * for `ptyClosed` never resolving, not a completion signal in itself.
- * Reused, not invented: the same outer child-exit deadline the repo's M17
- * Bun.Terminal spike already establishes and uses for exactly this class of
- * bounded post-exit wait — `CHILD_EXIT_WAIT_MS`,
- * test/phase3a/spike/bun-terminal-spike.ts:108.
+ * Bound the wait for both output pipes after child exit. A surviving
+ * writer must not keep the host alive or produce a false drained fact.
+ * Same child-exit bound as test/phase3a/spike/bun-terminal-spike.ts:108.
  */
 const PTY_CLOSE_WAIT_MS = 3000; // test/phase3a/spike/bun-terminal-spike.ts:108 (CHILD_EXIT_WAIT_MS)
 
@@ -249,13 +246,18 @@ function isZombiePid(pid: number): boolean {
     }
   }
   if (process.platform === "darwin") {
-    const result = Bun.spawnSync(["ps", "-o", "state=", "-p", String(pid)], {
-      stdout: "pipe",
-      stderr: "ignore",
-    });
-    if (result.exitCode !== 0) return false;
-    const state = new TextDecoder().decode(result.stdout as Uint8Array).trim();
-    return isMacOsZombiePsState(state);
+    try {
+      const result = Bun.spawnSync(["/bin/ps", "-o", "state=", "-p", String(pid)], {
+        stdout: "pipe",
+        stderr: "ignore",
+      });
+      if (result.exitCode !== 0) return false;
+      const state = new TextDecoder().decode(result.stdout as Uint8Array).trim();
+      return isMacOsZombiePsState(state);
+    } catch {
+      // Without positive evidence of a zombie, contain the child.
+      return false;
+    }
   }
   // Unknown platform: cannot discriminate zombies. Treat as not-zombie so
   // kill(0) success is interpreted as running (fail closed toward
@@ -433,29 +435,8 @@ export function makeSessionCloser(
       return;
     }
 
-    // ptyPath === "await_pty": the child exited before the PTY was observed
-    // to settle. Two distinct callers reach this branch:
-    //  - the host itself just signaled the child (opts.signal === true —
-    //    a malformed frame, stdin EOF, a rejected second launch, or a
-    //    terminate command): this design sends a single SIGTERM with no
-    //    grace period, and empirically a signal-killed child's PTY slave
-    //    does not settle on its own without an explicit close() — so close
-    //    it immediately, exactly as this path always has.
-    //  - the child exited entirely on its own (opts.signal === false — the
-    //    only way this branch is reached without the host having sent
-    //    anything): a voluntary exit may have just written its final output
-    //    through the PTY, and on Linux child reaping can be observed before
-    //    that output is delivered through the `data` callback — the
-    //    confirmed defect. Force-closing here can discard it, so await
-    //    natural settlement first (empirically fast — verified via a
-    //    synthetic Bun.Terminal probe) and only close the master afterward.
-    if (opts.signal) {
-      try {
-        session.terminal.close();
-      } catch {
-        // Already closed.
-      }
-    }
+    // Reaping can precede the final bytes on either pipe, including after
+    // SIGTERM. Wait for both before releasing readers on either exit path.
     try {
       await awaitPtyClosure(session.ptyClosed, ptyCloseWaitMs);
     } catch (err) {
@@ -476,14 +457,10 @@ export function makeSessionCloser(
         return;
       }
     }
-    if (!opts.signal) {
-      // Natural settlement (clean or EIO) is now confirmed alongside child
-      // exit — only now is closing the master safe.
-      try {
-        session.terminal.close();
-      } catch {
-        // Already closed by natural settlement.
-      }
+    try {
+      session.terminal.close();
+    } catch {
+      // Already closed.
     }
     markOutputClosed();
     emit({ kind: "drained" });
@@ -706,22 +683,8 @@ export async function runSteadyState(
       // the flag reflects the PTY's current state, not just registration
       // order.
       await new Promise((res) => setTimeout(res, 0));
-      // Tier-2 FAIL remediation (round-7): the EOF-path close previously
-      // passed signal: false, relying on natural PTY settlement via
-      // session.ptyClosed. After onLifelineEof sends SIGTERM to the
-      // negative PGID, the dying child's PTY slave is not guaranteed to
-      // close promptly on macOS (the kernel can hold the slave until the
-      // last open fd in the group closes, and the master-side Bun.Terminal
-      // exit callback can be observed strictly after the host reaches the
-      // `ptySettledNow` flag check — a microtask-ordering race). When the
-      // race went the other way the host took the `await_pty` branch and
-      // hit PtyClosureTimeoutError after 3 s, exiting non-zero without
-      // emitting `drained`/`exited`. Fix: pass signal: true so the
-      // explicit terminal.close() in the await_pty branch (lines 436-442)
-      // is reached, forcing master-side settlement deterministically.
-      // terminateChildGroup with emitStarted: false is a no-op against an
-      // already-dead group (kill ESRCH swallowed by the seam), so no
-      // termination_started / ack is emitted and no double-signal occurs.
+      // Preserve group containment after lifeline EOF. If the streams
+      // have not settled yet, the closer still waits for both of them.
       await close({ announce: false, signal: true, ptyPath: ptySettledNow ? "pty_already_settled_success" : "await_pty" });
       return;
     }

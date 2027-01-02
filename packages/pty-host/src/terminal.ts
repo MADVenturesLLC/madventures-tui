@@ -1,26 +1,5 @@
-// packages/pty-host/src/terminal.ts
-// Minimal Bun.Terminal wrapper: one PTY, one governed child. No workspace
-// imports — private infrastructure, closed operation set only.
-
-/**
- * `Bun.Terminal`'s `exit` callback reports PTY lifecycle status, not the
- * subprocess exit code: `exitCode === 0` is a clean EOF, `exitCode === 1` is
- * a PTY read error. A read error is not a successful closure and must not
- * be treated as one.
- *
- * Authoritative contract (bun-types 1.3.14, bun.d.ts:7789): "Callback invoked
- * when the PTY stream closes (EOF or read error). Note: exitCode is a PTY
- * lifecycle status (0=clean EOF, 1=error), NOT the subprocess exit code. Use
- * Subprocess.exited or onExit callback for actual process exit information."
- *
- * Corroborating spike evidence (test/phase3a/spike/bun-terminal-spike.ts,
- * descriptor-hygiene criterion): the same child (`/bin/cat`, which exits 0)
- * reports `code:0` (EOF) on macOS and `code:1` (EIO on the slave read) on
- * Linux — the reported value tracks the PTY's read representation, not the
- * child's exit code. The child's authoritative exit code is read from
- * `Bun.Subprocess.exitCode`/`signalCode` after reaping, never from this
- * callback.
- */
+// The frame protocol retains the terminal names for a child on three pipes.
+// Only legacy terminal lifecycle errors represent normal Linux PTY closure.
 export class PtyReadError extends Error {
   constructor(exitCode: number, signal: string | null) {
     super(`PTY lifecycle reported a read error (exitCode=${exitCode}, signal=${signal ?? "null"})`);
@@ -29,26 +8,20 @@ export class PtyReadError extends Error {
 }
 
 export interface GovernedSession {
-  readonly terminal: Bun.Terminal;
+  readonly terminal: {
+    write(bytes: Uint8Array): void;
+    resize(cols: number, rows: number): void;
+    close(): void;
+  };
   readonly child: Bun.Subprocess;
   // A `detached: true` spawn makes the child the leader of its own new
   // process group, so its pgid equals its pid at spawn time.
   readonly pgid: number;
-  /**
-   * Settles once `Bun.Terminal`'s own `exit` lifecycle callback fires — PTY
-   * EOF/read closure, which is distinct from `Bun.Subprocess.exited` (child
-   * process reaping) and, empirically, fires strictly after every `data`
-   * callback the PTY will ever deliver. This is the only reliable "no
-   * further output callback can occur" signal; a fixed quiet interval since
-   * the last callback is not — it can only prove nothing has arrived *yet*,
-   * never that nothing more will.
-   *
-   * Resolves only on a clean EOF (`exitCode === 0`); rejects with
-   * `PtyReadError` on a PTY read error (`exitCode === 1`) — a non-clean
-   * lifecycle result is not a successful closure.
-   */
+  // Independent of child reaping. Both streams must reach EOF for success.
   readonly ptyClosed: Promise<void>;
 }
+
+const EXIT_AFTER_EOF_MS = 1000;
 
 export function spawnGoverned(
   path: string,
@@ -56,31 +29,54 @@ export function spawnGoverned(
   env: Readonly<Record<string, string>>,
   onOutput: (bytes: Uint8Array) => void,
 ): GovernedSession {
-  let resolvePtyClosed: () => void = () => {};
-  let rejectPtyClosed: (err: Error) => void = () => {};
-  const ptyClosed = new Promise<void>((resolve, reject) => {
-    resolvePtyClosed = resolve;
-    rejectPtyClosed = reject;
-  });
-
-  const terminal = new Bun.Terminal({
-    cols: 80,
-    rows: 24,
-    name: "xterm-256color",
-    data: (_terminal, chunk) => onOutput(chunk),
-    exit: (_terminal, exitCode, signal) => {
-      if (exitCode === 0) {
-        resolvePtyClosed();
-      } else {
-        rejectPtyClosed(new PtyReadError(exitCode, signal));
-      }
-    },
-  });
-  terminal.localFlags &= ~8; // ECHO on macOS and Linux.
   const child = Bun.spawn([path, ...argv], {
-    terminal,
+    stdin: "pipe", stdout: "pipe", stderr: "pipe",
     detached: true,
     env: { ...env },
   });
+  const stdout = child.stdout.getReader();
+  const stderr = child.stderr.getReader();
+  let closed = false;
+  async function forward(reader: typeof stdout): Promise<void> {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done || closed) return;
+      onOutput(value);
+    }
+  }
+  // EOF can precede reaping. Give the exit observer a bounded opportunity
+  // to join, then let the host check liveness. Cancellation skips the wait.
+  const ptyClosed = Promise.all([forward(stdout), forward(stderr)]).then(async () => {
+    if (closed) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([
+        child.exited,
+        new Promise<void>(resolve => { timer = setTimeout(resolve, EXIT_AFTER_EOF_MS); }),
+      ]);
+    } finally { clearTimeout(timer); }
+  });
+
+  // FileSink can throw before returning or reject later with bytes pending.
+  // A later failure cannot retract an ack. Refuse all subsequent input.
+  let failed = false;
+  function observe(result: number | Promise<number> | void): void {
+    if (result instanceof Promise) void result.catch(() => { failed = true; });
+  }
+  const terminal = {
+    write(bytes: Uint8Array) {
+      if (closed || failed) throw new Error("child input closed");
+      observe(child.stdin.write(bytes));
+      observe(child.stdin.flush());
+    },
+    resize() { /* A pipe has no window. */ },
+    close() {
+      if (closed) return;
+      closed = true;
+      void stdout.cancel().catch(() => {});
+      void stderr.cancel().catch(() => {});
+      try { observe(child.stdin.end()); } catch { failed = true; }
+    },
+  };
   return { terminal, child, pgid: child.pid, ptyClosed };
 }

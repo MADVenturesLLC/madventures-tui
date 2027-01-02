@@ -22,8 +22,8 @@ async function nextFrame(output: AsyncIterator<OutputFrame>): Promise<OutputFram
 
 async function ready(output: AsyncIterator<OutputFrame>): Promise<void> {
   let text = "";
-  while (!text.includes("FIXTURE_READY\r\n")) text += new TextDecoder().decode((await nextFrame(output)).bytes);
-  expect(text).toBe("FIXTURE_READY\r\n");
+  while (!text.includes("FIXTURE_READY\n")) text += new TextDecoder().decode((await nextFrame(output)).bytes);
+  expect(text).toBe("FIXTURE_READY\n");
 }
 
 function alive(pid: number): boolean {
@@ -80,7 +80,7 @@ test("exact bytes written through pty_input are echoed on the output stream", as
   } finally { await output.return?.(); await session.close(); }
 }, 15_000);
 
-test("pty_resize propagates the exact cols and rows to the child", async () => {
+test("pty_resize is acknowledged silently and subsequent input arrives", async () => {
   const session = await startFixtureSession();
   const output = session.client.output("builder")[Symbol.asyncIterator]();
   try {
@@ -89,9 +89,12 @@ test("pty_resize propagates the exact cols and rows to the child", async () => {
     const cols = 113, rows = 37;
     expect((await session.client.request({ kind: "pty_resize", commandId: crypto.randomUUID(),
       sessionId: snapshot.sessionId, executionId: "builder", fencingToken: snapshot.fencingToken!, cols, rows })).ok).toBe(true);
+    expect((await session.client.request({ kind: "pty_input", commandId: crypto.randomUUID(),
+      sessionId: snapshot.sessionId, executionId: "builder", fencingToken: snapshot.fencingToken!,
+      bytes: new TextEncoder().encode("after resize") })).ok).toBe(true);
     let report = "";
-    while (!report.endsWith("\n")) report += new TextDecoder().decode((await nextFrame(output)).bytes);
-    expect(report).toBe(`FIXTURE_RESIZE ${cols} ${rows}\r\n`);
+    while (report.length < 12) report += new TextDecoder().decode((await nextFrame(output)).bytes);
+    expect(report).toBe("after resize");
   } finally { await output.return?.(); await session.close(); }
 }, 15_000);
 
@@ -182,8 +185,7 @@ test("a refused pty_input or pty_resize never reaches the child", async () => {
       bytes: new TextEncoder().encode("ACCEPTED_INPUT") })).ok).toBe(true);
     expect((await session.client.request({ kind: "pty_resize", ...target(snapshot.fencingToken!), cols: 91, rows: 29 })).ok).toBe(true);
     let text = "";
-    // The echo and the resize report reach the output in either order, so read until both have arrived.
-    while (!text.includes("ACCEPTED_INPUT") || !text.includes("FIXTURE_RESIZE 91 29\r\n"))
+    while (!text.includes("ACCEPTED_INPUT"))
       text += new TextDecoder().decode((await nextFrame(output)).bytes);
     expect(text).toContain("ACCEPTED_INPUT");
     expect(text).not.toContain("REFUSED_INPUT");

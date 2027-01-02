@@ -59,7 +59,7 @@ export async function openTransport(surface: Surface, onFailure?: (surface: stri
     function release(target: Surface, sequence: number, bytes: string) {
       writeFileSync(join(f.root, target + "-output-" + sequence), bytes);
     }
-    function inputs(target: Surface): { bytes: number[]; cols: number; rows: number }[] {
+    function inputs(target: Surface): { bytes: number[] }[] {
       const file = join(f.root, target + "-inputs");
       return existsSync(file) ? readFileSync(file, "utf8").trim().split("\n").map(line => JSON.parse(line)) : [];
     }

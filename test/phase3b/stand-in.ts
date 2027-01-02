@@ -29,12 +29,16 @@ if (import.meta.main) {
     emit(claude ? { loggedIn: true, authMethod: "claude.ai", apiProvider: "firstParty", subscriptionType: "max" }
       : { loggedIn: true, authMethod: "plan_key", profile: "minimax", provider: "minimax", endpointHost: "api.minimax.io",
           verified: true, verifyMethod: "read_only_endpoint" });
-  } else if (!process.stdin.isTTY) {
+  } else if (!leadsGroup()) {
     const input = JSON.parse(readFileSync(0, "utf8"));
     if (input.message.content !== (claude ? "Report session initialization." : prompt) || input.no_tools !== undefined) process.exit(2);
     record("identity probe");
     if (claude) emit(init); else emit(init, response, assistant, result);
   } else {
+    if (claude && process.stdin.isTTY) {
+      writeFileSync(2, "Error: Input must be provided either through stdin or as a prompt argument when using --print\n");
+      process.exit(1);
+    }
     record("launch");
     let tail = "", count = 0;
     process.stdin.setEncoding("utf8");
@@ -48,6 +52,11 @@ if (import.meta.main) {
         if (count > 1) { record("extra write"); continue; }
         if (frame.message.content !== prompt || (claude ? frame.no_tools !== undefined : frame.no_tools !== true)) process.exit(3);
         record(claude ? "attestation write" : "attestation write no_tools=true");
+        if (mode === "stderr" && claude) {
+          writeFileSync(2, "synthetic error\n");
+          setTimeout(() => process.exit(1), 200);
+          continue;
+        }
         if (mode === "cancel" && claude) continue;
         if (mode === "attestation" && claude) { emit({ ...init, model: "wrong-synthetic-model" }); continue; }
         if (claude) emit(init, assistant, result); else emit(init, response, assistant, result);
@@ -65,5 +74,13 @@ if (import.meta.main) {
     }
     process.stdin.on("data", accept);
     process.stdin.resume();
+  }
+}
+
+function leadsGroup(): boolean {
+  try { process.kill(-process.pid, 0); return true; }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ESRCH") return false;
+    throw error;
   }
 }
